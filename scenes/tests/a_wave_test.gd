@@ -5,6 +5,7 @@ const MockBeacon := preload("res://scenes/tests/a_thornbound_test.gd").MockBeaco
 @onready var manager = $WaveManager
 var beacon := MockBeacon.new()
 var clears: Array[int] = []
+var mist_changes: Array[bool] = []
 var finishes := 0
 var failures := 0
 
@@ -13,6 +14,7 @@ func _ready() -> void:
 	add_child(beacon)
 	manager.wave_started.connect(_show_wave)
 	manager.wave_cleared.connect(func(number: int): clears.append(number))
+	manager.mist_changed.connect(func(active: bool): mist_changes.append(active))
 	manager.all_waves_cleared.connect(func(): finishes += 1)
 	manager.start_run($Player, beacon, self)
 	if "--verify-a8" in OS.get_cmdline_user_args() or "--verify-a10" in OS.get_cmdline_user_args():
@@ -20,14 +22,14 @@ func _ready() -> void:
 
 
 func _show_wave(number: int, total: int) -> void:
-	$HUD/Status.text = "Wave %d/%d | Test only: F9/F10 jump" % [number, total]
+	$HUD/Status.text = "Wave %d/%d | Test only: F5/F6 jump" % [number, total]
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode in [KEY_F9, KEY_F10]:
+		if event.keycode in [KEY_F5, KEY_F6]:
 			manager.start_run($Player, beacon, self)
-			manager._begin_wave(9 if event.keycode == KEY_F9 else 10)
+			manager._begin_wave(5 if event.keycode == KEY_F5 else 6)
 
 
 func _kill_one() -> void:
@@ -38,6 +40,8 @@ func _kill_one() -> void:
 func _verify() -> void:
 	manager._physics_process(0.1)
 	_check(manager._delay >= 1.2 and manager._delay <= 2.0, "early-wave spawn interval")
+	var early_enemy = instance_from_id(manager._alive.keys()[0])
+	_check(early_enemy.max_health == 35 and mist_changes.is_empty(), "early waves use base health")
 	manager._physics_process(1.0)
 	_check(manager._alive.size() == 1, "staggered spawns")
 	_kill_one()
@@ -61,23 +65,33 @@ func _verify() -> void:
 	manager._physics_process(100)
 	_check(manager._actors == null and manager._queue.is_empty(), "stopped spawns")
 	manager.start_run($Player, beacon, self)
-	manager._begin_wave(9)
-	_check(_counts() == [7, 4, 3, 0], "wave 9 mix")
-	for i in 14:
+	manager._begin_wave(3)
+	_check(mist_changes.is_empty() and _counts() == [5, 2, 1, 0], "brute introduced before the mist")
+	manager._begin_wave(4)
+	_check(mist_changes == [true] and _counts() == [5, 2, 1, 0], "mist begins on wave 4")
+	for i in 8:
+		manager._physics_process(2.1)
+		_check(manager._delay >= 1.2 and manager._delay <= 2.0, "normal spawn interval on wave 4")
+		_kill_one()
+	manager._physics_process(7.1)
+	_check(manager._wave == 5 and _counts() == [6, 3, 2, 0], "wave 5 mix")
+	for i in 11:
 		manager._physics_process(2.1)
 		if i == 0:
 			_check(manager._delay >= 0.9 and manager._delay <= 1.45, "late-wave spawn interval")
-	_check(manager._alive.size() == 10 and manager._queue.size() == 4, "live cap")
+	_check(manager._alive.size() == 10 and manager._queue.size() == 1, "live cap")
 	while not manager._alive.is_empty():
 		_kill_one()
 		manager._physics_process(2.1)
 	manager._physics_process(7.1)
-	_check(manager._wave == 10 and _counts() == [3, 2, 1, 1], "final wave mix")
+	_check(manager._wave == 6 and _counts() == [3, 2, 1, 1], "final wave mix")
 	_verify_final_wave(false)
 	manager.start_run($Player, beacon, self)
-	manager._begin_wave(10)
+	manager._begin_wave(6)
 	_verify_final_wave(true)
-	_check(clears == [1, 9, 10, 10] and finishes == 2, "single final clear per run")
+	_check(clears == [1, 4, 5, 6, 6] and finishes == 2, "single final clear per run")
+	_check(mist_changes == [true, false, true, false, true, false, true, false],
+		"mist clears between waves and runs")
 	if failures == 0:
 		print("A8 and A10 wave checks passed")
 	get_tree().quit(0 if failures == 0 else 1)
@@ -98,10 +112,13 @@ func _verify_final_wave(boss_first: bool) -> void:
 	var regulars: Array[Node] = []
 	var boss: Node
 	var mix := {}
+	var mist_health := {"thornbound": 46, "cinder_wisp": 33, "hush_brute": 130, "hush_warden": 585}
 	for id in manager._alive:
 		var enemy := instance_from_id(id) as Node
 		var kind := enemy.scene_file_path.get_file().get_basename()
 		mix[kind] = mix.get(kind, 0) + 1
+		_check(enemy.get("max_health") == mist_health[kind]
+			and enemy.get("current_health") == mist_health[kind], "mist spawn health for " + kind)
 		if kind == "hush_warden":
 			boss = enemy
 		else:
@@ -118,7 +135,7 @@ func _verify_final_wave(boss_first: bool) -> void:
 	last.take_damage(10000)
 	last.take_damage(10000)
 	manager._physics_process(60.0)
-	_check(manager._wave == 10 and not manager.is_physics_processing(), "no wave 11")
+	_check(manager._wave == 6 and not manager.is_physics_processing(), "spawning stops after the finale")
 	_check(finishes == previous_finishes + 1 and clears.size() == previous_clears + 1, "single completion")
 
 

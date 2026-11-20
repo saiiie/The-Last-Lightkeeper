@@ -46,25 +46,25 @@
 - [ ] **I2** Wire real A Player, enemies, WaveManager and shard pickups into `main.tscn` and connect their published signals. Initialize HUD from current state, not only future signals. Spawn enemies under a stable world container; connect `start_run(player, beacon, spawn_parent)` when gameplay starts.
 - [ ] **I3** Test enemy target assignment; player attacks; enemy hits; shard pickup → HUD count → E repair. Fix glue in **your files**; ask A to fix player/enemy issues in A files.
 - [ ] **I4** Test each loss path, stop timers/spawns, restart clear state and reload world, correct HUD after reset.
-- [ ] **I5** Verify waves 1–3; development-jump to waves 4–9 to ensure no duplicate spawns / stalled wave transitions / broken beacon attacks.
+- [ ] **I5** Verify waves 1–3; development-jump to waves 4–5 to ensure no duplicate spawns / stalled wave transitions / broken beacon attacks.
 - [ ] **I6** Push one known-good playable integration commit, ask A to run it and report. Back up this build before adding boss.
 
-**Gate 3:** One coherent game with waves 1–9, damage, shard collection, repairs, death/restart. You alone edit integrated `main.tscn`/`main.gd`.
+**Gate 3:** One coherent game with waves 1–5, damage, shard collection, repairs, death/restart. You alone edit integrated `main.tscn`/`main.gd`.
 
 ## Phase 4 — Boss presentation, ending, release
 
 - [ ] **B9 — Boss UI.** Add readable boss health bar when the boss spawns; hide on death/other waves. Coordinate health signal/read-only fields with A **before** coding any new boss API. Test health values and correct visibility. Commit.
 - [ ] **B10 — Finale.** When `all_waves_cleared` fires (boss included), show “Return to beacon” prompt; require E near beacon; animate white → amber; show short ending and Replay/Menu. Never allow ending early. Commit.
-- [ ] **B11 — Final merge.** Merge A9/A10 boss work; verify exact wave 10 roster, boss's two attacks, wave only clears when boss + all adds dead. Re-run normal victory and defeat paths. Commit.
+- [ ] **B11 — Final merge.** Merge A9/A10 boss work; verify exact wave 6 roster, boss's two attacks, wave only clears when boss + all adds dead. Re-run normal victory and defeat paths. Commit.
 - [ ] **R1** Readability pass: contrast, wave counter, boss indicator, world borders, cooldown and prompts; use placeholders rather than block on PNGs.
-- [ ] **R2** Balance with A: test repairs and waves 7–10; reduce enemy counts/damage before dropping approved mechanics.
+- [ ] **R2** Balance with A: test repairs and mist waves 4–6; reduce enemy counts/damage before dropping approved mechanics.
 - [ ] **R3** Play full normal game from menu; ensure no debug skips, runtime errors, softlocks or repeated boss spawn.
 - [ ] **R4** Independently test player death and beacon destruction, replay/menu, white→amber Rite.
 - [ ] **R5** Export for Windows; launch **exported exe** on presentation machine; keep known-good copy and backup archive.
 - [ ] **R6** Rehearse 3–5 minute showcase with controls, multiple enemy types, damage/repair, and boss/Rite; label any test-only wave skip if used.
 - [ ] **R7** Lock features; only crash/softlock/readability fixes after export.
 
-**Final B acceptance:** Integrated project loads; on-screen fixed HUD tracks state; repair interaction is transactional; no premature win; player/beacon defeat pathways work; boss appears in wave 10; exported game launches and demos reliably.
+**Final B acceptance:** Integrated project loads; on-screen fixed HUD tracks state; repair interaction is transactional; no premature win; player/beacon defeat pathways work; boss appears in wave 6; exported game launches and demos reliably.
 
 ## Copy-ready Codex starter prompt (B1 only)
 

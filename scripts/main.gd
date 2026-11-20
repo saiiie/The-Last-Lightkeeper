@@ -23,6 +23,7 @@ var _rite_in_progress := false
 func _ready() -> void:
 	_bind_world()
 	waves.wave_started.connect(hud.set_wave)
+	waves.mist_changed.connect(_on_mist_changed)
 	waves.boss_spawned.connect(_on_boss_spawned)
 	waves.all_waves_cleared.connect(_on_all_waves_cleared)
 	menu.start_requested.connect(_start_run)
@@ -47,6 +48,11 @@ func _bind_world() -> void:
 	player.died.connect(_on_defeat.bind("The Lightkeeper has fallen."))
 	beacon.destroyed.connect(_on_defeat.bind("The beacon has gone dark."))
 	beacon.witness_rite_completed.connect(_on_rite_completed)
+
+
+func _on_mist_changed(active: bool) -> void:
+	world.get_node("Fog").set_mist_active(active)
+	hud.set_mist_active(active)
 
 
 func _start_run() -> void:
@@ -148,15 +154,18 @@ func _update_interaction_prompt() -> void:
 	if _rite_in_progress:
 		return
 	var message := ""
+	var show_interact_key := false
 	if _can_interact():
 		if _all_waves_cleared:
-			message = "E  Perform the Witness Rite"
+			message = "Perform the Witness Rite"
+			show_interact_key = true
 		elif beacon.current_health == beacon.max_health:
 			message = "Beacon at full health"
 		elif player.shards < REPAIR_COST:
 			message = "Need %d shards to repair the beacon" % REPAIR_COST
 		else:
-			message = "E  Repair beacon (%d shards)" % REPAIR_COST
+			message = "Repair beacon (%d shards)" % REPAIR_COST
+			show_interact_key = true
 	elif _all_waves_cleared and _run_active:
 		message = "Return to the beacon"
-	hud.set_prompt(message)
+	hud.set_prompt(message, show_interact_key)

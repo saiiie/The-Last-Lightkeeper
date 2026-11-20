@@ -14,6 +14,7 @@ var _failures: int = 0
 func _ready() -> void:
 	add_child(_beacon)
 	move_child(_beacon, 0)
+	brute.player_detection_range = 0.0
 	brute.set_targets(player, _beacon)
 	brute.died.connect(_record_death)
 	if "--verify-a6" in OS.get_cmdline_user_args():
@@ -33,6 +34,7 @@ func _verify() -> void:
 	var thornbound = THORNBOUND.instantiate()
 	thornbound.rotation = PI
 	thornbound.position = Vector2(-180, 0)
+	thornbound.player_detection_range = 0.0
 	add_child(thornbound)
 	thornbound.set_targets(player, _beacon)
 	_check(brute.current_health == 100 and brute.attack_damage > thornbound.attack_damage, "higher health and strike damage")

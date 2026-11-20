@@ -28,31 +28,31 @@
 
 **Gate 1:** A standalone Godot test scene proves A1–A4 with no missing B assets or scenes. Push and tell B branch/commit.
 
-## Phase 2 — Three enemies, shards, 10-wave controller
+## Phase 2 — Three enemies, shards, six-wave controller
 
 - [ ] **A5 — Cinder Wisp.** ~25 HP; holds distance and shoots aimed enemy projectiles toward beacon (~5 beacon damage). Player can be hit when intercepted. **Test:** Wisp fires without approaching on top of beacon, projectile collision and cleanup work. Commit.
 - [ ] **A6 — Hush Brute.** ~100 HP, slow direct path and heavy beacon melee (~20). Clearly bigger/different placeholder. **Test:** slow/heavy distinct from Thornbound; can take melee and ranged damage, die once. Commit.
 - [ ] **A7 — Light shard.** Spawn one collectible per standard death; generous pickup radius, award via `player.add_shards(1)` once. No full inventory. **Test:** dead enemy drops once, collected shard disappears, player count increments exactly once; collecting from multiple kills works. Commit.
-- [ ] **A8 — WaveManager.** Create `scripts/systems/wave_manager.gd` Node, ten-wave table from master, stagger spawn 1.2–2s, cap ~8–12 alive standards, spawn near arena edges (get allowed spawn bounds/markers from B via stable runtime references/initialization rather than editing B). Waves clear only if **queue exhausted AND living count 0**. Intermission ~7 seconds. `stop_run()` cancels pending timer/spawns. Provide A-only temporary test tool to jump to waves 9/10. **Test:** wave 1 clears once; wave 2 triggers; debug waves 9/10 counts correct; no duplicate callbacks; stoppage prevents new enemy. Commit.
+- [ ] **A8 — WaveManager.** Create `scripts/systems/wave_manager.gd` Node, six-wave table from master, stagger spawns at 1.2–2 s for waves 1–4 and 0.9–1.45 s for waves 5–6, cap ~8–12 alive standards, spawn near arena edges (get allowed spawn bounds/markers from B via stable runtime references/initialization rather than editing B). Waves clear only if **queue exhausted AND living count 0**. Intermission ~7 seconds. `stop_run()` cancels pending timer/spawns. Provide A-only temporary test tool to jump to waves 5/6. **Test:** wave 1 clears once; wave 2 triggers; debug waves 5/6 counts correct; no duplicate callbacks; stoppage prevents new enemy. Commit.
 
-**Gate 2:** A's independent harness demonstrates 3 types, collectible shards, all ten wave definitions and correct wave transitions. Push; give B exact tested commit.
+**Gate 2:** A's independent harness demonstrates 3 types, collectible shards, all six wave definitions and correct wave transitions. Push; give B exact tested commit.
 
 ## Phase 3 — Integrate, don't edit B's scenes
 
 - [ ] **I1** Pause after pushing stable A branch, send B changed files and API notes.
 - [ ] **I2–I5** Help B verify movement, enemy targeting, hit detection, collectible collision layers, and live-count logic on merged project. If broken, fix only A paths, commit/push, ask B to re-merge.
-- [ ] **I6** Run the integrated build on your own Godot after B posts a known-good commit; validate waves 1–9, repair loop, defeat/restart.
+- [ ] **I6** Run the integrated build on your own Godot after B posts a known-good commit; validate waves 1–5, repair loop, defeat/restart.
 
 **Gate 3:** B confirms merged core game works. Save known-good checkpoint before boss work.
 
-## Phase 4 — Boss, wave-10 completion, final test
+## Phase 4 — Boss, wave 6 completion, final test
 
 - [ ] **A9 — Hush Warden boss.** Unique bigger enemy ~450 HP with **two distinct attacks**: 3-shot aimed volley reusing projectile system, and clearly warned ground slam with delayed actual damage. Beacons/player damaged only when attack legitimately hits; display callback/data so B can read boss health. **Test:** both attacks fire and hit as intended; warning precedes slam; boss can die; no attacks post-death. Commit.
-- [ ] **A10 — Wave 10.** Boss + exactly 3 Thornbound, 2 Wisps, 1 Brute using master's wave list. Count boss in living-enemy accounting; **`all_waves_cleared` only once after every enemy (including boss) dies**, no wave 11. **Test:** defeat boss early while adds remain (no win), defeat adds before boss (no win), kill all (single completion). Commit/push.
+- [ ] **A10 — Wave 6.** Boss + exactly 3 Thornbound, 2 Wisps, 1 Brute using master's wave list. Count boss in living-enemy accounting; **`all_waves_cleared` only once after every enemy (including boss) dies**, spawning stops at the finale. **Test:** defeat boss early while adds remain (no win), defeat adds before boss (no win), kill all (single completion). Commit/push.
 - [ ] **R1–R4** Support B's final full test: reliable collisions, clear effects, no death loops, appropriate wave damage, fair repair economy. Fix only A-owned bugs; do not chase art polish.
 - [ ] **R5–R7** Run exported build with B and verify keyboard/mouse controls. Freeze features when integration/export is verified.
 
-**Final A acceptance:** Three standard enemies have different behaviors; melee, ranged and pulse all work; each kill drops a shard; all ten waves complete in order; Hush Warden demonstrates volley + slam; no duplicate wave ending or rogue spawns after defeat.
+**Final A acceptance:** Three standard enemies have different behaviors; melee, ranged and pulse all work; each kill drops a shard; all six waves complete in order; Hush Warden demonstrates volley + slam; no duplicate wave ending or rogue spawns after defeat.
 
 ## Copy-ready Codex starter prompt (A1 only)
 

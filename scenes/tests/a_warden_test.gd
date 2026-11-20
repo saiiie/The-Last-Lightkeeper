@@ -1,6 +1,7 @@
 extends Node2D
 
 const MockBeacon := preload("res://scenes/tests/a_thornbound_test.gd").MockBeacon
+const WARDEN := preload("res://scenes/enemies/hush_warden.tscn")
 var beacon := MockBeacon.new()
 var deaths := 0
 var health_updates: Array[int] = []
@@ -12,6 +13,7 @@ var failures := 0
 
 func _ready() -> void:
 	add_child(beacon)
+	boss.player_detection_range = 0.0
 	boss.set_targets(player, beacon)
 	boss.died.connect(func(_pos): deaths += 1)
 	boss.health_changed.connect(_show_health)
@@ -59,6 +61,20 @@ func _verify() -> void:
 	await _wait(200)
 	_check(health_updates == [450, 425, 0] and deaths == 1, "boss health and death signals")
 	_check(not is_instance_valid(boss) and beacon.health == hp_before_death, "death cancels pending slam")
+	var pursuer = WARDEN.instantiate()
+	pursuer.position = Vector2(240, 0)
+	player.position = Vector2(240, 200)
+	add_child(pursuer)
+	pursuer.set_targets(player, beacon)
+	pursuer._slam_next = true
+	await _wait(42)
+	var pursued_warning: Polygon2D = pursuer.get_node("SlamWarning")
+	_check(pursued_warning.visible and pursued_warning.global_position == player.global_position,
+		"warden aims the warning at the detected player")
+	var marked_position := pursued_warning.global_position
+	player.position += Vector2(120, 0)
+	await _wait(4)
+	_check(pursued_warning.global_position == marked_position, "warning stays locked after the player moves")
 	if failures == 0:
 		print("A9 Warden checks passed")
 	get_tree().quit(0 if failures == 0 else 1)

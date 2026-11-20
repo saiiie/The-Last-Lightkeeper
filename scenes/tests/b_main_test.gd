@@ -26,15 +26,15 @@ func _verify() -> void:
 	var labels := $Main/HUD/Status/Inset/Readouts
 	passed = passed and main.beacon.is_visible_in_tree() and main.arena.is_visible_in_tree() and main.hud.visible
 	passed = passed and labels.get_node("Player").text == "Player HP  100 / 100"
-	passed = passed and labels.get_node("Beacon").text == "Beacon HP  200 / 200"
-	passed = passed and labels.get_node("Wave").text == "Wave  1 / 10"
+	passed = passed and labels.get_node("Beacon").text == "Beacon HP  280 / 280"
+	passed = passed and labels.get_node("Wave").text == "Wave  1 / 6"
 	passed = passed and labels.get_node("Shards").text == "Shards  0" and labels.get_node("Pulse").text == "Pulse  Ready"
 	passed = passed and main.waves._alive.size() == 1 and main.waves.spawn_markers.size() == 8
 	main.player.take_damage(8)
 	main.player.add_shards(1)
 	main.beacon.take_damage(20)
 	passed = passed and labels.get_node("Player").text == "Player HP  92 / 100"
-	passed = passed and labels.get_node("Beacon").text == "Beacon HP  180 / 200" and labels.get_node("Shards").text == "Shards  1"
+	passed = passed and labels.get_node("Beacon").text == "Beacon HP  260 / 280" and labels.get_node("Shards").text == "Shards  1"
 	if passed:
 		print("B5 main scene checks passed")
 	else:
@@ -54,22 +54,22 @@ func _verify_boss_hud() -> void:
 	var passed: bool = not panel.visible
 	var bosses: Array[Node2D] = []
 	main.waves.boss_spawned.connect(func(boss: Node2D): bosses.append(boss))
-	main.waves._begin_wave(10)
+	main.waves._begin_wave(6)
 	for count in 7:
 		main.waves._physics_process(2.1)
 	passed = passed and bosses.size() == 1 and panel.visible
-	passed = passed and health.max_value == 450 and health.value == 450
+	passed = passed and health.max_value == 585 and health.value == 585
 	if not bosses.is_empty():
 		bosses[0].take_damage(25)
-		passed = passed and health.value == 425 and label.text == "Hush Warden  425 / 450"
-		bosses[0].take_damage(425)
+		passed = passed and health.value == 560 and label.text == "Hush Warden  560 / 585"
+		bosses[0].take_damage(560)
 		passed = passed and not panel.visible and not main.victory.visible
 	main.waves.start_run(main.player, main.beacon, main.world)
-	main.waves._begin_wave(10)
+	main.waves._begin_wave(6)
 	for count in 7:
 		main.waves._physics_process(2.1)
 	passed = passed and panel.visible
-	main.beacon.take_damage(200)
+	main.beacon.take_damage(280)
 	passed = passed and not panel.visible
 	$Main/Overlays/Defeat/Shade/Center/Card/Content/Restart.pressed.emit()
 	await get_tree().process_frame
@@ -85,16 +85,16 @@ func _verify_boss_hud() -> void:
 func _verify_repair() -> void:
 	var main = $Main
 	var card := $Main/Overlays/MainMenu/Backdrop/Center/Card
-	var prompt: Label = $Main/HUD/Prompt/Message
+	var prompt: Label = $Main/HUD/Prompt/Center/Row/Message
 	main.player.add_shards(2)
 	main.beacon.take_damage(45)
 	_press_interact()
-	var passed: bool = main.beacon.current_health == 155 and main.player.shards == 2
+	var passed: bool = main.beacon.current_health == 235 and main.player.shards == 2
 	card.get_node("Menu/Play").pressed.emit()
 	card.get_node("Intro/Begin").pressed.emit()
 	passed = passed and prompt.text == "Need 3 shards to repair the beacon"
 	_press_interact()
-	passed = passed and main.beacon.current_health == 155 and main.player.shards == 2
+	passed = passed and main.beacon.current_health == 235 and main.player.shards == 2
 
 	main.player.add_shards(1)
 	main.player.global_position = main.beacon.global_position + Vector2(91.0, 0.0)
@@ -102,21 +102,21 @@ func _verify_repair() -> void:
 	await get_tree().physics_frame
 	passed = passed and not prompt.is_visible_in_tree()
 	_press_interact()
-	passed = passed and main.beacon.current_health == 155 and main.player.shards == 3
+	passed = passed and main.beacon.current_health == 235 and main.player.shards == 3
 
 	main.player.global_position = main.beacon.global_position + Vector2(90.0, 0.0)
 	await get_tree().physics_frame
 	await get_tree().physics_frame
-	passed = passed and prompt.text == "E  Repair beacon (3 shards)"
+	passed = passed and prompt.text == "Repair beacon (3 shards)"
 	_press_interact()
-	passed = passed and main.beacon.current_health == 185 and main.player.shards == 0
+	passed = passed and main.beacon.current_health == 265 and main.player.shards == 0
 	main.player.add_shards(6)
 	_press_interact()
-	passed = passed and main.beacon.current_health == 200 and main.player.shards == 3
+	passed = passed and main.beacon.current_health == 280 and main.player.shards == 3
 	passed = passed and prompt.text == "Beacon at full health"
 	_press_interact()
-	passed = passed and main.beacon.current_health == 200 and main.player.shards == 3
-	passed = passed and $Main/HUD/Status/Inset/Readouts/Beacon.text == "Beacon HP  200 / 200"
+	passed = passed and main.beacon.current_health == 280 and main.player.shards == 3
+	passed = passed and $Main/HUD/Status/Inset/Readouts/Beacon.text == "Beacon HP  280 / 280"
 	passed = passed and $Main/HUD/Status/Inset/Readouts/Shards.text == "Shards  3"
 
 	if passed:
@@ -150,16 +150,16 @@ func _verify_defeat() -> void:
 	passed = passed and not main.waves.is_physics_processing() and main.waves._actors == null
 	passed = passed and main.world.process_mode == Node.PROCESS_MODE_DISABLED
 	_press_interact()
-	passed = passed and main.beacon.current_health == 175 and main.player.shards == 4
+	passed = passed and main.beacon.current_health == 255 and main.player.shards == 4
 	content.get_node("Restart").pressed.emit()
 	await get_tree().process_frame
 	await get_tree().process_frame
 	passed = passed and main.world.visible and not main.defeat.visible and not main.menu.visible
-	passed = passed and main.player.current_health == 100 and main.beacon.current_health == 200 and main.player.shards == 0
-	passed = passed and labels.get_node("Wave").text == "Wave  1 / 10" and labels.get_node("Shards").text == "Shards  0"
+	passed = passed and main.player.current_health == 100 and main.beacon.current_health == 280 and main.player.shards == 0
+	passed = passed and labels.get_node("Wave").text == "Wave  1 / 6" and labels.get_node("Shards").text == "Shards  0"
 	passed = passed and main.waves.is_physics_processing()
 
-	main.beacon.take_damage(200)
+	main.beacon.take_damage(280)
 	passed = passed and main.defeat.visible and content.get_node("Reason").text == "The beacon has gone dark."
 	passed = passed and not main.waves.is_physics_processing() and not main.player._controls_enabled
 	content.get_node("Menu").pressed.emit()
@@ -168,7 +168,7 @@ func _verify_defeat() -> void:
 	passed = passed and main.menu.visible and not main.world.visible and not main.hud.visible and not main.defeat.visible
 	card.get_node("Menu/Play").pressed.emit()
 	card.get_node("Intro/Begin").pressed.emit()
-	passed = passed and main.world.visible and main.hud.visible and main.beacon.current_health == 200
+	passed = passed and main.world.visible and main.hud.visible and main.beacon.current_health == 280
 	if passed:
 		print("B7 defeat and reset checks passed")
 	else:
@@ -180,13 +180,14 @@ func _verify_victory() -> void:
 	var main = $Main
 	var card := $Main/Overlays/MainMenu/Backdrop/Center/Card
 	var content := $Main/Overlays/Victory/Shade/Center/Card/Content
-	var prompt: Label = $Main/HUD/Prompt/Message
+	var prompt: Label = $Main/HUD/Prompt/Center/Row/Message
 	card.get_node("Menu/Play").pressed.emit()
 	card.get_node("Intro/Begin").pressed.emit()
 	var rites: Array[bool] = []
 	main.beacon.witness_rite_completed.connect(func(): rites.append(true))
 	_press_interact()
-	var passed: bool = not main.victory.visible and main.beacon.light_color == main.beacon.WHITE and rites.is_empty()
+	var core: Sprite2D = main.beacon.get_node("Core")
+	var passed: bool = not main.victory.visible and core.texture == main.beacon.BLUE_CORE and rites.is_empty()
 
 	main.beacon.take_damage(40)
 	main.player.add_shards(3)
@@ -197,23 +198,24 @@ func _verify_victory() -> void:
 	main.player.global_position = main.beacon.global_position + Vector2(72, 0)
 	await get_tree().physics_frame
 	await get_tree().physics_frame
-	passed = passed and prompt.text == "E  Perform the Witness Rite"
+	passed = passed and prompt.text == "Perform the Witness Rite"
 	_press_interact()
 	_press_interact()
 	passed = passed and not main.victory.visible and rites.is_empty() and not main.player._controls_enabled
 	await get_tree().create_timer(0.6).timeout
-	passed = passed and main.beacon.light_color != main.beacon.WHITE and main.beacon.light_color != main.beacon.AMBER
+	var blend: float = core.material.get_shader_parameter(&"rite_mix")
+	passed = passed and blend > 0.0 and blend < 1.0
 	passed = passed and not main.victory.visible and rites.is_empty()
 	await get_tree().create_timer(0.8).timeout
-	passed = passed and main.victory.visible and rites.size() == 1 and main.beacon.light_color == main.beacon.AMBER
-	passed = passed and main.player.shards == 3 and main.beacon.current_health == 160
+	passed = passed and main.victory.visible and rites.size() == 1 and core.texture == main.beacon.AMBER_CORE
+	passed = passed and main.player.shards == 3 and main.beacon.current_health == 240
 	passed = passed and not main.waves.is_physics_processing() and not main.defeat.visible
 
 	content.get_node("Replay").pressed.emit()
 	await get_tree().process_frame
 	await get_tree().process_frame
 	_press_interact()
-	passed = passed and not main.victory.visible and main.beacon.light_color == main.beacon.WHITE
+	passed = passed and not main.victory.visible and main.beacon.get_node("Core").texture == main.beacon.BLUE_CORE
 	passed = passed and main.waves._wave == 1 and main.player.shards == 0
 	main.waves.all_waves_cleared.emit()
 	_press_interact()

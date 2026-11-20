@@ -3,6 +3,16 @@ extends Node2D
 
 const BOUNDS := Rect2(-900, -550, 1800, 1100)
 const WALL_THICKNESS := 24.0
+const GROUND := preload("res://assets/arena/Arena-Ground.png")
+const EDGE := preload("res://assets/arena/Arena-Border-Edge.png")
+const CORNER := preload("res://assets/arena/Arena-Border-Corner.png")
+const BEACON_MARKER := preload("res://assets/arena/Arena-Beacon-Marker.png")
+const SPAWN_MARKER := preload("res://assets/arena/Arena-Spawn-Marker.png")
+
+@export var show_spawn_markers := true:
+	set(value):
+		show_spawn_markers = value
+		queue_redraw()
 
 
 func _ready() -> void:
@@ -34,14 +44,33 @@ func _add_wall(center: Vector2, size: Vector2) -> void:
 
 
 func _draw() -> void:
-	draw_rect(BOUNDS.grow(WALL_THICKNESS), Color("#304846"))
-	draw_rect(BOUNDS, Color("#223530"))
-	for x in range(-800, 900, 100):
-		draw_line(Vector2(x, -550), Vector2(x, 550), Color("#2b4138"))
-	for y in range(-500, 550, 100):
-		draw_line(Vector2(-900, y), Vector2(900, y), Color("#2b4138"))
-	draw_rect(BOUNDS.grow(-4), Color("#b1c6ab"), false, 8.0)
-	draw_circle(Vector2.ZERO, 35.0, Color("#2e443b"))
-	draw_arc(Vector2.ZERO, 35.0, 0.0, TAU, 48, Color("#e0c789"), 3.0, true)
-	for marker in get_spawn_markers():
-		draw_arc(marker.position, 12.0, 0.0, TAU, 24, Color("#a98068"), 2.0, true)
+	var outer := BOUNDS.grow(WALL_THICKNESS)
+	draw_rect(outer.grow(1280.0), Color("#101817"))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE / 3.0)
+	draw_texture_rect(GROUND, Rect2(outer.position * 3.0, outer.size * 3.0), true)
+
+	var origins := [
+		Vector2(BOUNDS.position.x, outer.position.y),
+		Vector2(outer.end.x, BOUNDS.position.y),
+		Vector2(BOUNDS.end.x, outer.end.y),
+		Vector2(outer.position.x, BOUNDS.end.y),
+	]
+	var corners := [outer.position, Vector2(outer.end.x, outer.position.y),
+		outer.end, Vector2(outer.position.x, outer.end.y)]
+	for side in range(4):
+		var length := BOUNDS.size.x if side % 2 == 0 else BOUNDS.size.y
+		draw_set_transform(origins[side], side * PI / 2.0, Vector2.ONE / 3.0)
+		draw_texture_rect(EDGE, Rect2(0, 0, length * 3.0, WALL_THICKNESS * 3.0), true)
+		draw_set_transform(corners[side], side * PI / 2.0)
+		draw_texture_rect(CORNER, Rect2(Vector2.ZERO, Vector2.ONE * WALL_THICKNESS), false)
+
+	draw_set_transform(Vector2.ZERO)
+	_draw_decal(BEACON_MARKER, $BeaconMarker.position, 4.0)
+	if show_spawn_markers:
+		for marker in get_spawn_markers():
+			_draw_decal(SPAWN_MARKER, marker.position)
+
+
+func _draw_decal(texture: Texture2D, at: Vector2, size_multiplier := 1.0) -> void:
+	var size := texture.get_size() * size_multiplier / 3.0
+	draw_texture_rect(texture, Rect2(at - size / 2.0, size), false)

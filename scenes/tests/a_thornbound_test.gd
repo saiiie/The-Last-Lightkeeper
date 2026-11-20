@@ -1,5 +1,7 @@
 extends Node2D
 
+const THORNBOUND := preload("res://scenes/enemies/thornbound.tscn")
+
 class MockBeacon extends Node2D:
 	var health: int = 200
 	var hits: int = 0
@@ -24,6 +26,7 @@ func _ready() -> void:
 	_beacon.position = Vector2(100.0, 0.0)
 	add_child(_beacon)
 	move_child(_beacon, 0)
+	thornbound.player_detection_range = 0.0
 	thornbound.set_targets(player, _beacon)
 	thornbound.died.connect(_record_death)
 	if "--verify-a4" in OS.get_cmdline_user_args():
@@ -69,9 +72,29 @@ func _verify() -> void:
 	var hits_at_death := _beacon.hits
 	await _wait(70)
 	_check(not is_instance_valid(thornbound) and _beacon.hits == hits_at_death, "dead enemy removed and cannot attack")
+	await _verify_player_detection()
 	if _failures == 0:
 		print("A4 Thornbound checks passed")
 	get_tree().quit(0 if _failures == 0 else 1)
+
+
+func _verify_player_detection() -> void:
+	var pursuer = THORNBOUND.instantiate()
+	pursuer.position = Vector2(250, 100)
+	player.position = Vector2(250, 160)
+	add_child(pursuer)
+	pursuer.set_targets(player, _beacon)
+	var starting_health: int = player.current_health
+	var starting_hits := _beacon.hits
+	await _wait(25)
+	_check(pursuer._target == player and player.current_health == starting_health - 8
+		and _beacon.hits == starting_hits, "detected player is pursued and hit instead of the beacon")
+	player.position = pursuer.position + Vector2(330, 0)
+	await _wait(2)
+	_check(pursuer._target == player, "enemy retains its target near detection edge")
+	player.position = pursuer.position + Vector2(400, 0)
+	await _wait(2)
+	_check(pursuer._target == _beacon, "enemy returns to the beacon after losing the player")
 
 
 func _wait(frames: int) -> void:

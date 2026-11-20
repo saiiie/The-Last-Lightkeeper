@@ -50,14 +50,16 @@ func _verify() -> void:
 		enemy.take_damage(1000)
 		enemy.take_damage(1000)
 		await _wait()
-		_check(pickups.get_child_count() == 1, "one shard per death")
-		var shard := pickups.get_child(0) as Area2D
+		var shards := pickups.get_children().filter(func(child): return child is Area2D)
+		_check(shards.size() == 1, "one shard per death")
+		var shard := shards.front() as Area2D if not shards.is_empty() else null
 		if shard != null:
 			_check(shard.global_position.is_equal_approx(death_position), "shard at death position")
 			var collected_before: int = player.shards
 			player.global_position = death_position + Vector2(0, 34)
 			await _wait()
-			_check(player.shards == collected_before + 1 and pickups.get_child_count() == 0, "nearby pickup adds one and disappears")
+			_check(player.shards == collected_before + 1 and not is_instance_valid(shard),
+				"nearby pickup adds one and disappears")
 	_check(_counts == [1, 2, 3], "three pickups emit three total updates")
 	if _failures == 0:
 		print("A7 light shard checks passed")

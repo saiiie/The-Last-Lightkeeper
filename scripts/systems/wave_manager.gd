@@ -4,6 +4,7 @@ signal wave_started(current: int, total: int)
 signal wave_cleared(current: int)
 signal all_waves_cleared
 signal boss_spawned(boss: Node2D)
+signal mist_changed(active: bool)
 
 const REGULARS := [
 	preload("res://scenes/enemies/thornbound.tscn"),
@@ -13,13 +14,18 @@ const REGULARS := [
 const SHARD := preload("res://scenes/pickups/light_shard.tscn")
 # Thornbound, Wisp, Brute, Warden.
 const WAVES := [
-	[3, 0, 0, 0], [4, 1, 0, 0], [4, 2, 0, 0], [5, 2, 1, 0],
-	[5, 3, 1, 0], [5, 3, 2, 0], [6, 3, 2, 0], [6, 4, 2, 0],
-	[7, 4, 3, 0], [3, 2, 1, 1],
+	[3, 0, 0, 0],
+	[4, 1, 0, 0],
+	[5, 2, 1, 0],
+	[5, 2, 1, 0],
+	[6, 3, 2, 0],
+	[3, 2, 1, 1],
 ]
 const LIVE_CAP := 10
 const INTERMISSION := 7.0
-const LATE_WAVE_START := 7
+const MIST_START_WAVE := 4
+const FAST_SPAWN_START_WAVE := 5
+const MIST_HEALTH_MULTIPLIER := 1.3
 const SPAWN_INTERVAL := Vector2(1.2, 2.0)
 const LATE_SPAWN_INTERVAL := Vector2(0.9, 1.45)
 
@@ -34,6 +40,7 @@ var _queue: Array[int] = []
 var _alive: Dictionary = {}
 var _delay := 0.0
 var _between_waves := false
+var _mist_active := false
 
 
 func start_run(player: Node2D, beacon: Node2D, spawn_parent: Node2D) -> void:
@@ -41,6 +48,7 @@ func start_run(player: Node2D, beacon: Node2D, spawn_parent: Node2D) -> void:
 	_player = player
 	_beacon = beacon
 	_actors = Node2D.new()
+	_actors.y_sort_enabled = true
 	spawn_parent.add_child(_actors)
 	set_physics_process(true)
 	_begin_wave(1)
@@ -56,6 +64,7 @@ func stop_run() -> void:
 	_actors = null
 	_between_waves = false
 	_delay = 0.0
+	_set_mist_active(false)
 
 
 func _begin_wave(number: int) -> void:
@@ -67,7 +76,14 @@ func _begin_wave(number: int) -> void:
 		for count in WAVES[number - 1][kind]:
 			_queue.append(kind)
 	_queue.shuffle()
+	_set_mist_active(number >= MIST_START_WAVE)
 	wave_started.emit(number, WAVES.size())
+
+
+func _set_mist_active(active: bool) -> void:
+	if _mist_active != active:
+		_mist_active = active
+		mist_changed.emit(active)
 
 
 func _physics_process(delta: float) -> void:
@@ -87,13 +103,15 @@ func _physics_process(delta: float) -> void:
 		return
 	_queue.pop_front()
 	var enemy = scene.instantiate()
+	if _mist_active:
+		enemy.max_health = roundi(enemy.max_health * MIST_HEALTH_MULTIPLIER)
 	enemy.position = _actors.to_local(_spawn_position())
 	_actors.add_child(enemy)
 	enemy.set_targets(_player, _beacon)
 	var id: int = enemy.get_instance_id()
 	_alive[id] = kind
 	enemy.died.connect(_on_death.bind(id), CONNECT_ONE_SHOT)
-	var interval := LATE_SPAWN_INTERVAL if _wave >= LATE_WAVE_START else SPAWN_INTERVAL
+	var interval := LATE_SPAWN_INTERVAL if _wave >= FAST_SPAWN_START_WAVE else SPAWN_INTERVAL
 	_delay = randf_range(interval.x, interval.y)
 	if kind == REGULARS.size():
 		boss_spawned.emit(enemy)
@@ -128,6 +146,7 @@ func _on_death(world_position: Vector2, id: int) -> void:
 	_delay = INTERMISSION
 	if not _between_waves:
 		set_physics_process(false)
+	_set_mist_active(false)
 	wave_cleared.emit(_wave)
 	if completed_run == _actors and _wave == WAVES.size():
 		all_waves_cleared.emit()

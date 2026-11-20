@@ -11,6 +11,7 @@ var _failures: int = 0
 
 func _ready() -> void:
 	add_child(_beacon)
+	wisp.player_detection_range = 0.0
 	wisp.set_targets(player, _beacon)
 	if "--verify-a5" in OS.get_cmdline_user_args():
 		_verify.call_deferred()
@@ -55,6 +56,13 @@ func _verify() -> void:
 	miss.launch(Vector2(220, 0), Vector2.UP, wisp.get_rid(), _beacon)
 	await _wait(94)
 	_check(not is_instance_valid(miss) and _beacon.hits == 1, "miss expires without damaging beacon")
+	player.position = Vector2(250, 190)
+	wisp.position = Vector2(250, 0)
+	wisp.player_detection_range = 300.0
+	wisp.set_physics_process(true)
+	await _wait(100)
+	_check(wisp._target == player and player.current_health == 90 and _beacon.hits == 1,
+		"wisp aims its bolt at the detected player")
 	if _failures == 0:
 		print("A5 Cinder Wisp checks passed")
 	get_tree().quit(0 if _failures == 0 else 1)

@@ -8,21 +8,21 @@
 
 ## 1. Approved MVP
 
-**Premise:** Aren Vale, the last Lightkeeper, protects one remaining beacon in a forest threatened by the Hush. Defeat attackers, collect **light shards**, repair the beacon, survive **10 waves**, defeat the **Hush Warden**, then interact with the beacon to perform the **Witness Rite**. The beacon changes from the old **white** light to **amber** light. Use only opening text and a short victory ending; this is a condensed alternate adaptation of the original story, not the original three-chapter campaign.
+**Premise:** Aren Vale, the last Lightkeeper, protects one remaining beacon in a forest threatened by the Hush. Defeat attackers, collect **light shards**, repair the beacon, survive **6 waves**, defeat the **Hush Warden**, then interact with the beacon to perform the **Witness Rite**. The beacon changes from the old **white** light to **amber** light. Use only opening text and a short victory ending; this is a condensed alternate adaptation of the original story, not the original three-chapter campaign.
 
-**Core loop:** Menu → opening text → protect beacon with melee/ranged/pulse → earn shards → repair → survive 10 waves → defeat wave-10 boss AND all remaining enemies → press E at beacon → amber ending → replay/menu.
+**Core loop:** Menu → opening text → protect beacon with melee/ranged/pulse → earn shards → repair → survive 6 waves → defeat wave-6 boss AND all remaining enemies → press E at beacon → amber ending → replay/menu.
 
 ### Locked feature scope
 
 - [ ] One bounded **large scrolling** top-down arena (~1800×1100 world units), centered beacon, `Camera2D`, readable boundaries.
 - [ ] WASD movement; **mouse-directed melee (LMB)**, **mouse-directed ranged (RMB)**, and **Q lantern pulse** with cooldown.
 - [ ] **Three distinct standard enemies:** Thornbound (melee chaser), Cinder Wisp (ranged), Hush Brute (slow high-HP/high-damage).
-- [ ] **10 waves** defined by data; escalating mixes; staggered perimeter spawns; no next wave until spawn queue empty **and** all enemies dead.
-- [ ] A unique **Hush Warden boss** in wave 10, with **3-shot volley** and **telegraphed area slam**; count as alive until defeated.
+- [ ] **6 waves** defined by data; escalating mixes; staggered perimeter spawns; no next wave until spawn queue empty **and** all enemies dead.
+- [ ] A unique **Hush Warden boss** in wave 6, with **3-shot volley** and **telegraphed area slam**; count as alive until defeated.
 - [ ] Enemies attack the beacon; attacks/projectiles may hurt player. Player or beacon HP reaching zero produces defeat/restart.
 - [ ] Standard enemies drop collectible **light shards**. Near beacon, press **E** to spend **3 shards to repair 30 HP**, up to max.
 - [ ] Fixed HUD: player HP, beacon HP, wave, shard count, pulse cooldown, contextual interaction prompt; boss health display.
-- [ ] Main menu, controls hint, short opening text, defeat/retry, short ending, quit. Victory only after boss + wave 10 clear **and E Witness Rite**.
+- [ ] Main menu, controls hint, short opening text, defeat/retry, short ending, quit. Victory only after boss + wave 6 clear **and E Witness Rite**.
 - [ ] Tested standalone features, integrated start-to-end playthrough, tested Windows exported build.
 
 **Out of scope:** Original 29 scenes and three-region RPG; NPC quests; crafting/inventory; save/load; complex pathfinding; separate levels; skill trees; multiplayer; branching story; cinematic animations; postgame. Build with **Godot-native placeholder art first**, replace assets only when stable.
@@ -35,33 +35,30 @@
 |---|---|
 | Arena | 1800×1100 px, obstacle-free; beacon at center |
 | Player | 100 HP, ~230 px/sec, spawn near beacon |
-| Beacon | 200 max HP, starts white; amber only after Rite |
+| Beacon | 280 max HP, starts white; amber only after Rite |
 | Melee | Aim at mouse; ~65 px reach, 20 damage, 0.35 s cooldown |
 | Ranged | Straight aimed projectile, 12 damage, unlimited ammo, 0.55 s cooldown |
 | Lantern pulse | ~110 px radius, briefly stuns/knocks back enemies, 6 s cooldown |
 | Shards | 1 collectible per standard enemy; generous ~35 px pickup radius |
 | Repair | E within 90 px; 3 shards → +30 HP, including mid-wave; no repair when full |
 | Intermissions | 7 s after wave clears; automatic next wave |
-| Spawning | Queue every ~1.2–2 s; cap ~8–12 living regular enemies |
-| Enemy targeting | Beacon by default; player can intercept / be hit |
+| Spawning | Spawn every 1.2–2 s on waves 1–4 and 0.9–1.45 s on waves 5–6, with a cap of 10 living enemies |
+| Enemy targeting | Beacon by default. Enemies prioritize Aren within 300 units and keep pursuing until he is more than 360 units away. |
 | Defeat | Player HP or beacon HP 0; restart run from wave 1 |
-| Hush Warden | ~450 HP; volley + telegraphed slam; no extra phases |
+| Wave mist | Waves 4–6, reduced distant visibility and +30% enemy max HP |
+| Hush Warden | 585 HP with the wave 6 mist buff, with a volley and a telegraphed slam |
 | Game duration | 12–15 minutes aspirational, **not guaranteed** until playtested |
 
-### Wave configurations (data, not ten hand-written scripts)
+### Wave configurations
 
 | Wave | Thornbound | Cinder Wisp | Hush Brute | Hush Warden |
 |---:|---:|---:|---:|---:|
 | 1 | 3 | 0 | 0 | 0 |
 | 2 | 4 | 1 | 0 | 0 |
-| 3 | 4 | 2 | 0 | 0 |
+| 3 | 5 | 2 | 1 | 0 |
 | 4 | 5 | 2 | 1 | 0 |
-| 5 | 5 | 3 | 1 | 0 |
-| 6 | 5 | 3 | 2 | 0 |
-| 7 | 6 | 3 | 2 | 0 |
-| 8 | 6 | 4 | 2 | 0 |
-| 9 | 7 | 4 | 3 | 0 |
-| 10 | 3 | 2 | 1 | 1 |
+| 5 | 6 | 3 | 2 | 0 |
+| 6 | 3 | 2 | 1 | 1 |
 
 Basic initial enemies: **Thornbound** ~35 HP / 8 beacon melee damage; **Cinder Wisp** ~25 HP / 5 projectile beacon damage; **Hush Brute** ~100 HP / 20 beacon melee damage. These are tuning values only. Give each distinct silhouettes/colors when using placeholders.
 
@@ -123,7 +120,7 @@ func repair(amount: int) -> void: pass
 func perform_witness_rite() -> void: pass
 ```
 
-Beacon owns HP and white→amber state; **does not spend shards**. B's main controller handles E distance check, `player.spend_shards(3)` and then `beacon.repair(30)` only if damaged; after wave 10 clear, E invokes `perform_witness_rite()` instead. Prevent duplicate Rite.
+Beacon owns HP and white→amber state; **does not spend shards**. B's main controller handles E distance check, `player.spend_shards(3)` and then `beacon.repair(30)` only if damaged; after wave 6 clear, E invokes `perform_witness_rite()` instead. Prevent duplicate Rite.
 
 **Developer B — HUD:** provides `set_player_health(current, maximum)`, `set_beacon_health(current, maximum)`, `set_wave(current, total)`, `set_shards(count)`, `set_pulse_cooldown(remaining, total)`, `set_prompt(message)`; boss HP bar is a B-owned extension wired during Phase 4.
 
@@ -167,13 +164,13 @@ Beacon owns HP and white→amber state; **does not spend shards**. B's main cont
 - [ ] **A5** Cinder Wisp ranged behavior + projectile tests.
 - [ ] **A6** Hush Brute tank/melee behavior + identity tests.
 - [ ] **A7** Light shard drop and single collection, increments player counter.
-- [ ] **A8** 10-wave data-driven spawner + signals + living-enemy accounting; test waves 1, 2 and debug-jump to 9.
+- [ ] **A8** six-wave data-driven spawner + signals + living-enemy accounting; test waves 1, 2 and debug-jump to 5.
 
 **B track:**
 - [ ] **B5** Main scene/controller assembles placeholders using frozen interfaces (do not modify A files).
 - [ ] **B6** E repair 3 shards/30 HP within range, full-health checks, contextual feedback.
 - [ ] **B7** Defeat when player OR beacon dies; stop spawner, disable controls, Restart/Menu.
-- [ ] **B8** Victory UI + white→amber Rite transition gated behind wave-10 clear; use mock completion signal for isolated test.
+- [ ] **B8** Victory UI + white→amber Rite transition gated behind wave-6 clear; use mock completion signal for isolated test.
 
 **Gate 2:** Three distinct enemies and waves work in A harness; B can simulate repair, defeat, and properly gated Rite. Commit/push clean branches.
 
@@ -183,21 +180,21 @@ Beacon owns HP and white→amber state; **does not spend shards**. B's main cont
 - [ ] **I2** B wires Player + Arena + Beacon + WaveManager + HUD + menu/overlays into `main.tscn`.
 - [ ] **I3** Check actual enemy→beacon damage; player attacks; death→shard→pickup→E repair.
 - [ ] **I4** Check player/beacon HUD, defeat→spawn stop, restart resetting all state.
-- [ ] **I5** Play waves 1–3, then test 4–9 with local developer harness; verify spawn queue AND live count, no duplicates or softlocks.
+- [ ] **I5** Play waves 1–3, then test 4–5 with local developer harness; verify spawn queue AND live count, no duplicates or softlocks.
 - [ ] **I6** Push **known-good integrated commit**; both teammates pull/run/approve, and back it up.
 
-**Gate 3:** Stable integrated waves 1–9, damage/repair, defeat/restart, UI. No polish before this gate.
+**Gate 3:** Stable integrated waves 1–5, damage/repair, defeat/restart, UI. No polish before this gate.
 
 ### Phase 4 — Boss, full ending, polish, test, export
 
 **A track (isolated code):**
 - [ ] **A9** Hush Warden boss with projectile volley AND visibly telegraphed slam; test attacks in harness.
-- [ ] **A10** Add wave-10 boss and ensure wave 10 only clears after all enemies + boss die; `all_waves_cleared` once.
+- [ ] **A10** Add wave-6 boss and ensure wave 6 only clears after all enemies + boss die; `all_waves_cleared` once.
 
 **B track:**
 - [ ] **B9** Boss HP HUD wired to boss state when integrated.
-- [ ] **B10** White→amber final E Rite + short ending + Replay/Menu; lock until wave-10 clear.
-- [ ] **B11** Merge A9–A10; full run from menu through wave 10, loss/retry, and Rite/ending.
+- [ ] **B10** White→amber final E Rite + short ending + Replay/Menu; lock until wave-6 clear.
+- [ ] **B11** Merge A9–A10; full run from menu through wave 6, loss/retry, and Rite/ending.
 
 **Joint release checks:**
 - [ ] **R1** Readable contrasting placeholders; correct beacon color transition and enemy identities.
@@ -205,14 +202,14 @@ Beacon owns HP and white→amber state; **does not spend shards**. B's main cont
 - [ ] **R3** Full normal run with developer shortcuts disabled (record real time, no softlocks).
 - [ ] **R4** Test BOTH defeat causes; restart/menu; all three player abilities; shard pickup and repair; boss's two attacks.
 - [ ] **R5** Export Windows executable, launch exported build on presentation PC, keep zipped known-good version.
-- [ ] **R6** Rehearse 3–5-minute presentation; if showing wave 10 quickly, describe any developer-only skip explicitly.
+- [ ] **R6** Rehearse 3–5-minute presentation; if showing wave 6 quickly, describe any developer-only skip explicitly.
 - [ ] **R7** Freeze features. Fix only crashes, blockers, unreadable gameplay; no untested late asset swaps.
 
-**Final release gate:** Menu → complete 10 waves and boss → Rite → ending; both defeats and restart work; exported build launches. If behind schedule, follow fallback ladder below.
+**Final release gate:** Menu → complete 6 waves and boss → Rite → ending; both defeats and restart work; exported build launches. If behind schedule, follow fallback ladder below.
 
 ## 5. Time-risk fallback ladder
 
-1. Reduce enemy **counts** and shorten spawn/intermission durations **without cutting the 10-wave progression**.
+1. Reduce enemy **counts** and shorten spawn/intermission durations **without cutting the six-wave progression**.
 2. Keep all three enemies **mechanically distinct**, but use colored shapes instead of sprite animations.
 3. Keep melee/ranged/pulse, simplify combat hit effects rather than removing an input.
 4. Reuse the Wisp projectile for boss volley; one circle telegraph for boss slam; no phases/cinematics.

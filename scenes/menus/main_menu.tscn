@@ -1,24 +1,21 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/main_menu.gd" id="1"]
 
-[sub_resource type="StyleBoxFlat" id="Card"]
-content_margin_left = 38.0
-content_margin_top = 32.0
-content_margin_right = 38.0
-content_margin_bottom = 32.0
-bg_color = Color(0.09, 0.15, 0.13, 1)
-border_width_top = 3
-border_color = Color(0.89, 0.72, 0.43, 1)
+[ext_resource type="Theme" path="res://scenes/ui/storybook_theme.tres" id="2"]
+[ext_resource type="Texture2D" path="res://assets/ui/UI-Menu-Background.png" id="3"]
 
 [node name="MainMenu" type="CanvasLayer"]
 layer = 10
 script = ExtResource("1")
 
-[node name="Backdrop" type="ColorRect" parent="."]
+[node name="Backdrop" type="TextureRect" parent="."]
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(0.035, 0.065, 0.06, 1)
+mouse_filter = 2
+texture = ExtResource("3")
+expand_mode = 1
+stretch_mode = 6
 
 [node name="Center" type="CenterContainer" parent="Backdrop"]
 layout_mode = 1
@@ -28,7 +25,7 @@ anchor_bottom = 1.0
 [node name="Card" type="PanelContainer" parent="Backdrop/Center"]
 custom_minimum_size = Vector2(540, 0)
 layout_mode = 2
-theme_override_styles/panel = SubResource("Card")
+theme = ExtResource("2")
 
 [node name="Menu" type="VBoxContainer" parent="Backdrop/Center/Card"]
 layout_mode = 2
@@ -39,18 +36,22 @@ layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.9, 0.68, 1)
 theme_override_font_sizes/font_size = 38
 text = "The Last Lightkeeper"
-
-[node name="Controls" type="Label" parent="Backdrop/Center/Card/Menu"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 17
-text = "WASD  Move     Mouse  Aim
-Left click  Melee     Right click  Ranged
-Q  Lantern pulse     E  Interact"
+horizontal_alignment = 1
 
 [node name="Play" type="Button" parent="Backdrop/Center/Card/Menu"]
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 text = "Play"
+
+[node name="Story" type="Button" parent="Backdrop/Center/Card/Menu"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+text = "Story"
+
+[node name="HowToPlay" type="Button" parent="Backdrop/Center/Card/Menu"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+text = "How to Play"
 
 [node name="Quit" type="Button" parent="Backdrop/Center/Card/Menu"]
 custom_minimum_size = Vector2(0, 44)
@@ -74,6 +75,87 @@ layout_mode = 2
 text = "Begin"
 
 [node name="Back" type="Button" parent="Backdrop/Center/Card/Intro"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+text = "Back"
+
+[node name="Story" type="VBoxContainer" parent="Backdrop/Center/Card"]
+visible = false
+custom_minimum_size = Vector2(530, 0)
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="Backdrop/Center/Card/Story"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.9, 0.68, 1)
+theme_override_font_sizes/font_size = 32
+text = "Story"
+
+[node name="Body" type="RichTextLabel" parent="Backdrop/Center/Card/Story"]
+custom_minimum_size = Vector2(0, 400)
+layout_mode = 2
+focus_mode = 2
+bbcode_enabled = true
+text = "[i]“If you wake without your memories, do not trust the first light you see.”[/i]
+
+Once, the kingdom of Elaris was protected by three ancient beacons. Their light kept a mysterious darkness known as [b]the Hush[/b] at bay, offering safety to a world devastated by loss.
+
+But as the beacons began to fade, the darkness returned. Creatures emerged from the shadows, settlements fell silent, and people started forgetting things they once held dear.
+
+You are [b]Aren Vale[/b], the last Lightkeeper.
+
+Awakening in the Whispering Forest with no memory of your past, you carry an old lantern and a duty you cannot remember accepting. A mysterious voice guides you, insisting that restoring the beacons is the only way to save Elaris.
+
+Yet something is wrong.
+
+The darkness seems to carry echoes of forgotten lives. Ancient records speak of people who vanished without explanation. And the more you uncover, the more you begin to question the very light you were sworn to protect.
+
+[b]What if the darkness isn't the only thing Elaris should fear?[/b]
+
+As the last Lightkeeper, you must hold back the Hush, protect the fading light, and uncover the truth buried beneath years of silence.
+
+[i]For some memories are lost. Others are taken.[/i]
+
+[i]And some were never meant to be forgotten.[/i]"
+
+[node name="Back" type="Button" parent="Backdrop/Center/Card/Story"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+text = "Back"
+
+[node name="HowToPlay" type="VBoxContainer" parent="Backdrop/Center/Card"]
+visible = false
+custom_minimum_size = Vector2(530, 0)
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="Backdrop/Center/Card/HowToPlay"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.9, 0.68, 1)
+theme_override_font_sizes/font_size = 32
+text = "How to Play"
+
+[node name="Body" type="RichTextLabel" parent="Backdrop/Center/Card/HowToPlay"]
+custom_minimum_size = Vector2(0, 375)
+layout_mode = 2
+focus_mode = 2
+bbcode_enabled = true
+text = "[b]Controls[/b]
+WASD   Move
+Mouse   Aim
+Left click   Melee      Right click   Ranged
+Q   Lantern Pulse      E   Interact
+
+[b]Hold the light[/b]
+Protect the Beacon through six waves. Collect Light Shards from fallen enemies. Near the Beacon, interact to spend three shards and restore 30 HP.
+
+Enemies turn toward Aren when he gets close. Create distance to draw them back toward the Beacon.
+
+Mist rolls in during waves 4–6. Visibility drops at a distance, and enemies gain 30% more health.
+
+After defeating the Hush Warden and clearing the final wave, return to the Beacon and interact to perform the Witness Rite."
+
+[node name="Back" type="Button" parent="Backdrop/Center/Card/HowToPlay"]
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 text = "Back"
