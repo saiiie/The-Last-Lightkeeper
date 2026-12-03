@@ -19,7 +19,7 @@ shape = SubResource("CircleShape2D_player")
 [node name="Visual" type="Sprite2D" parent="."]
 script = ExtResource("2_art")
 art = "aren"
-size_multiplier = 4.0
+size_multiplier = 2.6
 
 [node name="Camera2D" type="Camera2D" parent="."]
 

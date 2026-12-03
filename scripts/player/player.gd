@@ -4,6 +4,7 @@ signal health_changed(current: int, maximum: int)
 signal died
 signal shards_changed(count: int)
 signal pulse_cooldown_changed(remaining: float, total: float)
+signal shot_cooldown_changed(remaining: float, total: float)
 
 const LIGHT_PROJECTILE := preload("res://scenes/projectiles/light_projectile.tscn")
 const STRIP_EFFECT := preload("res://scripts/visuals/strip_effect.gd")
@@ -14,24 +15,24 @@ const LIGHT_SHOT_SOUND := preload("res://assets/audio/Aren-Light-Shot.wav")
 const PULSE_SOUND := preload("res://assets/audio/Aren-Lantern-Pulse.wav")
 const HURT_SOUND := preload("res://assets/audio/Aren-Hurt.wav")
 const IMPACT_SOUND := preload("res://assets/audio/Combat-Impact.wav")
-const MELEE_SLASH := preload("res://assets/effects/FX-Melee-Slash.png")
 const HIT_FLASH := preload("res://assets/effects/FX-Hit.png")
 const PULSE_TEXTURE := preload("res://assets/effects/FX-Lantern-Pulse.png")
 const LANTERN_ANCHORS := {
 	"Down": Vector2(89, 76), "Left": Vector2(50, 68),
 	"Right": Vector2(144, 70), "Up": Vector2(133, 52),
 }
-const ATTACK_MASK := (1 << 0) | (1 << 2)
-const MELEE_REACH := 65.0
-const SLASH_ART_REACH := 198.0
+const ATTACK_MASK := (1 << 0) | (1 << 2) | (1 << 5)
+const MELEE_REACH := 105.0
+const SWING_HALF_ANGLE := PI * 0.15
+const SWING_STEPS := 12
 const MELEE_COOLDOWN := 0.35
-const RANGED_COOLDOWN := 0.55
+const SHOT_COOLDOWN := 1.0
 const PULSE_RADIUS := 110.0
 const PULSE_ART_DIAMETER := 660.0
 const PULSE_COOLDOWN := 6.0
 const PULSE_STUN_SECONDS := 0.65
 const PULSE_KNOCKBACK_SPEED := 240.0
-const PULSE_FLASH_SECONDS := 0.3
+const PULSE_FLASH_SECONDS := 0.35
 const ENEMY_MASK := 1 << 2
 
 @export var move_speed: float = 230.0
@@ -44,7 +45,7 @@ var pulse_cooldown_remaining: float = 0.0
 var pulse_cooldown_total: float = PULSE_COOLDOWN
 var _controls_enabled: bool = true
 var _melee_remaining: float = 0.0
-var _ranged_remaining: float = 0.0
+var shot_cooldown_remaining: float = 0.0
 @onready var _art: CHARACTER_ART = $Visual
 @onready var _pulse_ring: Sprite2D = $PulseRing
 
@@ -55,7 +56,9 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_melee_remaining = maxf(0.0, _melee_remaining - delta)
-	_ranged_remaining = maxf(0.0, _ranged_remaining - delta)
+	if shot_cooldown_remaining > 0.0:
+		shot_cooldown_remaining = maxf(0.0, shot_cooldown_remaining - delta)
+		shot_cooldown_changed.emit(shot_cooldown_remaining, SHOT_COOLDOWN)
 	if pulse_cooldown_remaining > 0.0:
 		pulse_cooldown_remaining = maxf(0.0, pulse_cooldown_remaining - delta)
 		pulse_cooldown_changed.emit(pulse_cooldown_remaining, pulse_cooldown_total)
@@ -64,11 +67,12 @@ func _physics_process(delta: float) -> void:
 	var direction := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	velocity = direction * move_speed
 	move_and_slide()
-	var aim := global_position.direction_to(get_global_mouse_position())
+	var cursor := get_global_mouse_position()
+	var aim := global_position.direction_to(cursor)
 	_art.locomote(velocity, direction)
 	if Input.is_action_just_pressed("lantern_pulse") and pulse_cooldown_remaining <= 0.0:
 		_cast_pulse(aim)
-	_try_attacks(aim, Input.is_action_just_pressed("melee_attack"), Input.is_action_just_pressed("ranged_attack"))
+	_try_attacks(aim, Input.is_action_just_pressed("melee_attack"), Input.is_action_just_pressed("ranged_attack"), cursor)
 
 
 func _cast_pulse(aim := Vector2.ZERO) -> void:
@@ -77,15 +81,16 @@ func _cast_pulse(aim := Vector2.ZERO) -> void:
 	SOUND_EFFECT.play(self, PULSE_SOUND, global_position)
 
 	_pulse_ring.global_position = global_position
-	_pulse_ring.modulate.a = 1.0
+	_pulse_ring.modulate = Color(1.1, 1.24, 1.4)
 	var full_scale := Vector2.ONE * (2.0 * PULSE_RADIUS / PULSE_ART_DIAMETER)
 	_pulse_ring.scale = full_scale * 0.36
 	_pulse_ring.show()
 	_art.play_action("Pulse", aim, 1)
-	var fade := create_tween().set_parallel()
-	fade.tween_property(_pulse_ring, "modulate:a", 0.0, PULSE_FLASH_SECONDS)
-	fade.tween_property(_pulse_ring, "scale", full_scale, PULSE_FLASH_SECONDS * 0.7)
-	fade.chain().tween_callback(_pulse_ring.hide)
+	var fade := create_tween()
+	fade.tween_property(_pulse_ring, "scale", full_scale, 0.09)
+	fade.tween_interval(0.09)
+	fade.tween_property(_pulse_ring, "modulate:a", 0.0, PULSE_FLASH_SECONDS - 0.18)
+	fade.tween_callback(_pulse_ring.hide)
 
 	var circle := CircleShape2D.new()
 	circle.radius = PULSE_RADIUS
@@ -105,45 +110,82 @@ func _cast_pulse(aim := Vector2.ZERO) -> void:
 		enemy.apply_lantern_pulse(PULSE_STUN_SECONDS, knockback)
 
 
-func _try_attacks(aim: Vector2, melee_pressed: bool, ranged_pressed: bool) -> void:
+func _try_attacks(aim: Vector2, melee_pressed: bool, ranged_pressed: bool, cursor := Vector2.INF) -> void:
 	if aim.is_zero_approx():
 		return
 	var melee_started := melee_pressed and _melee_remaining <= 0.0
 	if melee_started:
 		_melee_remaining = MELEE_COOLDOWN
 		_melee_attack(aim)
-	if ranged_pressed and _ranged_remaining <= 0.0:
-		_ranged_remaining = RANGED_COOLDOWN
+	if ranged_pressed and shot_cooldown_remaining <= 0.0:
+		shot_cooldown_remaining = SHOT_COOLDOWN
+		shot_cooldown_changed.emit(shot_cooldown_remaining, SHOT_COOLDOWN)
 		if not melee_started:
 			_art.play_action("Ranged", aim, 2)
 		var anchor: Vector2 = LANTERN_ANCHORS[CHARACTER_ART.facing(aim)]
-		var launch_offset := _art.to_global(anchor + _art.offset) - global_position
+		var muzzle := _art.to_global(anchor + _art.offset)
+		var wall := PhysicsRayQueryParameters2D.create(global_position, muzzle, 1)
+		var obstruction := get_world_2d().direct_space_state.intersect_ray(wall)
+		if not obstruction.is_empty():
+			muzzle = global_position.lerp(obstruction.position, 0.98)
+		var target := global_position + aim * 1050.0 if cursor == Vector2.INF else cursor
+		var shot_direction := muzzle.direction_to(target)
 		var projectile := LIGHT_PROJECTILE.instantiate()
 		get_parent().add_child(projectile)
-		projectile.launch(global_position, aim, get_rid(), null, launch_offset)
-		SOUND_EFFECT.play(self, LIGHT_SHOT_SOUND, global_position + launch_offset)
+		projectile.launch(muzzle, aim if shot_direction.is_zero_approx() else shot_direction, get_rid())
+		SOUND_EFFECT.play(self, LIGHT_SHOT_SOUND, muzzle)
 
 
 func _melee_attack(aim: Vector2) -> void:
 	_art.play_action("Melee", aim, 3)
 	SOUND_EFFECT.play(self, SLASH_SOUND, global_position)
-	var end := global_position + aim * MELEE_REACH
-	var query := PhysicsRayQueryParameters2D.create(global_position, end, ATTACK_MASK, [get_rid()])
+	var space := get_world_2d().direct_space_state
+	var query := PhysicsRayQueryParameters2D.create(global_position, global_position, ATTACK_MASK, [get_rid()])
 	query.collide_with_areas = true
 	query.hit_from_inside = true
-	var hit := get_world_2d().direct_space_state.intersect_ray(query)
-	var reach := MELEE_REACH
-	if not hit.is_empty():
-		end = hit.position
-		SOUND_EFFECT.play(self, IMPACT_SOUND, end)
-		reach = global_position.distance_to(end)
-		if hit.collider.get_collision_layer_value(3) and hit.collider.has_method("take_damage"):
-			hit.collider.take_damage(20)
-		var target_height := 0.0 if hit.collider.is_in_group("hovering") else 18.0
-		STRIP_EFFECT.spawn(get_parent(), HIT_FLASH, 5, Vector2(60, 60),
-			end + Vector2.UP * target_height, 20.0, 0.0, 1, _art.size_multiplier)
-	STRIP_EFFECT.spawn(get_parent(), MELEE_SLASH, 5, Vector2(96, 120),
-		global_position + Vector2.UP * 29.0, 24.0, aim.angle(), 1, 3.0 * reach / SLASH_ART_REACH)
+	var tagged := {}
+	for step in range(SWING_STEPS + 1):
+		var angle := lerpf(-SWING_HALF_ANGLE, SWING_HALF_ANGLE, float(step) / SWING_STEPS)
+		query.to = global_position + aim.rotated(angle) * MELEE_REACH
+		var hit := space.intersect_ray(query)
+		if hit.is_empty():
+			continue
+		var target: CollisionObject2D = hit.collider
+		if target.is_in_group("enemy_hurtbox"):
+			target = target.get_parent()
+		if tagged.has(target):
+			continue
+		tagged[target] = true
+		_apply_sword_hit(target, hit.position)
+	_show_sword_arc(aim.angle())
+
+
+func _apply_sword_hit(target: CollisionObject2D, contact: Vector2) -> void:
+	if target.has_method("take_practice_hit"):
+		target.take_practice_hit(false)
+	elif target.get_collision_layer_value(3) and target.has_method("take_damage"):
+		target.take_damage(20)
+	SOUND_EFFECT.play(self, IMPACT_SOUND, contact)
+	var target_height := 0.0 if target.is_in_group("hovering") else 14.0
+	STRIP_EFFECT.spawn(get_parent(), HIT_FLASH, 5, Vector2(60, 60),
+		contact + Vector2.UP * target_height, 20.0, 0.0, 1, _art.size_multiplier)
+
+
+func _show_sword_arc(angle: float) -> void:
+	var arc := Node2D.new()
+	arc.position = position
+	arc.rotation = angle
+	arc.z_index = 1
+	arc.draw.connect(func():
+		arc.draw_arc(Vector2.ZERO, MELEE_REACH - 5.0, -SWING_HALF_ANGLE, SWING_HALF_ANGLE,
+			24, Color(0.67, 0.83, 0.95, 0.38), 11.0, true)
+		arc.draw_arc(Vector2.ZERO, MELEE_REACH, -SWING_HALF_ANGLE, SWING_HALF_ANGLE,
+			24, Color(0.92, 0.97, 1.0, 0.9), 3.0, true)
+	)
+	get_parent().add_child(arc)
+	var fade := arc.create_tween()
+	fade.tween_property(arc, "modulate:a", 0.0, 0.20).set_trans(Tween.TRANS_QUAD)
+	fade.tween_callback(arc.queue_free)
 
 
 func take_damage(amount: int) -> void:

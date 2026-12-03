@@ -2,22 +2,32 @@ extends CharacterBody2D
 
 signal died(world_position: Vector2)
 
+const HEALTH_BAR := preload("res://scripts/ui/enemy_health_bar.gd")
 const CHARACTER_ART := preload("res://scripts/visuals/character_art.gd")
 const STRIP_EFFECT := preload("res://scripts/visuals/strip_effect.gd")
 const SOUND_EFFECT := preload("res://scripts/combat/sound_effect.gd")
 const TARGET_RELEASE_MARGIN := 60.0
 
+@export var health_bar_height := 125.0
 @export var max_health: int = 35
 @export_range(0.0, 1000.0, 1.0) var player_detection_range := 300.0
 
 @onready var current_health: int = max_health
 @onready var _art: CHARACTER_ART = $Visual
 
+var _health_bar := HEALTH_BAR.new()
 var _player: Node2D
 var _beacon: Node2D
 var _target: Node2D
 var _stun_remaining: float = 0.0
 var _knockback_velocity := Vector2.ZERO
+
+
+func _ready() -> void:
+	_health_bar.position.y = -health_bar_height
+	_health_bar.z_index = 6
+	add_child(_health_bar)
+	_health_bar.set_health(current_health, max_health)
 
 
 func set_targets(player: Node2D, beacon: Node2D) -> void:
@@ -30,6 +40,7 @@ func take_damage(amount: int) -> void:
 	if amount <= 0 or current_health <= 0:
 		return
 	current_health = maxi(0, current_health - amount)
+	_health_bar.set_health(current_health, max_health)
 	if current_health == 0:
 		set_physics_process(false)
 		var death_position := global_position

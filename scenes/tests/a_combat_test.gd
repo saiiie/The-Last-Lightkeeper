@@ -98,21 +98,58 @@ func _verify() -> void:
 	await _wait(4)
 	await _click("melee_attack", east.position)
 	await _click("ranged_attack", far.position)
+	var passed_cooldown: bool = $Player.shot_cooldown_remaining > 0.9 and _light_shot_count() == 1
 	await _click("melee_attack", north.position)
 	await _click("ranged_attack", east.position)
 	await _wait(17)
-	var passed := east.damage_received == 20 and north.damage_received == 0
+	var passed := passed_cooldown and east.damage_received == 20 and north.damage_received == 0
 	await _click("melee_attack", north.position)
-	await _wait(18)
+	await _wait(45)
 	passed = passed and north.damage_received == 20 and far.damage_received == 12
 	await _click("ranged_attack", east.position)
 	await _wait(12)
 	passed = passed and east.damage_received == 32 and $Player.current_health == 100
-	await _wait(25)
+	await _wait(50)
+	north.position = Vector2(0, -180)
+	await _wait(2)
 	await _click("ranged_attack", Vector2(0, 150))
-	passed = passed and get_child_count() == 6
-	await _wait(92)
-	passed = passed and get_child_count() == 5
+	passed = passed and _light_shot_count() == 1
+	await _wait(116)
+	passed = passed and _light_shot_count() == 0
+	var enemy := preload("res://scenes/enemies/thornbound.tscn").instantiate()
+	enemy.position = Vector2(96, 27)
+	add_child(enemy)
+	enemy.set_physics_process(false)
+	await _wait(2)
+	$Player._try_attacks(Vector2.RIGHT, true, false)
+	var art := enemy.get_node("Visual") as Sprite2D
+	passed = passed and enemy.current_health == enemy.max_health - 20
+	passed = passed and art.material.get_shader_parameter("white_flash") == 1.0
+	await _wait(12)
+	passed = passed and art.material.get_shader_parameter("white_flash") == 0.0
+	enemy.position = Vector2(6, 0)
+	await _wait(2)
+	await _click("ranged_attack", Vector2.RIGHT)
+	passed = passed and enemy.current_health == enemy.max_health - 32
+	passed = passed and art.material.get_shader_parameter("white_flash") > 0.0
+	enemy.queue_free()
+	far.position = Vector2(-960, 0)
+	await _wait(62)
+	await _click("ranged_attack", far.position)
+	await _wait(112)
+	passed = passed and far.damage_received == 24 and _light_shot_count() == 0
+	var pursuer := preload("res://scenes/enemies/thornbound.tscn").instantiate()
+	pursuer.position = Vector2(245, 0)
+	add_child(pursuer)
+	pursuer.set_targets($Player, null)
+	Input.action_press("move_left")
+	await _wait(8)
+	var chest: Vector2 = pursuer.position + Vector2(0, -69)
+	passed = passed and pursuer.position.x < 245.0 and $Player.position.x < 0.0
+	await _click("ranged_attack", chest)
+	await _wait(38)
+	Input.action_release("move_left")
+	passed = passed and pursuer.current_health == pursuer.max_health - 12
 	if passed:
 		print("A2 combat checks passed")
 	else:
@@ -120,9 +157,17 @@ func _verify() -> void:
 	get_tree().quit(0 if passed else 1)
 
 
+func _light_shot_count() -> int:
+	var count := 0
+	for child in get_children():
+		if child.scene_file_path == "res://scenes/projectiles/light_projectile.tscn":
+			count += 1
+	return count
+
+
 func _click(action: StringName, target: Vector2) -> void:
 	var aim := Vector2($Player.position).direction_to(target)
-	$Player._try_attacks(aim, action == &"melee_attack", action == &"ranged_attack")
+	$Player._try_attacks(aim, action == &"melee_attack", action == &"ranged_attack", target)
 	await _wait(3)
 
 

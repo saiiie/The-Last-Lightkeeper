@@ -5,6 +5,8 @@ signal wave_cleared(current: int)
 signal all_waves_cleared
 signal boss_spawned(boss: Node2D)
 signal mist_changed(active: bool)
+signal enemy_spawned(kind: int)
+signal defeated_changed(defeated: int, total: int)
 
 const REGULARS := [
 	preload("res://scenes/enemies/thornbound.tscn"),
@@ -38,6 +40,8 @@ var _actors: Node2D
 var _wave := 0
 var _queue: Array[int] = []
 var _alive: Dictionary = {}
+var _defeated := 0
+var _wave_total := 0
 var _delay := 0.0
 var _between_waves := false
 var _mist_active := false
@@ -67,8 +71,13 @@ func stop_run() -> void:
 	_set_mist_active(false)
 
 
+func hold_before_spawn(seconds: float) -> void:
+	_delay = maxf(_delay, seconds)
+
+
 func _begin_wave(number: int) -> void:
 	_wave = number
+	_defeated = 0
 	_between_waves = false
 	_delay = 0.0
 	_queue.clear()
@@ -76,6 +85,8 @@ func _begin_wave(number: int) -> void:
 		for count in WAVES[number - 1][kind]:
 			_queue.append(kind)
 	_queue.shuffle()
+	_wave_total = _queue.size()
+	defeated_changed.emit(_defeated, _wave_total)
 	_set_mist_active(number >= MIST_START_WAVE)
 	wave_started.emit(number, WAVES.size())
 
@@ -115,6 +126,8 @@ func _physics_process(delta: float) -> void:
 	_delay = randf_range(interval.x, interval.y)
 	if kind == REGULARS.size():
 		boss_spawned.emit(enemy)
+	else:
+		enemy_spawned.emit(kind)
 
 
 func _spawn_position() -> Vector2:
@@ -135,6 +148,8 @@ func _on_death(world_position: Vector2, id: int) -> void:
 		return
 	var regular: bool = _alive[id] < REGULARS.size()
 	_alive.erase(id)
+	_defeated += 1
+	defeated_changed.emit(_defeated, _wave_total)
 	if regular:
 		var shard := SHARD.instantiate() as Area2D
 		shard.position = _actors.to_local(world_position)

@@ -15,6 +15,8 @@ const WARNING_RING := preload("res://assets/effects/FX-Warden-Slam-Warning.png")
 const SLAM_IMPACT := preload("res://assets/effects/FX-Warden-Slam-Impact.png")
 
 var _delay := 0.65
+signal attack_started(slam: bool)
+
 var _slam_next := false
 var _slam_direction := Vector2.DOWN
 @onready var _warning: Polygon2D = $SlamWarning
@@ -23,6 +25,7 @@ var _slam_direction := Vector2.DOWN
 
 
 func _ready() -> void:
+	super._ready()
 	var circle := PackedVector2Array()
 	for index in 64:
 		circle.append(Vector2.from_angle(TAU * index / 64.0) * SLAM_RADIUS)
@@ -93,4 +96,5 @@ func _update_behavior(delta: float, attack_target: Node2D) -> void:
 			bolt.launch(global_position, aim.rotated(deg_to_rad(angle)), get_rid(), _beacon,
 				launch_offset)
 		_delay = 1.5
+	attack_started.emit(_slam_next)
 	_slam_next = not _slam_next

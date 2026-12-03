@@ -17,5 +17,5 @@ script = ExtResource("1_shard")
 shape = SubResource("CircleShape2D_shard")
 
 [node name="Visual" type="Sprite2D" parent="."]
-scale = Vector2(1.33333333, 1.33333333)
+scale = Vector2(0.26666667, 0.26666667)
 texture = ExtResource("2")

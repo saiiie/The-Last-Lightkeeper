@@ -9,6 +9,7 @@ func _ready() -> void:
 	hud.set_wave(4, 6)
 	hud.set_shards(5)
 	hud.set_pulse_cooldown(2.4, 6.0)
+	hud.set_shot_cooldown(0.7, 1.0)
 	hud.set_prompt("Repair beacon (3 shards)", true)
 	if "--verify-b3" in OS.get_cmdline_user_args():
 		_verify.call_deferred()
@@ -30,6 +31,19 @@ func _verify() -> void:
 	passed = passed and readouts.get_node("Pulse").text == "Pulse  2.4 / 6.0 s"
 	var charge: ProgressBar = readouts.get_node("Pulse/Charge")
 	passed = passed and is_equal_approx(charge.value, 0.6)
+	var status: Control = hud.get_node("Status")
+	var viewport_width := get_viewport_rect().size.x
+	passed = passed and status.size.x < viewport_width * 0.70 and is_equal_approx(status.size.y, 56.0)
+	passed = passed and absf(status.get_rect().get_center().x - viewport_width * 0.5) <= 1.0
+	hud.set_mist_active(true)
+	passed = passed and readouts.get_node("Wave/Mist").is_visible_in_tree()
+	var shot: Label = readouts.get_node("Pulse/Shot")
+	passed = passed and shot.text == "Light Shot  0.7 s"
+	var shot_charge: ProgressBar = shot.get_node("Charge")
+	passed = passed and is_equal_approx(shot_charge.value, 0.3)
+	passed = passed and shot_charge.get_global_rect().end.y <= status.get_global_rect().end.y - 6.0
+	var prompt_panel: Control = hud.get_node("Prompt")
+	passed = passed and prompt_panel.size.x < 400.0 and prompt_panel.size.y < 50.0
 	var prompt: Label = hud.get_node("Prompt/Center/Row/Message")
 	passed = passed and prompt.is_visible_in_tree() and prompt.text == "Repair beacon (3 shards)"
 	var key: TextureRect = hud.get_node("Prompt/Center/Row/Key")

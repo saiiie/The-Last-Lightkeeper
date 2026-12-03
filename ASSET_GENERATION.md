@@ -11,7 +11,7 @@ This checklist covers the playable MVP from the title screen through the Witness
 
 ## In-game size and PNG source size
 
-The game is composed at 1280 × 720 with a 1× gameplay camera and opens in borderless fullscreen. Godot scales the scene and HUD together. The original sprite scale was 1/3. Aren, all four enemies, the beacon, and the light shard now render at **4× their original width and height** using a sprite scale of 4/3 with the existing PNGs.
+The game is composed at 1280 × 720 with a 1× gameplay camera and opens in borderless fullscreen. Godot scales the scene and HUD together. The original sprite scale was 1/3. Aren and the four enemies render at 2.6× the original sprite scale. The beacon still renders at 4×, and dropped shards render at 0.8×. The size table below lists source art sizes before gameplay scaling.
 
 | Asset | Target visible size in game units | Existing PNG cell or layer |
 |---|---|---|
@@ -27,7 +27,7 @@ Visible sizes are approximate and exclude transparent padding. Keep the same cel
 
 ## Aren Vale
 
-Aren uses the approved Veiled Wayfarer design. Keep the pointed hood, obscured face, asymmetrical indigo cloak, and round light-blue lantern in the right hand. The left-hip dagger is concealed by the cloak in rear views while sheathed. Aren draws and strikes with the left hand.
+Aren uses the approved Veiled Wayfarer design. Keep the pointed hood, obscured face, asymmetrical indigo cloak, and round light-blue lantern in the right hand. Aren draws and strikes with a one-handed sword in the left hand. The scabbard sits on the left hip and is concealed by the cloak in rear views. The current melee poses use a sword overlay aligned to the existing sprite frames.
 
 Store Aren's idle strips in `assets/characters/aren/idle/` and run strips in `assets/characters/aren/run/`. Idle strips are 960 × 192 px with five cells. Run strips are 1536 × 192 px with eight cells. Both use 192 × 192 px cells and a ground pivot at (96, 168). Aim for a standing height of about 144 source pixels and leave room for the feet to lift during a run. Use linear texture filtering for the painted artwork.
 
@@ -79,7 +79,7 @@ These are the in-game display sizes for beacon, pickup, and combat effects. Rect
 |---|---|
 | `Beacon-Hit`, `Beacon-Repair` | 288 × 416 per frame, aligned to the 288 × 416 base and core layers |
 | `Light-Shard-Pickup` | 192 × 192 per frame |
-| `FX-Melee-Slash` | Fit the swing to the actual hit distance, up to 65 units of melee reach |
+| Sword arc | Match the 105-unit sweep and its 54-degree hit angle |
 | `FX-Hit` | 160 × 160 per frame, centered on contact |
 | `Projectile-Light`, `Projectile-Cinder` | 160 × 96 per sprite, aligned to the launch point and direction |
 | `FX-Projectile-Impact` | 192 × 192 per frame, centered on contact |
@@ -91,7 +91,7 @@ These are the in-game display sizes for beacon, pickup, and combat effects. Rect
 | `Beacon-Base`, `Beacon-Core-Blue`, `Beacon-Core-Amber`, `Beacon-Core-Red`, `Beacon-Core-Dark` | Shared Thornroot Shrine base and aligned core states for normal play, the Witness Rite, critical health, and destruction. | 5 still layers in `assets/beacon/`. At 25% HP or less, the live core turns red. Repair above 25% restores blue. The Rite crossfades the current core to amber, and destruction switches to dark. |
 | `Beacon-Hit`, `Beacon-Repair` | Crimson impact flash on damage and rising mint wisps on successful repair. | 6-frame strips in `assets/beacon/`, with 216 × 312 px cells and the same ground pivot as the base. Play once at 20 FPS for Hit and 12.5 FPS for Repair. |
 | `Light-Shard`, `Light-Shard-Pickup` | Collectible in the arena and a brief confirmation when picked up. | 1 shard sprite with a bob or spin, plus a 4–5 frame burst. |
-| `FX-Melee-Slash`, `FX-Hit` | Show reach and confirm contact. Rotate the slash toward the cursor and reuse the hit effect across targets. | 4–6 frames each. |
+| `FX-Hit` | Confirm contact across targets. The sword swing is drawn with Aren’s melee animation. | One hit strip. |
 | `Projectile-Light`, `Projectile-Cinder`, `FX-Projectile-Impact` | Distinguish Aren’s shot from hostile fire. Reuse the hostile bolt for the Warden’s volley. | 2 stills with optional trails, plus a 4–6 frame impact. |
 | `FX-Lantern-Pulse` | Show the expanding pulse radius and its fade. | 1 ring shape scaled and faded in Godot. |
 | `FX-Warden-Slam-Warning`, `FX-Warden-Slam-Impact` | Indicate the exact danger area during the windup and clearly mark when the slam lands. | 1 ring or decal with a timed fill, plus a 6–8 frame impact. |
@@ -108,13 +108,14 @@ Keep the ground repeat at 300 × 300 game units and the border repeat at 100 × 
 | `Border-Fog` | Cover the space beyond the grass in white-gray clouds, with wisps drifting over the boundary. | Seamless 1024 × 1024 px alpha texture in `assets/fog/`. Scroll two layers at different speeds. |
 | `Wave-Mist` | Reduce distant visibility while enemies gain 30% max HP during waves 4–6. | Seamless 512 × 512 px alpha texture in `assets/fog/`. Drift two layers and fade the mist at wave transitions. |
 | `UI-Shard-Icon`, `UI-Pulse-Icon`, `UI-Interact-Key` | Support the existing HUD readouts and interaction prompt. | Three stills. Keep numbers, prompts, and key labels live in Godot. |
-| `UI-Menu-Background`, `UI-Panel`, `UI-Button` | Support the title and shared layouts for the intro, defeat, and ending. | One optional background and reusable panel/button pieces. Godot styles can supply their hover, focus, and pressed states. |
+| `UI-Menu-Background`, `Weathered-Arch-Frame`, `Weathered-Arch-Title` | Frame the title menu. | One background, arch frame, and title texture. |
+| `Slate-Frame`, `Weathered-Arch-Button` | Frame dialogue, HUD, and message boxes, and give menu and modal buttons the same plaque style. | One reusable panel texture and one button texture. |
 
 The wave mist leaves a clear 250-unit radius around Aren and thickens out to 490 units. The beacon clears a smaller area with a 65-unit inner radius and a fade out to 145 units. Draw pulse and slam telegraphs above the fog.
 
 ## Sound effects
 
-Store positional gameplay cues as mono WAV files in `assets/audio/`. Aren has distinct cues for the dagger swing, light shot, lantern pulse, and taking damage. Enemy cues cover Thornbound and Brute strikes, Cinder Wisp fire, and the Warden’s volley, slam warning, and impact. Shared impact, shard pickup, and beacon hit, repair, and Rite cues mark confirmed events.
+Store positional gameplay cues as mono WAV files in `assets/audio/`. Aren has distinct cues for the sword swing, light shot, lantern pulse, and taking damage. Enemy cues cover Thornbound and Brute strikes, Cinder Wisp fire, and the Warden’s volley, slam warning, and impact. Shared impact, shard pickup, and beacon hit, repair, and Rite cues mark confirmed events.
 
 ## Production order and feel checks
 

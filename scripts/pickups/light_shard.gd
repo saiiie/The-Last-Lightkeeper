@@ -15,7 +15,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_elapsed += delta
-	$Visual.position.y = sin(_elapsed * TAU / 1.2) * 2.5
+	$Visual.position.y = sin(_elapsed * TAU / 1.2) * 1.0
 
 
 func _on_body_entered(body: Node2D) -> void:
@@ -24,6 +24,6 @@ func _on_body_entered(body: Node2D) -> void:
 	_collected = true
 	SOUND_EFFECT.play(self, PICKUP_SOUND, global_position)
 	STRIP_EFFECT.spawn(get_parent(), PICKUP_FX, 5, Vector2(72, 72),
-		$Visual.global_position, 16.0, 0.0, 1, $Visual.scale.x * 3.0)
+		$Visual.global_position, 16.0, 0.0, 1, 1.6)
 	body.add_shards(1)
 	queue_free()

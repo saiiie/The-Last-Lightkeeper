@@ -1,8 +1,13 @@
 extends CanvasLayer
 
+const GATE := preload("res://assets/ui/weathered-arch/Weathered-Arch-Frame.png")
+const JOURNAL_PANEL := preload("res://assets/ui/mossbound-journal/Mossbound-Journal-Panel.png")
+const JOURNAL_TAG := preload("res://assets/ui/mossbound-journal/Mossbound-Journal-Close-Tag.png")
+
 signal start_requested
 signal quit_requested
 
+@onready var _card: PanelContainer = $Backdrop/Center/Card
 @onready var _menu: VBoxContainer = $Backdrop/Center/Card/Menu
 @onready var _intro: VBoxContainer = $Backdrop/Center/Card/Intro
 @onready var _story: VBoxContainer = $Backdrop/Center/Card/Story
@@ -14,10 +19,10 @@ func _ready() -> void:
 	$Backdrop/Center/Card/Menu/Story.pressed.connect(_show_reading_page.bind(_story))
 	$Backdrop/Center/Card/Menu/HowToPlay.pressed.connect(_show_reading_page.bind(_how_to_play))
 	$Backdrop/Center/Card/Menu/Quit.pressed.connect(quit_requested.emit)
-	$Backdrop/Center/Card/Intro/Begin.pressed.connect(_begin)
-	$Backdrop/Center/Card/Intro/Back.pressed.connect(show_menu)
-	_story.get_node("Back").pressed.connect(show_menu)
-	_how_to_play.get_node("Back").pressed.connect(show_menu)
+	$Backdrop/Center/Card/Intro/Actions/Begin.pressed.connect(_begin)
+	$Backdrop/Center/Card/Intro/Actions/Back.pressed.connect(show_menu)
+	_configure_reading_page(_story)
+	_configure_reading_page(_how_to_play)
 	show_menu()
 
 
@@ -27,21 +32,80 @@ func show_menu() -> void:
 	_story.hide()
 	_how_to_play.hide()
 	_menu.show()
+	var gate := StyleBoxTexture.new()
+	gate.texture = GATE
+	gate.content_margin_left = 135
+	gate.content_margin_right = 135
+	gate.content_margin_top = 100
+	gate.content_margin_bottom = 102
+	_card.add_theme_stylebox_override("panel", gate)
 	$Backdrop/Center/Card/Menu/Play.grab_focus()
 
 
 func _show_intro() -> void:
 	_menu.hide()
+	_card.add_theme_stylebox_override("panel", preload("res://scenes/ui/slate_frame.tres"))
 	_intro.show()
-	$Backdrop/Center/Card/Intro/Begin.grab_focus()
+	$Backdrop/Center/Card/Intro/Actions/Begin.grab_focus()
 
 
 func _show_reading_page(page: VBoxContainer) -> void:
 	_menu.hide()
 	page.show()
+	var paper := StyleBoxTexture.new()
+	paper.texture = JOURNAL_PANEL
+	paper.content_margin_left = 144
+	paper.content_margin_right = 72
+	paper.content_margin_top = 51
+	paper.content_margin_bottom = 64
+	_card.add_theme_stylebox_override("panel", paper)
 	var body: RichTextLabel = page.get_node("Body")
 	body.scroll_to_line(0)
 	body.grab_focus()
+
+
+func _configure_reading_page(page: VBoxContainer) -> void:
+	var close: Button = page.get_node("Title/CloseTag")
+	close.pressed.connect(show_menu)
+	close.add_theme_color_override("font_color", Color("#ddd0b4"))
+	close.add_theme_color_override("font_focus_color", Color("#f0e1c2"))
+	page.get_node("Title").add_theme_color_override("font_color", Color("#cbb18a"))
+	var normal := StyleBoxTexture.new()
+	normal.texture = JOURNAL_TAG
+	normal.region_rect = Rect2(323, 109, 376, 1328)
+	close.add_theme_stylebox_override("normal", normal)
+	var hover := normal.duplicate() as StyleBoxTexture
+	hover.modulate_color = Color(1.12, 1.12, 1.10)
+	close.add_theme_stylebox_override("hover", hover)
+	var pressed := normal.duplicate() as StyleBoxTexture
+	pressed.modulate_color = Color(0.74, 0.78, 0.82)
+	close.add_theme_stylebox_override("pressed", pressed)
+	var body: RichTextLabel = page.get_node("Body")
+	body.add_theme_color_override("default_color", Color("#e4ddce"))
+	var text_inset := StyleBoxEmpty.new()
+	text_inset.content_margin_left = 26
+	text_inset.content_margin_top = 8
+	text_inset.content_margin_right = 24
+	body.add_theme_stylebox_override("normal", text_inset)
+	var scroll := body.get_v_scroll_bar()
+	var track := StyleBoxFlat.new()
+	track.bg_color = Color("#262f39")
+	track.content_margin_left = 3
+	track.content_margin_right = 3
+	track.set_corner_radius_all(3)
+	var thumb := track.duplicate() as StyleBoxFlat
+	thumb.bg_color = Color("#92846a")
+	scroll.add_theme_stylebox_override("scroll", track)
+	scroll.add_theme_stylebox_override("scroll_focus", track)
+	scroll.add_theme_stylebox_override("grabber", thumb)
+	scroll.add_theme_stylebox_override("grabber_highlight", thumb)
+	scroll.add_theme_stylebox_override("grabber_pressed", thumb)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if visible and (_story.visible or _how_to_play.visible) and event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		show_menu()
 
 
 func _begin() -> void:

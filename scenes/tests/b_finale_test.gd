@@ -37,7 +37,7 @@ func _verify() -> void:
 	main.player.current_health = main.player.max_health
 	var menu := $Main/Overlays/MainMenu/Backdrop/Center/Card
 	menu.get_node("Menu/Play").pressed.emit()
-	menu.get_node("Intro/Begin").pressed.emit()
+	menu.get_node("Intro/Actions/Begin").pressed.emit()
 	var last_drop := Vector2.ZERO
 	var pickup_frames := 0
 	for frame in 48000:

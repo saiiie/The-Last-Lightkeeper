@@ -36,8 +36,8 @@
 | Arena | 1800×1100 px, obstacle-free; beacon at center |
 | Player | 100 HP, ~230 px/sec, spawn near beacon |
 | Beacon | 280 max HP, starts white; amber only after Rite |
-| Melee | Aim at mouse; ~65 px reach, 20 damage, 0.35 s cooldown |
-| Ranged | Straight aimed projectile, 12 damage, unlimited ammo, 0.55 s cooldown |
+| Melee | Aim at mouse; 105-unit reach in a 54-degree sword sweep, 20 damage, 0.35 s cooldown |
+| Ranged | Straight aimed projectile, 12 damage, unlimited ammo, 1.0 s cooldown |
 | Lantern pulse | ~110 px radius, briefly stuns/knocks back enemies, 6 s cooldown |
 | Shards | 1 collectible per standard enemy; generous ~35 px pickup radius |
 | Repair | E within 90 px; 3 shards → +30 HP, including mid-wave; no repair when full |
@@ -76,7 +76,7 @@ Basic initial enemies: **Thornbound** ~35 HP / 8 beacon melee damage; **Cinder W
 
 Use distinct test filenames (`scenes/tests/a_*` and `scenes/tests/b_*`). The two agents **never edit the same workspace or file simultaneously**. B owns final `main.tscn` assembly. If working on one PC, use two cloned directories or Git worktrees.
 
-**Input Map (create in shared baseline):** `move_up` W; `move_down` S; `move_left` A; `move_right` D; `melee_attack` LMB; `ranged_attack` RMB; `lantern_pulse` Q; `interact` E; `pause_game` Esc (pause optional). Collision layers: 1 world, 2 player, 3 enemies, 4 projectiles, 5 pickups; test masks with actual bodies/areas.
+**Input Map (create in shared baseline):** `move_up` W; `move_down` S; `move_left` A; `move_right` D; `melee_attack` LMB; `ranged_attack` RMB; `lantern_pulse` Q; `interact` E; `pause_game` Esc (pause optional). Collision layers: 1 world, 2 player, 3 enemies, 4 projectiles, 5 pickups, 6 enemy hurtboxes; test masks with actual bodies/areas.
 
 ### Stable cross-team APIs
 

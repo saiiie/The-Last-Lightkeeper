@@ -7,11 +7,11 @@ signal menu_requested
 
 
 func _ready() -> void:
-	$Shade/Center/Card/Content/Restart.pressed.connect(restart_requested.emit)
-	$Shade/Center/Card/Content/Menu.pressed.connect(menu_requested.emit)
+	$Shade/Center/Card/Content/Actions/Restart.pressed.connect(restart_requested.emit)
+	$Shade/Center/Card/Content/Actions/Menu.pressed.connect(menu_requested.emit)
 
 
 func show_defeat(reason: String) -> void:
 	_content.get_node("Reason").text = reason
 	show()
-	_content.get_node("Restart").grab_focus()
+	_content.get_node("Actions/Restart").grab_focus()
