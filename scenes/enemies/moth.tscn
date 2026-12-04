@@ -9,7 +9,7 @@ radius = 13.0
 
 [sub_resource type="CapsuleShape2D" id="Hurtbox"]
 radius = 33.0
-height = 100.0
+height = 118.0
 
 [node name="Moth" type="CharacterBody2D" groups=["hovering"]]
 collision_layer = 4

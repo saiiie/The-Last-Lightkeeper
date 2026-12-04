@@ -9,7 +9,7 @@ radius = 14.0
 
 [sub_resource type="CapsuleShape2D" id="Hurtbox"]
 radius = 29.0
-height = 116.0
+height = 186.0
 
 [node name="Thornbound" type="CharacterBody2D"]
 collision_layer = 4
@@ -27,7 +27,7 @@ art = "thornbound"
 size_multiplier = 9.0
 
 [node name="Hurtbox" type="Area2D" parent="." groups=["enemy_hurtbox"]]
-position = Vector2(0, -52)
+position = Vector2(0, -92)
 collision_layer = 32
 collision_mask = 0
 monitoring = false

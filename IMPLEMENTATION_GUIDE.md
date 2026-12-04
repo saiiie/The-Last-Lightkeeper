@@ -6,19 +6,19 @@ The game has three chapters in order: **Village → Forest → Lightkeeper’s R
 
 **Recommended tools and model:** ImageGen for art drafts, GPT-6.2-sol for preparing and importing sheets in Godot.
 
-- [ ] Start with Aren. Use his current look as the design reference and target roughly **70% of his current visible height** at equivalent camera framing. Measure the visible character from feet to head, excluding transparent padding.
-- [ ] Try a few boxy, slightly cute pixel-art silhouettes. Check that Aren’s outfit, lantern, and sword still read at gameplay size. Get the user’s approval on the look and scale before making the full animation set.
-- [ ] Generate Thornbound next for the first fight preview. Then generate the moth, golem, and Vaela using their current designs and relative sizes as references.
-- [ ] Import the sheets with crisp pixel filtering and consistent foot positions. Connect walk, attack, and other animation states to existing game events.
+- [x] Start with Aren. Use his current look as the design reference and target roughly **70% of his current visible height** at equivalent camera framing. Measure the visible character from feet to head, excluding transparent padding.
+- [x] Try a few boxy, slightly cute pixel-art silhouettes. Check that Aren’s outfit, lantern, and sword still read at gameplay size. Get the user’s approval on the look and scale before making the full animation set.
+- [x] Generate Thornbound next for the first fight preview. Then generate the moth, golem, and Vaela using their current designs and relative sizes as references.
+- [x] Import the sheets with crisp pixel filtering and consistent foot positions. Connect walk, attack, and other animation states to existing game events.
 
 ## 2. Combat preview and tuning
 
 **Recommended model:** GPT-6.2-sol for sprite integration and routine tuning. Use GPT-6.2-astra if collisions, aiming, or animation timing affect several systems at once.
 
-- [ ] Put Aren and a Thornbound in a small test area with a plain floor. Offer this as the first game-window review.
+- [x] Put Aren and a Thornbound in a small test area with a plain floor. Offer this as the first game-window review.
 - [ ] Keep movement, mouse aim, sword, Light Shot, Lantern Pulse, and their existing rules and sounds. Fit hitboxes and projectile origins to the new sprites. Keep the enemy roster and signature behaviors.
 - [ ] Check that Aren’s feet determine where he stands and that attacks line up with what the player sees. Add each remaining enemy to the test area and check that its wind-up and danger area are readable at the new scale.
-- [ ] Run headless checks for attacks, damage, cooldowns, drops, and enemy behavior. Wait for the user’s visual feedback before finalizing the scale and animations.
+- [x] Run headless checks for attacks, damage, cooldowns, drops, and enemy behavior. Wait for the user’s visual feedback before finalizing the scale and animations.
 
 ## 3. Chapter 2 — Forest
 

@@ -33,7 +33,6 @@ const ART := {
 }
 
 @export_enum("aren", "thornbound", "moth", "golem", "vaela", "cinder-wisp", "hush-brute", "hush-warden") var art := "aren"
-@export_enum("Random", "A", "B") var appearance: int = 0
 @export var size_multiplier: float = 1.0
 
 var _clips := {}
@@ -62,13 +61,10 @@ func _ready() -> void:
 	_fps = config[4]
 	scale = Vector2.ONE * size_multiplier / 3.0
 	var folder := "res://assets/characters/" + art
-	var has_variants := art in ["thornbound", "moth", "golem"]
-	if has_variants:
-		var selected := appearance if appearance != 0 else randi_range(1, 2)
-		folder += "/a" if selected == 1 else "/b"
+	var pixel_enemy := art in ["thornbound", "moth", "golem"]
 	if art == "aren":
 		scale = Vector2(3, 3)
-	if art == "aren" or art == "vaela" or has_variants:
+	if art == "aren" or art == "vaela" or pixel_enemy:
 		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	centered = false
 	offset = -pivot
@@ -77,7 +73,7 @@ func _ready() -> void:
 	for clip: String in _fps:
 		var strips := {}
 		var stem := "%s/%s/%s-%s" % [folder, clip.to_lower(), prefix, clip]
-		if (clip == "Death" and not has_variants and art != "vaela") or clip == "Defeat":
+		if (clip == "Death" and not pixel_enemy and art != "vaela") or clip == "Defeat":
 			strips[""] = load(stem + ".png")
 		else:
 			for direction: String in DIRECTIONS:
