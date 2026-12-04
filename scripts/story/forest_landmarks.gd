@@ -28,6 +28,9 @@ const PAVING_BROKEN := preload(RUINS + "Flagstones-Broken.png")
 const MARKER := preload(RUINS + "Stone-Marker.png")
 const MARKER_BROKEN := preload(RUINS + "Stone-Marker-Broken.png")
 const THRESHOLD := preload(RUINS + "Sealed-Threshold.png")
+const SOCKET_GLOW := preload(RUINS + "Seal-Socket-Glow.png")
+## Socket centre in Sealed-Threshold.png, relative to the image centre.
+const SOCKET_OFFSET := Vector2(0, 11)
 
 ## Village props are drawn at this scale so their pixels match the trees and Aren.
 const SIZE := 2.4
@@ -180,5 +183,25 @@ func _ruins_approach() -> void:
 	_prop(MOSSY_ROCKS, _off_trail(8300.0, -150.0), 2.0, true, 0.0, Vector2(100, 14))
 	_prop(ROCKS, _off_trail(8640.0, 112.0), 1.8, false, 0.0, Vector2(70, 14))
 	# The door's front step sits just north of the trail end, where "Open the Ruins" is used.
-	_prop(THRESHOLD, door + Vector2(0, -34), SIZE, false, 0.0, Vector2.ZERO)
+	var threshold := _prop(THRESHOLD, door + Vector2(0, -34), SIZE, false, 0.0, Vector2.ZERO)
+	_add_socket_glow(threshold)
 	_solid(door + Vector2(0, -64), Vector2(THRESHOLD.get_width() * SIZE * 0.92, 44))
+
+
+## The socket breathes a faint blue so it can be found beyond the lantern's reach.
+## It is drawn additively and bright enough to survive the Forest darkness; it is not a light.
+func _add_socket_glow(threshold: Sprite2D) -> void:
+	var glow := Sprite2D.new()
+	glow.name = "SocketGlow"
+	glow.texture = SOCKET_GLOW
+	glow.position = threshold.offset + SOCKET_OFFSET
+	var additive := CanvasItemMaterial.new()
+	additive.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	glow.material = additive
+	threshold.add_child(glow)
+	var dim := Color(1.6, 2.0, 2.6, 0.55)
+	var bright := Color(2.6, 3.2, 4.0, 0.9)
+	glow.self_modulate = dim
+	var pulse := glow.create_tween().set_loops().set_trans(Tween.TRANS_SINE)
+	pulse.tween_property(glow, "self_modulate", bright, 1.8)
+	pulse.tween_property(glow, "self_modulate", dim, 1.8)

@@ -25,6 +25,7 @@ func _init() -> void:
 	_marker("Stone-Marker", 46, false, 5)
 	_marker("Stone-Marker-Broken", 30, true, 9)
 	_threshold()
+	_socket_glow()
 	print("Ruins entrance art written to ", OUT)
 	quit()
 
@@ -311,3 +312,20 @@ func _threshold() -> void:
 				_put(img, x, y, c)
 	_outline(img)
 	_save(img, "Sealed-Threshold")
+
+
+## A soft ring laid over the door socket and drawn additively, so it reads in the dark.
+func _socket_glow() -> void:
+	var img := Image.create(32, 32, false, Image.FORMAT_RGBA8)
+	var center := Vector2(16, 16)
+	for y in 32:
+		for x in 32:
+			var p := Vector2(x + 0.5, y + 0.5) - center
+			var d := p.length()
+			var notch := p.x > 1.0 and p.y < -1.0 and p.x < 6.0 and d < 9.0
+			var ring := clampf(1.0 - absf(d - 8.0) / 1.2, 0.0, 1.0)
+			var halo := clampf(1.0 - absf(d - 10.0) / 5.0, 0.0, 1.0) * 0.35
+			var a := 0.0 if notch else maxf(ring, halo)
+			if a > 0.02:
+				img.set_pixel(x, y, Color(GLOW, snappedf(a, 0.25)))
+	_save(img, "Seal-Socket-Glow")
