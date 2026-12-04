@@ -14,8 +14,17 @@ const VOICES := {
 	"Young Mira": preload("res://assets/audio/voices/Voice-Young-Mira.wav"),
 	"Eva": preload("res://assets/audio/voices/Voice-Eva.wav"),
 	"Herbalist": preload("res://assets/audio/voices/Voice-Herbalist.wav"),
-	"Voice": preload("res://assets/audio/voices/Voice-Voice.wav"),
 }
+## The Voice whispers from inside the lantern: breathy syllables over a flickering flame,
+## with a faint, distant hint of Vaela's chord in the glass.
+const WHISPERS: Array[AudioStream] = [
+	preload("res://assets/audio/voices/Voice-Whisper-1.wav"),
+	preload("res://assets/audio/voices/Voice-Whisper-2.wav"),
+	preload("res://assets/audio/voices/Voice-Whisper-3.wav"),
+]
+const LANTERN_HUM := preload("res://assets/audio/voices/Voice-Lantern-Hum.wav")
+const HUM_DB := -14.0
+const WHISPER_DB := -7.0
 const ADVANCE_SOUND := preload("res://assets/audio/Dialogue-Advance.wav")
 ## Vaela speaks through a choir swell, with a chime on each word, instead of voice blips.
 const VAELA_CHOIR := preload("res://assets/audio/voices/Vaela-Choir.wav")
@@ -54,6 +63,7 @@ var _choir := AudioStreamPlayer.new()
 var _chime := AudioStreamPlayer.new()
 var _choir_fade: Tween
 var _divine := false
+var _whispering := false
 
 
 func _ready() -> void:
@@ -197,6 +207,8 @@ func _reveal(delta: float) -> void:
 			_letters_since_blip += 1
 			if _letters_since_blip >= LETTERS_PER_BLIP and _voice.stream != null:
 				_letters_since_blip = 0
+				if _whispering:
+					_voice.stream = WHISPERS.pick_random()
 				_voice.pitch_scale = randf_range(0.92, 1.08)
 				_voice.play()
 	if not _is_revealing():
@@ -226,10 +238,15 @@ func _show_line() -> void:
 	_body.visible_characters = 0
 	_revealed = 0.0
 	_letters_since_blip = LETTERS_PER_BLIP - 1
-	_voice.stream = VOICES.get(who)
 	_divine = who == "Vaela"
+	_whispering = who == "Voice"
+	_voice.stream = WHISPERS[0] if _whispering else VOICES.get(who)
+	_voice.bus = AudioSettings.LANTERN if _whispering else AudioSettings.VOICE
+	_voice.volume_db = WHISPER_DB if _whispering else -11.0
 	if _divine:
-		_swell_choir()
+		_swell_bed(VAELA_CHOIR, AudioSettings.DIVINE, CHOIR_DB)
+	elif _whispering:
+		_swell_bed(LANTERN_HUM, AudioSettings.LANTERN, HUM_DB)
 	else:
 		_fade_choir_out()
 	_page_hint.text = GameSettings.key_name("dialogue_continue") + "   Continue"
@@ -257,13 +274,18 @@ func _show_line() -> void:
 	_bounce.tween_property(_portrait, "scale", Vector2.ONE, 0.32).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
-func _swell_choir() -> void:
+## Fades in a speaker's background sound under their line; it carries on across their consecutive lines.
+func _swell_bed(stream: AudioStream, bus: String, level_db: float) -> void:
 	if _choir_fade != null:
 		_choir_fade.kill()
-	_choir.volume_db = -40.0
-	_choir.play()
+	if not (_choir.playing and _choir.stream == stream):
+		_choir.stop()
+		_choir.stream = stream
+		_choir.bus = bus
+		_choir.volume_db = -40.0
+		_choir.play()
 	_choir_fade = create_tween()
-	_choir_fade.tween_property(_choir, "volume_db", CHOIR_DB, 0.5).set_trans(Tween.TRANS_SINE)
+	_choir_fade.tween_property(_choir, "volume_db", level_db, 0.5).set_trans(Tween.TRANS_SINE)
 
 
 func _fade_choir_out() -> void:

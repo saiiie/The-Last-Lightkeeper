@@ -7,6 +7,8 @@ const SFX := "SFX"
 const VOICE := "Voice"
 ## Vaela's voice: a long, wide reverb with a slight chorus, feeding the Voice bus.
 const DIVINE := "Divine"
+## The Voice: a small, bright, glassy space, as if heard from inside the lantern, feeding the Voice bus.
+const LANTERN := "Lantern"
 const BUSES := [MUSIC, SFX, VOICE]
 const PATH := "user://settings.cfg"
 
@@ -24,6 +26,7 @@ static func ensure() -> void:
 			AudioServer.set_bus_name(index, bus)
 			AudioServer.set_bus_send(index, "Master")
 	_add_divine_bus()
+	_add_lantern_bus()
 	var config := ConfigFile.new()
 	config.load(PATH)
 	for bus in BUSES:
@@ -84,4 +87,26 @@ static func _add_divine_bus() -> void:
 	reverb.wet = 0.45
 	reverb.dry = 0.8
 	reverb.predelay_msec = 40.0
+	AudioServer.add_bus_effect(index, reverb)
+
+
+static func _add_lantern_bus() -> void:
+	if AudioServer.get_bus_index(LANTERN) != -1:
+		return
+	AudioServer.add_bus()
+	var index := AudioServer.bus_count - 1
+	AudioServer.set_bus_name(index, LANTERN)
+	AudioServer.set_bus_send(index, VOICE)
+	var phaser := AudioEffectPhaser.new()
+	phaser.rate_hz = 0.4
+	phaser.depth = 0.6
+	phaser.feedback = 0.3
+	AudioServer.add_bus_effect(index, phaser)
+	var reverb := AudioEffectReverb.new()
+	reverb.room_size = 0.3
+	reverb.damping = 0.1
+	reverb.spread = 0.6
+	reverb.wet = 0.5
+	reverb.dry = 0.75
+	reverb.predelay_msec = 12.0
 	AudioServer.add_bus_effect(index, reverb)
