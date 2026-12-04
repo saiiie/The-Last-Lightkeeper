@@ -15,7 +15,13 @@ const STRIP_EFFECT := preload("res://scripts/visuals/strip_effect.gd")
 const CHARACTER_ART := preload("res://scripts/visuals/character_art.gd")
 const POTION_RECIPES := preload("res://scripts/alchemy/potion_recipes.gd")
 const SOUND_EFFECT := preload("res://scripts/combat/sound_effect.gd")
-const SLASH_SOUND := preload("res://assets/audio/Aren-Slash.wav")
+## The slash recordings are quiet, so they play louder than other effects.
+const SLASH_VOLUME_DB := 10.0
+const SLASH_SOUNDS: Array[AudioStream] = [
+	preload("res://assets/audio/Aren-Slash-1.wav"),
+	preload("res://assets/audio/Aren-Slash-2.wav"),
+	preload("res://assets/audio/Aren-Slash-3.wav"),
+]
 const LIGHT_SHOT_SOUND := preload("res://assets/audio/Aren-Light-Shot.wav")
 const PULSE_SOUND := preload("res://assets/audio/Aren-Lantern-Pulse.wav")
 const HURT_SOUND := preload("res://assets/audio/Aren-Hurt.wav")
@@ -60,6 +66,7 @@ var _melee_remaining: float = 0.0
 var _pulse_fade: Tween
 var shot_cooldown_remaining: float = 0.0
 @onready var _art: CHARACTER_ART = $Visual
+var _last_slash := -1
 @onready var _pulse_ring: Sprite2D = $PulseRing
 @onready var alchemy = $Alchemy
 @onready var _held_potion: Sprite2D = $HeldPotion
@@ -165,7 +172,7 @@ func _try_attacks(aim: Vector2, melee_pressed: bool, ranged_pressed: bool, curso
 
 func _melee_attack(aim: Vector2) -> void:
 	_art.play_action("Melee", aim, 2)
-	SOUND_EFFECT.play(self, SLASH_SOUND, global_position)
+	SOUND_EFFECT.play(self, _next_slash_sound(), global_position, SLASH_VOLUME_DB)
 	var space := get_world_2d().direct_space_state
 	var query := PhysicsRayQueryParameters2D.create(global_position, global_position, ATTACK_MASK, [get_rid()])
 	query.collide_with_areas = true
@@ -233,7 +240,7 @@ func take_damage(amount: int) -> void:
 
 func play_beacon_strike(at: Vector2) -> void:
 	_art.play_action("Melee", global_position.direction_to(at), 0)
-	SOUND_EFFECT.play(self, SLASH_SOUND, global_position)
+	SOUND_EFFECT.play(self, _next_slash_sound(), global_position, SLASH_VOLUME_DB)
 
 
 func restore_at_checkpoint(at: Vector2) -> void:
@@ -320,3 +327,12 @@ func set_controls_enabled(enabled: bool) -> void:
 func lantern_point() -> Vector2:
 	var anchor: Vector2 = LANTERN_ANCHORS[_art._facing]
 	return (anchor + _art.offset) * _art.scale
+
+
+## A random slash sound, never the same one twice in a row.
+func _next_slash_sound() -> AudioStream:
+	var pick := randi_range(0, SLASH_SOUNDS.size() - (1 if _last_slash < 0 else 2))
+	if _last_slash >= 0 and pick >= _last_slash:
+		pick += 1
+	_last_slash = pick
+	return SLASH_SOUNDS[pick]
