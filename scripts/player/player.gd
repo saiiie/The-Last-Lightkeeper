@@ -320,3 +320,12 @@ func set_controls_enabled(enabled: bool) -> void:
 func lantern_point() -> Vector2:
 	var anchor: Vector2 = LANTERN_ANCHORS[_art._facing]
 	return (anchor + _art.offset) * _art.scale
+
+
+## The direction Aren faces, as a unit vector.
+func facing_vector() -> Vector2:
+	match _art._facing:
+		"Left": return Vector2.LEFT
+		"Right": return Vector2.RIGHT
+		"Up": return Vector2.UP
+	return Vector2.DOWN
