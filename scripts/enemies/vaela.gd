@@ -58,10 +58,8 @@ func _physics_process(delta: float) -> void:
 
 func _update_behavior(delta: float, target: Node2D) -> void:
 	velocity = Vector2.ZERO
-	if target == null:
+	if target == null and not _has_committed_ground_attack():
 		if _attack != Attack.NONE:
-			if _attack == Attack.FINALE:
-				_finale_started = false
 			_art.reset_pose()
 		_attack = Attack.NONE
 		_windup = 0.0
@@ -69,7 +67,7 @@ func _update_behavior(delta: float, target: Node2D) -> void:
 
 	if _attack != Attack.NONE:
 		_windup -= delta
-		if _attack == Attack.KEYSTONE and _windup > KEYSTONE_LOCK:
+		if _attack == Attack.KEYSTONE and _windup > KEYSTONE_LOCK and target != null:
 			_slam_center = target.global_position
 		if _windup <= 0.0:
 			_release_attack(target)
@@ -103,6 +101,10 @@ func _begin_attack(attack: Attack, clip: String, duration: float) -> void:
 	_windup = duration
 	_art.pose_action(clip, _aim, 1)
 	SOUND_EFFECT.play(self, WARNING, global_position)
+
+
+func _has_committed_ground_attack() -> bool:
+	return _attack == Attack.KEYSTONE or _attack == Attack.FINALE
 
 
 func _start_finale(center: Vector2) -> void:
@@ -146,7 +148,7 @@ func _release_attack(target: Node2D) -> void:
 			_wave_center = _slam_center
 			_wave_gap_angle = (_wave_center.direction_to(global_position)).angle()
 			_wave_radius = KEYSTONE_RADIUS
-			_wave_hit = _strike_ground(target, _slam_center, KEYSTONE_RADIUS, 24)
+			_wave_hit = _strike_ground(_slam_center, KEYSTONE_RADIUS, 24)
 			_end_attack(1.55)
 		Attack.SWEEP:
 			_art.play_action("Sweep", _aim, 2)
@@ -157,7 +159,7 @@ func _release_attack(target: Node2D) -> void:
 			SOUND_EFFECT.play(self, SLAM, global_position)
 			_end_attack(0.95)
 		Attack.FINALE:
-			_strike_ground(target, _finale_centers[_finale_index], FINALE_RADIUS, 22)
+			_strike_ground(_finale_centers[_finale_index], FINALE_RADIUS, 22)
 			_finale_index += 1
 			if _finale_index < _finale_centers.size():
 				_windup = 0.57
@@ -183,12 +185,13 @@ func _fire_volley(spread: Array) -> void:
 		bolt.launch(global_position, _aim.rotated(deg_to_rad(angle)), get_rid())
 
 
-func _strike_ground(target: Node2D, at: Vector2, radius: float, damage: int) -> bool:
+func _strike_ground(at: Vector2, radius: float, damage: int) -> bool:
 	SOUND_EFFECT.play(self, SLAM, at)
+	_show_ground_impact(at, radius)
 	_play_effect(IMPACT, at, 0.0, 8.0, Vector2(40, 40), 4)
-	if target.global_position.distance_squared_to(at) > radius * radius:
+	if not _can_damage(_player) or _player.global_position.distance_squared_to(at) > radius * radius:
 		return false
-	_strike(target, damage, HIT_SOUND)
+	_strike(_player, damage, HIT_SOUND)
 	return true
 
 

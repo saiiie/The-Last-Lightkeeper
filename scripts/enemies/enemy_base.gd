@@ -5,6 +5,7 @@ signal died(world_position: Vector2)
 const HEALTH_BAR := preload("res://scripts/ui/enemy_health_bar.gd")
 const CHARACTER_ART := preload("res://scripts/visuals/character_art.gd")
 const STRIP_EFFECT := preload("res://scripts/visuals/strip_effect.gd")
+const GROUND_IMPACT := preload("res://assets/effects/Ground-Impact.png")
 const SOUND_EFFECT := preload("res://scripts/combat/sound_effect.gd")
 const TARGET_RELEASE_MARGIN := 60.0
 const POTION_RECIPES := preload("res://scripts/alchemy/potion_recipes.gd")
@@ -123,7 +124,7 @@ func _physics_process(delta: float) -> void:
 	_art.set_stunned(false)
 	_target = _select_target()
 	_update_behavior(delta, _target)
-	if _encounter_bounds.has_area() and _target == null:
+	if _encounter_bounds.has_area() and _target == null and not _has_committed_ground_attack():
 		var home := _spawn_position - global_position
 		velocity = home.limit_length(90.0 * movement_factor() * delta) / delta
 		move_and_slide()
@@ -151,6 +152,24 @@ func _can_damage(target: Node2D) -> bool:
 
 func _update_behavior(_delta: float, _attack_target: Node2D) -> void:
 	pass
+
+
+func _has_committed_ground_attack() -> bool:
+	return false
+
+
+func _show_ground_impact(center: Vector2, radius: float) -> void:
+	var mark := Sprite2D.new()
+	mark.texture = GROUND_IMPACT
+	mark.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	mark.z_index = -1
+	mark.scale = Vector2.ONE * (radius * 2.0 / GROUND_IMPACT.get_width())
+	get_parent().add_child(mark)
+	mark.global_position = center
+	var fade := mark.create_tween()
+	fade.tween_interval(1.55)
+	fade.tween_property(mark, "modulate:a", 0.0, 0.45)
+	fade.tween_callback(mark.queue_free)
 
 
 ## Damages target; Aren also hears this enemy's own blow land.

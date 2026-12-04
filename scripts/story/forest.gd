@@ -240,7 +240,7 @@ func _leave_forest() -> void:
 	_landmarks.open_ruins_door(func() -> void: advanced.emit("ruins"))
 
 
-## The woods are dark; Aren's blue lantern is the only light.
+## The woods are dark between flashes from Aren's lantern.
 func _add_lighting() -> void:
 	var darkness := CanvasModulate.new()
 	darkness.name = "Darkness"
@@ -250,6 +250,26 @@ func _add_lighting() -> void:
 	_lantern.name = "LanternLight"
 	_lantern.position = player.lantern_point()
 	player.add_child(_lantern)
+	player.light_shot_launched.connect(_light_shot)
+	player.lantern_pulsed.connect(_light_pulse)
+
+
+func _light_shot(projectile: Node2D) -> void:
+	var glow := _light(LANTERN_LIGHT, 0.528, 1.65)
+	glow.name = "LightShotGlow"
+	projectile.add_child(glow)
+
+
+func _light_pulse(origin: Vector2, radius: float, duration: float) -> void:
+	var reach := radius * 2.0 / 256.0
+	var flash := _light(LANTERN_LIGHT, reach * 0.36, 2.2)
+	flash.name = "LanternPulseGlow"
+	add_child(flash)
+	flash.global_position = origin
+	var fade := flash.create_tween()
+	fade.tween_property(flash, "texture_scale", reach, 0.09)
+	fade.tween_property(flash, "energy", 0.0, duration - 0.09)
+	fade.tween_callback(flash.queue_free)
 
 
 func _light(color: Color, reach: float, energy: float) -> PointLight2D:

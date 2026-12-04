@@ -39,7 +39,7 @@ const PORTRAITS := {
 	"Herbalist": preload("res://assets/story/Herbalist-Portrait.png"),
 	"Aren": preload("res://assets/ui/dialogue/Aren-Portrait.png"),
 	"Voice": VOICE_PORTRAIT,
-	"Vaela": VOICE_PORTRAIT,
+	"Vaela": preload("res://assets/ui/dialogue/Vaela-Portrait.png"),
 	"Eva": preload("res://assets/ui/dialogue/Eva-Portrait.png"),
 	"Young Mira": preload("res://assets/ui/dialogue/Young-Mira-Portrait.png"),
 }
@@ -252,7 +252,7 @@ func _show_line() -> void:
 	_page_hint.text = GameSettings.key_name("dialogue_continue") + "   Continue"
 	_page_hint.visible = blocking or GameSettings.dialogue_multiplier() == 0.0
 	_portrait.texture = PORTRAITS.get(who)
-	_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if who in ["Aren", "Mira", "Herbalist"] else CanvasItem.TEXTURE_FILTER_PARENT_NODE
+	_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if who in ["Aren", "Mira", "Herbalist", "Vaela"] else CanvasItem.TEXTURE_FILTER_PARENT_NODE
 	_portrait.visible = _portrait.texture != null
 	var portrait_size := 164.0 if blocking else 104.0
 	var side := 0.0 if who == "Aren" or who == "Eva" else 1.0

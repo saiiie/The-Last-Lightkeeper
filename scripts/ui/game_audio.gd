@@ -4,7 +4,7 @@ const EXPLORE := preload("res://assets/audio/The-White-Light.wav")
 const COMBAT := preload("res://assets/audio/Hold-the-Light.wav")
 const CLICK := preload("res://assets/audio/UI-Click.wav")
 const EXPLORE_LEVEL := -20.0
-const COMBAT_LEVEL := -19.0
+const COMBAT_LEVEL := -12.0
 
 var _explore := AudioStreamPlayer.new()
 var _combat := AudioStreamPlayer.new()
@@ -44,8 +44,8 @@ func set_combat(active: bool) -> void:
 	if _crossfade != null:
 		_crossfade.kill()
 	_crossfade = create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
-	_crossfade.tween_property(_explore, "volume_linear", 0.0 if active else db_to_linear(EXPLORE_LEVEL), 0.65)
-	_crossfade.tween_property(_combat, "volume_linear", db_to_linear(COMBAT_LEVEL) if active else 0.0, 0.65)
+	_crossfade.tween_property(_explore, "volume_linear", 0.0 if active else db_to_linear(EXPLORE_LEVEL), 0.24 if active else 0.65)
+	_crossfade.tween_property(_combat, "volume_linear", db_to_linear(COMBAT_LEVEL) if active else 0.0, 0.32 if active else 0.50)
 
 
 func reset_music() -> void:

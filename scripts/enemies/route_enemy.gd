@@ -20,15 +20,16 @@ var _impact := Vector2.ZERO
 func _update_behavior(delta: float, target: Node2D) -> void:
 	queue_redraw()
 	velocity = Vector2.ZERO
-	if target == null:
-		if _windup > 0.0:
-			_art.reset_pose()
-		_windup = 0.0
-		return
 	if _windup > 0.0:
+		if flying and target == null:
+			_art.reset_pose()
+			_windup = 0.0
+			return
 		_windup -= delta
 		if _windup <= 0.0:
-			_release_attack(target)
+			_release_attack()
+		return
+	if target == null:
 		return
 
 	_cooldown = maxf(0.0, _cooldown - delta)
@@ -58,7 +59,11 @@ func apply_lantern_pulse(stun_seconds: float, knockback: Vector2) -> void:
 		queue_redraw()
 
 
-func _release_attack(target: Node2D) -> void:
+func _has_committed_ground_attack() -> bool:
+	return not flying and _windup > 0.0
+
+
+func _release_attack() -> void:
 	_cooldown = 1.35 if flying else 1.65
 	_art.play_action("Fire" if flying else "Strike", _aim, 2)
 	if flying:
@@ -68,8 +73,9 @@ func _release_attack(target: Node2D) -> void:
 		bolt.launch(global_position, _aim, get_rid())
 	else:
 		SOUND_EFFECT.play(self, SLAM_SOUND, _impact)
-		if target.global_position.distance_squared_to(_impact) <= SLAM_RADIUS ** 2:
-			_strike(target, 22, GOLEM_HIT_SOUND)
+		_show_ground_impact(_impact, SLAM_RADIUS)
+		if _can_damage(_player) and _player.global_position.distance_squared_to(_impact) <= SLAM_RADIUS ** 2:
+			_strike(_player, 20, GOLEM_HIT_SOUND)
 
 
 func _draw() -> void:

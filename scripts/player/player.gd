@@ -8,6 +8,8 @@ signal health_changed(current: int, maximum: int)
 signal died
 signal shards_changed(count: int)
 signal pulse_cooldown_changed(remaining: float, total: float)
+signal lantern_pulsed(origin: Vector2, radius: float, duration: float)
+signal light_shot_launched(projectile: Node2D)
 signal shot_cooldown_changed(remaining: float, total: float)
 
 const LIGHT_PROJECTILE := preload("res://scenes/projectiles/light_projectile.tscn")
@@ -124,6 +126,7 @@ func _cast_pulse(aim := Vector2.ZERO) -> void:
 	var full_scale := Vector2.ONE * (2.0 * PULSE_RADIUS / PULSE_TEXTURE.get_width())
 	_pulse_ring.scale = full_scale * 0.36
 	_pulse_ring.show()
+	lantern_pulsed.emit(global_position, PULSE_RADIUS, PULSE_FLASH_SECONDS)
 	_art.play_action("Pulse", aim, 1)
 	_pulse_fade = create_tween()
 	_pulse_fade.tween_property(_pulse_ring, "scale", full_scale, 0.09)
@@ -175,6 +178,7 @@ func _try_attacks(aim: Vector2, melee_pressed: bool, ranged_pressed: bool, curso
 		projectile.damage += alchemy.consume_light_shot_bonus()
 		get_parent().add_child(projectile)
 		projectile.launch(muzzle, aim if shot_direction.is_zero_approx() else shot_direction, get_rid())
+		light_shot_launched.emit(projectile)
 		ability_used.emit(Ability.LIGHT_SHOT)
 		SOUND_EFFECT.play(self, LIGHT_SHOT_SOUND, muzzle)
 

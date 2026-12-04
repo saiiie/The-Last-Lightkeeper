@@ -7,6 +7,10 @@ const BOOK := preload("res://assets/alchemy/Field-Journal.png")
 const BOOK_ICON := preload("res://assets/alchemy/Field-Journal-Icon.png")
 const HERB := preload("res://assets/alchemy/Herb.png")
 const SHARD := preload("res://assets/pickups/Light-Shard.png")
+const BREW_PLAQUE := preload("res://assets/alchemy/book-ui/Brew-Plaque.png")
+const EQUIP_PLAQUE := preload("res://assets/alchemy/book-ui/Equip-Plaque.png")
+const PARCHMENT_SLOT := preload("res://assets/alchemy/book-ui/Parchment-Slot.png")
+const SMOKE := preload("res://assets/alchemy/book-ui/Brew-Smoke.png")
 const INK := Color("#30251e")
 const SOUND_EFFECT := preload("res://scripts/combat/sound_effect.gd")
 
@@ -15,8 +19,16 @@ var _recipe := 0
 var _overlay := ColorRect.new()
 var _button := Button.new()
 var _quick_info := Label.new()
-var _counts := Label.new()
-var _stock := Label.new()
+var _inventory_slots: Array[Button] = []
+var _inventory_counts: Array[Label] = []
+var _inspected := 0
+var _item_description: Label
+var _brew_panel := CenterContainer.new()
+var _brew_bottle := TextureRect.new()
+var _brew_smoke := TextureRect.new()
+var _brew_caption := Label.new()
+var _brew_tween: Tween
+var _brew_done_sound: AudioStreamPlayer
 var _details := Label.new()
 var _mix := Button.new()
 var _equip := Button.new()
@@ -43,6 +55,8 @@ func _ready() -> void:
 	_close_sound = SOUND_EFFECT.ui_player(self, preload("res://assets/audio/ui/Book-Close.wav"), -6.0)
 	_mix_sound = SOUND_EFFECT.ui_player(self, preload("res://assets/audio/ui/Potion-Mix.wav"), -5.0)
 	_mix_fail_sound = SOUND_EFFECT.ui_player(self, preload("res://assets/audio/ui/Potion-Mix-Fail.wav"), -8.0)
+	_brew_done_sound = SOUND_EFFECT.ui_player(self, preload("res://assets/audio/ui/Potion-Brew-Done.wav"), -5.0)
+	_apply_skin(_button, EQUIP_PLAQUE)
 	_button.icon = BOOK_ICON
 	_button.expand_icon = true
 	_button.tooltip_text = "Potion Book (B)"
@@ -92,23 +106,9 @@ func _ready() -> void:
 	var left := _add_page(parchment, Vector2(89, 68), Vector2(310, 386))
 	var right := _add_page(parchment, Vector2(461, 68), Vector2(306, 386))
 	_add_label(left, "Inventory", 28)
-	var ingredients := HBoxContainer.new()
-	left.add_child(ingredients)
-	for art: Texture2D in [HERB, SHARD]:
-		var ingredient := TextureRect.new()
-		ingredient.texture = art
-		ingredient.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		ingredient.custom_minimum_size = Vector2(31, 31)
-		ingredient.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		ingredient.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		ingredients.add_child(ingredient)
-	ingredients.add_child(_counts)
-	_tint(_counts)
-	_add_label(left, "Bottles", 22)
-	left.add_child(_stock)
-	_tint(_stock)
-	_controls_hint = _add_label(left, "1-4 / Wheel  Switch    %s  Drink    %s  Aim\nLeft click to land a potion" % [
-		GameSettings.key_name("drink_potion"), GameSettings.key_name("throw_potion")], 17)
+	_build_inventory(left)
+	_add_label(left, "Controls", 17)
+	_controls_hint = _add_label(left, "", 13)
 
 	_add_label(right, "Recipes", 28)
 	for index in RECIPES.RECIPES.size():
@@ -116,6 +116,10 @@ func _ready() -> void:
 		option.text = RECIPES.RECIPES[index].name
 		option.icon = RECIPES.RECIPES[index].icon
 		option.toggle_mode = true
+		_apply_skin(option, PARCHMENT_SLOT)
+		option.add_theme_stylebox_override("pressed", _texture_style(EQUIP_PLAQUE))
+		option.add_theme_color_override("font_pressed_color", Color("#fff0d4"))
+		option.custom_minimum_size.y = 40
 		option.pressed.connect(_select.bind(index))
 		right.add_child(option)
 		_choices.append(option)
@@ -125,18 +129,27 @@ func _ready() -> void:
 	_tint(_details)
 	var actions := HBoxContainer.new()
 	right.add_child(actions)
-	_mix.text = "Mix"
+	_mix.text = "Brew"
 	_equip.text = "Equip"
+	_apply_skin(_mix, BREW_PLAQUE)
+	_apply_skin(_equip, EQUIP_PLAQUE)
+	for button: Button in [_mix, _equip]:
+		button.custom_minimum_size = Vector2(112, 39)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_mix.pressed.connect(_mix_selected)
 	_mix.gui_input.connect(_on_mix_gui_input)
 	_equip.pressed.connect(_equip_selected)
 	actions.add_child(_mix)
 	actions.add_child(_equip)
 	var close := Button.new()
-	close.text = "Close"
+	close.text = "×"
+	close.tooltip_text = "Close Potion Book"
+	close.custom_minimum_size = Vector2(36, 31)
+	_apply_skin(close, EQUIP_PLAQUE)
 	close.position = Vector2(742, 24)
 	close.pressed.connect(toggle_requested.emit)
 	parchment.add_child(close)
+	_build_brewing_overlay()
 	_overlay.hide()
 	hide()
 	refresh_key_hints()
@@ -144,11 +157,7 @@ func _ready() -> void:
 
 ## Hotbar slot showing the equipped potion; sits between the book and Pulse.
 func _build_potion_slot() -> void:
-	var frame := StyleBoxFlat.new()
-	frame.bg_color = Color(0.07, 0.10, 0.13, 0.82)
-	frame.border_color = Color(0.60, 0.47, 0.29, 0.85)
-	frame.set_border_width_all(2)
-	frame.set_corner_radius_all(3)
+	var frame := _texture_style(EQUIP_PLAQUE)
 	_slot.add_theme_stylebox_override("panel", frame)
 	_slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_slot.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
@@ -205,7 +214,8 @@ func _build_potion_slot() -> void:
 		pip.add_child(icon)
 		var number := Label.new()
 		number.text = str(index + 1)
-		number.position = Vector2(3, 12)
+		number.position = Vector2(-2, -4)
+		number.add_theme_stylebox_override("normal", _key_badge())
 		number.add_theme_font_size_override("font_size", 10)
 		number.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.95))
 		number.add_theme_constant_override("shadow_outline_size", 3)
@@ -254,11 +264,13 @@ func _key_badge() -> StyleBoxFlat:
 
 
 func bind_player(player) -> void:
+	_cancel_brew()
 	if is_instance_valid(_player):
 		_player.alchemy.changed.disconnect(_refresh)
 		_player.shards_changed.disconnect(_on_shards_changed)
 	_player = player
 	_recipe = 0
+	_inspected = 0
 	_player.alchemy.changed.connect(_refresh)
 	_player.shards_changed.connect(_on_shards_changed)
 	_refresh()
@@ -269,6 +281,8 @@ func is_open() -> bool:
 
 
 func set_open(open: bool) -> void:
+	if not open:
+		_cancel_brew()
 	if open != _overlay.visible:
 		(_open_sound if open else _close_sound).play()
 	_overlay.visible = open
@@ -313,15 +327,188 @@ func _select(kind: int) -> void:
 	_refresh()
 
 
+func _build_inventory(page: Control) -> void:
+	var grid := GridContainer.new()
+	grid.name = "InventoryGrid"
+	grid.columns = 3
+	grid.add_theme_constant_override("h_separation", 5)
+	grid.add_theme_constant_override("v_separation", 5)
+	page.add_child(grid)
+	for index in range(9):
+		var slot := Button.new()
+		slot.custom_minimum_size.y = 50
+		slot.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_apply_skin(slot, PARCHMENT_SLOT)
+		grid.add_child(slot)
+		if index >= 6:
+			slot.disabled = true
+			slot.focus_mode = Control.FOCUS_NONE
+			continue
+		_inventory_slots.append(slot)
+		slot.toggle_mode = true
+		slot.pressed.connect(_inspect_item.bind(index))
+		slot.add_theme_stylebox_override("pressed", _texture_style(BREW_PLAQUE))
+		var art: Texture2D = HERB if index == 4 else SHARD
+		if index < 4:
+			art = RECIPES.RECIPES[index].icon
+		var icon := TextureRect.new()
+		icon.texture = art
+		_configure_icon(icon)
+		slot.add_child(icon)
+		icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 7)
+		if index < 4:
+			var badge := Label.new()
+			badge.text = str(index + 1)
+			badge.position = Vector2(6, 4)
+			badge.add_theme_font_size_override("font_size", 12)
+			badge.add_theme_stylebox_override("normal", _key_badge())
+			badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			slot.add_child(badge)
+		var count := _add_label(slot, "", 14)
+		count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		count.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+		count.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		count.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 6)
+		_inventory_counts.append(count)
+	_item_description = _add_label(page, "", 15)
+	_item_description.custom_minimum_size.y = 46
+	_item_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+
+
+func _inspect_item(index: int) -> void:
+	_inspected = index
+	_refresh_inventory()
+
+
+func _refresh_inventory() -> void:
+	var alchemy = _player.alchemy
+	for index in _inventory_slots.size():
+		var potion := index < 4
+		var item_name: String = RECIPES.RECIPES[index].name if potion else ("Herbs" if index == 4 else "Light Shards")
+		var count: int = alchemy.stock[index] if potion else (alchemy.herbs if index == 4 else _player.shards)
+		_inventory_counts[index].text = "×%d" % count
+		_inventory_slots[index].set_pressed_no_signal(index == _inspected)
+		_inventory_slots[index].tooltip_text = item_name
+		if index != _inspected:
+			continue
+		var description := "Used to brew potions." if index == 4 else "Used to brew certain potions."
+		if potion:
+			description = RECIPES.RECIPES[index].drink if alchemy.knows_recipe(index) else "Recipe undiscovered."
+			if index == alchemy.equipped:
+				item_name += "  ·  Equipped"
+		_item_description.text = "%s\n%s" % [item_name, description]
+
+
+func _texture_style(texture: Texture2D, tint := Color.WHITE) -> StyleBoxTexture:
+	var style := StyleBoxTexture.new()
+	style.texture = texture
+	style.modulate_color = tint
+	return style
+
+
+func _apply_skin(button: Button, texture: Texture2D) -> void:
+	button.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	button.add_theme_stylebox_override("normal", _texture_style(texture))
+	button.add_theme_stylebox_override("hover", _texture_style(texture, Color(1.12, 1.10, 1.04)))
+	button.add_theme_stylebox_override("pressed", _texture_style(texture, Color(0.84, 0.81, 0.77)))
+	button.add_theme_stylebox_override("disabled", _texture_style(texture, Color(0.84, 0.81, 0.77, 0.64)))
+	var focus := StyleBoxFlat.new()
+	focus.bg_color = Color.TRANSPARENT
+	focus.border_color = Color("#d89944")
+	focus.set_border_width_all(2)
+	button.add_theme_stylebox_override("focus", focus)
+	var ink := Color("#fff0d4") if texture == EQUIP_PLAQUE else INK
+	for color in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		button.add_theme_color_override(color, ink)
+	button.add_theme_color_override("font_disabled_color", ink.darkened(0.16))
+
+
+func _configure_icon(icon: TextureRect) -> void:
+	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+func _build_brewing_overlay() -> void:
+	_overlay.add_child(_brew_panel)
+	_brew_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var card := Panel.new()
+	card.custom_minimum_size = Vector2(210, 148)
+	card.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	card.add_theme_stylebox_override("panel", _texture_style(EQUIP_PLAQUE))
+	_brew_panel.add_child(card)
+	for image in [_brew_bottle, _brew_smoke]:
+		_configure_icon(image)
+		image.position = Vector2(69, 22)
+		image.size = Vector2(72, 72)
+		image.pivot_offset = Vector2(36, 36)
+		card.add_child(image)
+	_brew_smoke.texture = SMOKE
+	_brew_caption.position = Vector2(0, 101)
+	_brew_caption.size.x = 210
+	_brew_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_brew_caption.add_theme_color_override("font_color", Color("#fff0d4"))
+	card.add_child(_brew_caption)
+	_brew_panel.hide()
+
+
 func _on_shards_changed(_count: int) -> void:
 	_refresh()
 
 
 func _mix_selected() -> void:
-	if _player.alchemy.mix(_recipe):
-		_mix_sound.play()
-	else:
+	if is_brewing():
+		return
+	if not _player.alchemy.can_mix(_recipe):
 		_mix_fail_sound.play()
+		return
+	var kind := _recipe
+	_brew_bottle.texture = RECIPES.RECIPES[kind].icon
+	_brew_bottle.rotation = 0.0
+	_brew_bottle.show()
+	_brew_smoke.modulate.a = 0.0
+	_brew_smoke.scale = Vector2.ONE * 0.55
+	_brew_caption.text = "Brewing…"
+	_brew_panel.show()
+	_mix_sound.play()
+	_brew_tween = create_tween()
+	for step in range(12):
+		_brew_tween.tween_property(_brew_bottle, "rotation", 0.15 if step % 2 == 0 else -0.15, 0.132)
+	_brew_tween.tween_callback(_finish_brew.bind(kind))
+	_brew_tween.tween_property(_brew_smoke, "scale", Vector2.ONE * 1.45, 0.36)
+	_brew_tween.parallel().tween_property(_brew_smoke, "modulate:a", 0.0, 0.58)
+	_brew_tween.tween_interval(0.35)
+	_brew_tween.tween_callback(_end_brew)
+	_refresh()
+
+
+func _finish_brew(kind: int) -> void:
+	_brew_bottle.hide()
+	_brew_smoke.modulate.a = 1.0
+	if _player.alchemy.mix(kind):
+		_brew_caption.text = "Potion ready"
+		_brew_done_sound.play()
+	else:
+		_brew_caption.text = "Missing ingredients"
+		_mix_fail_sound.play()
+
+
+func _end_brew() -> void:
+	_brew_tween = null
+	_brew_panel.hide()
+	_refresh()
+
+
+func is_brewing() -> bool:
+	return _brew_tween != null
+
+
+func _cancel_brew() -> void:
+	if is_brewing():
+		_brew_tween.kill()
+		_brew_tween = null
+	_brew_panel.hide()
 
 
 func _equip_selected() -> void:
@@ -333,20 +520,15 @@ func _refresh() -> void:
 		return
 	var alchemy = _player.alchemy
 	var recipe: Dictionary = RECIPES.RECIPES[_recipe]
-	_counts.text = "%d herbs  /  %d shards" % [alchemy.herbs, _player.shards]
-	var lines := PackedStringArray()
 	for index in RECIPES.RECIPES.size():
-		var name: String = RECIPES.RECIPES[index].name
-		lines.append("%s  ×%d%s" % [name, alchemy.stock[index],
-			"  (equipped)" if index == alchemy.equipped else ""])
 		_choices[index].set_pressed_no_signal(index == _recipe)
-		_choices[index].disabled = not alchemy.knows_recipe(index)
-	_stock.text = "\n".join(lines)
+		_choices[index].disabled = is_brewing() or not alchemy.knows_recipe(index)
+	_refresh_inventory()
 	_details.text = "%d herb%s · %d shard%s\nDrink: %s\nThrow: %s" % [
 		recipe.herbs, "" if recipe.herbs == 1 else "s", recipe.shards,
 		"" if recipe.shards == 1 else "s", recipe.drink, recipe.throw]
-	_mix.disabled = not alchemy.can_mix(_recipe)
-	_equip.disabled = alchemy.stock[_recipe] == 0 or alchemy.equipped == _recipe
+	_mix.disabled = is_brewing() or not alchemy.can_mix(_recipe)
+	_equip.disabled = is_brewing() or alchemy.stock[_recipe] == 0 or alchemy.equipped == _recipe
 
 	var equipped: Dictionary = RECIPES.RECIPES[alchemy.equipped]
 	var have: int = alchemy.stock[alchemy.equipped]
@@ -380,7 +562,7 @@ func _refresh() -> void:
 
 ## The Mix button greys out when Aren lacks herbs or shards; pressing it anyway gets a soft "no".
 func _on_mix_gui_input(event: InputEvent) -> void:
-	if not _mix.disabled:
+	if not _mix.disabled or is_brewing():
 		return
 	var clicked: bool = event is InputEventMouseButton and event.pressed \
 			and event.button_index == MOUSE_BUTTON_LEFT
@@ -390,7 +572,7 @@ func _on_mix_gui_input(event: InputEvent) -> void:
 
 ## Called through GameSettings.KEY_HINTS_GROUP whenever a key is rebound.
 func refresh_key_hints() -> void:
-	_controls_hint.text = "1-4 / Wheel  Switch    %s  Drink    %s  Aim\nLeft click to land a potion" % [
+	_controls_hint.text = "[1–4 / Wheel] Select     [%s] Drink\n[%s] Aim     [Left Click] Throw" % [
 		GameSettings.key_name("drink_potion"), GameSettings.key_name("throw_potion")]
 	for action: String in _key_badges:
 		_key_badges[action].text = GameSettings.key_name(action)

@@ -102,8 +102,6 @@ func _on_vaela_defeated(_at: Vector2) -> void:
 
 func _start_run() -> void:
 	_audio.reset_music()
-	if _selected_world == VAELA_WORLD:
-		_audio.set_combat(true)
 	_run_active = true
 	world.show()
 	world.process_mode = Node.PROCESS_MODE_INHERIT
@@ -116,6 +114,7 @@ func _start_run() -> void:
 		world.begin(hud, _audio)
 	else:
 		# The combat test arenas supply ingredients for trying all four recipes.
+		_audio.set_combat(true)
 		player.add_herbs(6)
 		player.add_shards(4)
 	_refresh_book_visibility()
@@ -182,6 +181,8 @@ func _input(event: InputEvent) -> void:
 
 func _toggle_book() -> void:
 	if not _run_active or not player.alchemy.book_unlocked or (get_tree().paused and not _book.is_open()):
+		return
+	if _book.is_brewing():
 		return
 	if world.has_signal("advanced") and world.dialogue.is_showing():
 		return

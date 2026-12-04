@@ -18,7 +18,7 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	var enemy_health: int = thornbound.current_health if is_instance_valid(thornbound) else 0
-	$HUD/Status.text = "Aren HP %d / 100 | Thornbound HP %d / 35" % [player.current_health, enemy_health]
+	$HUD/Status.text = "Aren HP %d / 100 | Thornbound HP %d / 100" % [player.current_health, enemy_health]
 
 
 func _record_death(world_position: Vector2) -> void:
@@ -26,7 +26,7 @@ func _record_death(world_position: Vector2) -> void:
 
 
 func _verify() -> void:
-	_check(thornbound.current_health == 35, "starting enemy health")
+	_check(thornbound.current_health == 100, "starting enemy health")
 	await _wait(115)
 	_check(player.current_health == 92, "chase and first 8-damage strike")
 	var attack_position: Vector2 = thornbound.global_position
@@ -43,14 +43,14 @@ func _verify() -> void:
 	_check(player.current_health <= 84, "enemy resumes chase and attacks after stun")
 
 	player._try_attacks(Vector2.RIGHT, true, false)
-	_check(thornbound.current_health == 15, "real player melee damages enemy")
+	_check(thornbound.current_health == 80, "real player melee damages enemy")
 	player._try_attacks(Vector2.RIGHT, false, true)
 	await _wait(12)
-	_check(thornbound.current_health == 3, "real player projectile damages enemy")
+	_check(thornbound.current_health == 68, "real player projectile damages enemy")
 	await _wait(24)
 	var last_position: Vector2 = thornbound.global_position
 	player._try_attacks(Vector2.RIGHT, true, false)
-	thornbound.take_damage(20)
+	thornbound.take_damage(thornbound.current_health)
 	_check(_death_positions.size() == 1 and _death_positions[0].is_equal_approx(last_position), "death emitted once with world position")
 	var health_at_death: int = player.current_health
 	await _wait(70)
