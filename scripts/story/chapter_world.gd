@@ -26,7 +26,7 @@ func begin(hud, music) -> void:
 	_music = music
 
 
-func add_spot(at: Vector2, prompt: String, action: Callable, texture: Texture2D = null) -> Dictionary:
+func add_spot(at: Vector2, prompt: String, action: Callable, texture: Texture2D = null, size := 2.5, lift := 0.0) -> Dictionary:
 	var object := Node2D.new()
 	object.position = at
 	add_child(object)
@@ -34,8 +34,8 @@ func add_spot(at: Vector2, prompt: String, action: Callable, texture: Texture2D 
 		var art := Sprite2D.new()
 		art.texture = texture
 		art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		art.scale = Vector2(2.5, 2.5)
-		art.position.y = -texture.get_height() * 1.1
+		art.scale = Vector2(size, size)
+		art.position.y = -texture.get_height() * 1.1 * size / 2.5 - lift
 		object.add_child(art)
 	var spot := {"object": object, "prompt": prompt, "action": action}
 	_spots.append(spot)

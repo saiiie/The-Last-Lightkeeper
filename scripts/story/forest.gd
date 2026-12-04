@@ -9,7 +9,11 @@ const SEAL := preload("res://assets/story/Lightkeeper-Seal.png")
 const ORDER := preload("res://assets/story/Signed-Order.png")
 const ENVIRONMENT := preload("res://scripts/story/forest_environment.gd")
 const ROUTE := preload("res://scripts/story/forest_route.gd")
-const GATE_SHADER := preload("res://scripts/story/forest_gate.gdshader")
+const BRAMBLE := preload("res://assets/environment/forest/undergrowth/Bramble.png")
+const REWARD_SIZE := 1.3
+const FOREST_DARKNESS := Color(0.2, 0.23, 0.31)
+const LANTERN_LIGHT := Color(1.0, 0.86, 0.6)
+const REWARD_LIGHT := Color(0.95, 0.85, 0.65)
 const THORNBOUND := preload("res://scenes/enemies/thornbound.tscn")
 const MOTH := preload("res://scenes/enemies/moth.tscn")
 const GOLEM := preload("res://scenes/enemies/golem.tscn")
@@ -35,6 +39,8 @@ var _state := StageState.APPROACH
 var _living := 0
 var _rewards: Array[Dictionary] = []
 var _gate := StaticBody2D.new()
+var _gate_tween: Tween
+var _landmarks: Node
 
 
 func _ready() -> void:
@@ -43,6 +49,7 @@ func _ready() -> void:
 	var environment := ENVIRONMENT.new()
 	environment.name = "ForestEnvironment"
 	add_child(environment)
+	_landmarks = environment.get_node("Landmarks")
 	_add_reward(ROUTE.REWARD_SPOTS[0], "Read the outpost record", _read_outpost, OUTPOST)
 	_add_reward(ROUTE.REWARD_SPOTS[1], "Read the Lantern Tonic recipe",
 		_read_recipe.bind(RECIPES.Kind.LANTERN), LANTERN_PAGE)
@@ -54,6 +61,7 @@ func _ready() -> void:
 	_add_reward(ROUTE.REWARD_SPOTS[5], "Read the signed order", _read_order, ORDER)
 	_add_reward(ROUTE.REWARD_SPOTS[6], "Open the Ruins", _leave_forest)
 	_add_gate()
+	_add_lighting()
 
 
 func begin(hud, music) -> void:
@@ -86,7 +94,8 @@ func _physics_process(delta: float) -> void:
 
 
 func _add_reward(at: Vector2, prompt: String, action: Callable, art: Texture2D = null) -> void:
-	var spot := add_spot(at, prompt, _reveal.bind(_rewards.size(), action), art)
+	var lift: float = _landmarks.surface_tops.get(_rewards.size(), 0.0)
+	var spot := add_spot(at, prompt, _reveal.bind(_rewards.size(), action), art, REWARD_SIZE, lift)
 	spot.object.hide()
 	# ChapterWorld only searches registered spots, so hidden rewards cannot receive input.
 	_spots.erase(spot)
@@ -96,6 +105,7 @@ func _add_reward(at: Vector2, prompt: String, action: Callable, art: Texture2D =
 func _add_gate() -> void:
 	_gate.name = "ForestGate"
 	_gate.collision_mask = 0
+	_gate.y_sort_enabled = true
 	var line := SegmentShape2D.new()
 	line.a = Vector2(0.0, ROUTE.BOUNDS.position.y - 32.0)
 	line.b = Vector2(0.0, ROUTE.BOUNDS.end.y + 32.0)
@@ -103,17 +113,33 @@ func _add_gate() -> void:
 	collider.shape = line
 	_gate.add_child(collider)
 
-	var mist := ColorRect.new()
-	mist.position = Vector2(-56.0, ROUTE.BOUNDS.position.y)
-	mist.size = Vector2(112.0, ROUTE.BOUNDS.size.y)
-	mist.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	mist.z_index = 3
-	var material := ShaderMaterial.new()
-	material.shader = GATE_SHADER
-	mist.material = material
-	_gate.add_child(mist)
+	# A wall of thorns grows across the trail until the clearing's reward is claimed.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 2207
+	var y := ROUTE.BOUNDS.position.y
+	while y <= ROUTE.BOUNDS.end.y + 40.0:
+		var thorns := Sprite2D.new()
+		thorns.texture = BRAMBLE
+		thorns.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		thorns.offset.y = -BRAMBLE.get_height() * 0.5
+		thorns.position = Vector2(rng.randf_range(-20.0, 20.0), y)
+		thorns.scale = Vector2.ONE * rng.randf_range(2.4, 2.9)
+		thorns.flip_h = rng.randf() < 0.5
+		thorns.modulate = Color(0.78, 0.82, 0.78)
+		_gate.add_child(thorns)
+		y += rng.randf_range(48.0, 62.0)
 	_gate.position.x = ROUTE.CLEARINGS[0].end.x + 32.0
 	add_child(_gate)
+
+
+## The thorns wither, then regrow at the next stop along the trail.
+func _move_gate(x: float) -> void:
+	if _gate_tween != null:
+		_gate_tween.kill()
+	_gate_tween = _gate.create_tween()
+	_gate_tween.tween_property(_gate, "modulate", Color(0.45, 0.32, 0.22, 0.0), 0.7)
+	_gate_tween.tween_callback(func() -> void: _gate.position.x = x)
+	_gate_tween.tween_property(_gate, "modulate", Color.WHITE, 0.5)
 
 
 func _start_fight() -> void:
@@ -144,7 +170,7 @@ func _on_enemy_died(at: Vector2) -> void:
 	spot.object.show()
 	_spots.append(spot)
 	var gate_x := minf(spot.object.position.x + 140.0, ROUTE.BOUNDS.end.x - 42.0)
-	_gate.set_deferred("position", Vector2(gate_x, 0.0))
+	_move_gate.call_deferred(gate_x)
 
 
 func _reveal(stage: int, action: Callable) -> void:
@@ -156,7 +182,7 @@ func _reveal(stage: int, action: Callable) -> void:
 	_stage += 1
 	_state = StageState.APPROACH
 	if _stage < GROUPS.size():
-		_gate.set_deferred("position", Vector2(ROUTE.CLEARINGS[_stage].end.x + 32.0, 0.0))
+		_move_gate.call_deferred(ROUTE.CLEARINGS[_stage].end.x + 32.0)
 	action.call()
 
 
@@ -186,3 +212,41 @@ func _read_order() -> void:
 
 func _leave_forest() -> void:
 	advanced.emit("ruins")
+
+
+## The woods are dark; Aren's lantern is the main light, with a few warm
+## lights left at the outpost and on each reward.
+func _add_lighting() -> void:
+	var darkness := CanvasModulate.new()
+	darkness.name = "Darkness"
+	darkness.color = FOREST_DARKNESS
+	add_child(darkness)
+	var lantern := _light(LANTERN_LIGHT, 2.6, 1.15)
+	lantern.name = "LanternLight"
+	lantern.position = Vector2(0, -34)
+	player.add_child(lantern)
+	var outpost_lamp := _light(LANTERN_LIGHT, 1.1, 0.8)
+	outpost_lamp.position = ROUTE.REWARD_SPOTS[0] + Vector2(-60, -90)
+	add_child(outpost_lamp)
+	for spot: Dictionary in _rewards:
+		spot.object.add_child(_light(REWARD_LIGHT, 0.7, 0.7))
+
+
+func _light(color: Color, reach: float, energy: float) -> PointLight2D:
+	var glow := GradientTexture2D.new()
+	glow.width = 256
+	glow.height = 256
+	glow.fill = GradientTexture2D.FILL_RADIAL
+	glow.fill_from = Vector2(0.5, 0.5)
+	glow.fill_to = Vector2(1.0, 0.5)
+	var falloff := Gradient.new()
+	falloff.set_color(0, Color.WHITE)
+	falloff.set_color(1, Color(1, 1, 1, 0))
+	falloff.add_point(0.45, Color(1, 1, 1, 0.55))
+	glow.gradient = falloff
+	var light := PointLight2D.new()
+	light.texture = glow
+	light.texture_scale = reach
+	light.energy = energy
+	light.color = color
+	return light

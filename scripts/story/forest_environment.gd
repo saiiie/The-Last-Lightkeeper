@@ -22,6 +22,12 @@ const UNDERGROWTH: Array[Texture2D] = [
 	preload("res://assets/environment/forest/undergrowth/Mossy-Rocks.png"),
 	preload("res://assets/environment/vegetation/Tall-Grass.png"),
 ]
+const SOLID_UNDERGROWTH: Array[Texture2D] = [
+	preload("res://assets/environment/forest/undergrowth/Bramble.png"),
+	preload("res://assets/environment/forest/undergrowth/Fallen-Log.png"),
+	preload("res://assets/environment/forest/undergrowth/Stump.png"),
+	preload("res://assets/environment/forest/undergrowth/Mossy-Rocks.png"),
+]
 const WEST_FLOWERS: Array[Texture2D] = [
 	preload("res://assets/environment/vegetation/Blue-Wildflowers.png"),
 	preload("res://assets/environment/vegetation/Violet-Wildflowers.png"),
@@ -77,7 +83,7 @@ func _add_vegetation(surroundings: Rect2) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 63107
 	var trunk_shape := CircleShape2D.new()
-	trunk_shape.radius = 19.0
+	trunk_shape.radius = 27.0
 	for row in range(ceili((surroundings.size.y - 90.0) / 168.0)):
 		var y := surroundings.position.y + 90.0 + float(row) * 168.0
 		var stagger := 79.0 * float(row % 2)
@@ -85,7 +91,7 @@ func _add_vegetation(surroundings: Rect2) -> void:
 			var base := Vector2(float(x) + stagger + rng.randf_range(-50.0, 50.0),
 				y + rng.randf_range(-58.0, 58.0))
 			var tree := _sprite(TREES[rng.randi_range(0, TREES.size() - 1)],
-				base, rng.randf_range(1.65, 2.55), rng.randf() < 0.5)
+				base, rng.randf_range(2.7, 3.6), rng.randf() < 0.5)
 			var canopy_top := tree.position.y + tree.offset.y * 2.0 * tree.scale.y
 			if not _tree_has_space(base, canopy_top):
 				tree.free()
@@ -112,7 +118,22 @@ func _add_vegetation(surroundings: Rect2) -> void:
 			var texture := UNDERGROWTH[rng.randi_range(0, UNDERGROWTH.size() - 1)]
 			if base.x < 750.0 and rng.randf() < 0.24:
 				texture = WEST_FLOWERS[rng.randi_range(0, WEST_FLOWERS.size() - 1)]
-			add_child(_sprite(texture, base, rng.randf_range(1.35, 2.05), rng.randf() < 0.5))
+			var plant := _sprite(texture, base, rng.randf_range(1.9, 2.6), rng.randf() < 0.5)
+			if not texture in SOLID_UNDERGROWTH:
+				add_child(plant)
+				continue
+			# Logs, stumps, rocks and brambles block Aren; ferns, grass and flowers do not.
+			var body := StaticBody2D.new()
+			body.position = base
+			body.collision_mask = 0
+			var footprint := RectangleShape2D.new()
+			footprint.size = Vector2(texture.get_width() * plant.scale.x * 0.75, 18.0)
+			var collider := CollisionShape2D.new()
+			collider.shape = footprint
+			body.add_child(collider)
+			plant.position = Vector2.ZERO
+			body.add_child(plant)
+			add_child(body)
 
 
 func _sprite(texture: Texture2D, base: Vector2, size: float, mirrored: bool) -> Sprite2D:

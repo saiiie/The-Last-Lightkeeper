@@ -34,6 +34,12 @@ func _ready() -> void:
 	_check(blocked.is_empty(), "trail is clear of props (blocked at %s)" % [blocked])
 	for spot: Vector2 in ROUTE.REWARD_SPOTS:
 		_check(not _blocked(space, query, spot + Vector2(0, 40)), "reward at %s is reachable" % spot)
+	_check(forest.get_node_or_null("Darkness") is CanvasModulate, "forest is dark")
+	_check(forest.get_node_or_null("Player/LanternLight") is PointLight2D, "Aren's lantern lights the way")
+	var gate := forest.get_node("ForestGate")
+	var thorns := gate.get_children().filter(func(child: Node) -> bool: return child is Sprite2D)
+	var glowing := gate.get_children().filter(func(child: Node) -> bool: return child is ColorRect)
+	_check(thorns.size() > 15 and glowing.is_empty(), "the gate is a bramble wall, not a glowing line")
 	if _failures == 0:
 		print("C1 Forest dressing checks passed")
 	get_tree().quit(0 if _failures == 0 else 1)

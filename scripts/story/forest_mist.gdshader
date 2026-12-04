@@ -1,5 +1,4 @@
 shader_type canvas_item;
-render_mode unshaded;
 
 uniform vec2 route_x = vec2(-640.0, 4060.0);
 varying vec2 world_position;
