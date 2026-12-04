@@ -8,6 +8,8 @@ const SOUND_EFFECT := preload("res://scripts/combat/sound_effect.gd")
 ## Indexed by RECIPES.Kind: the same gulps, each with its own finish.
 const THROW_SOUND := preload("res://assets/audio/alchemy/Potion-Throw.wav")
 const SWITCH_SOUND := preload("res://assets/audio/ui/Potion-Switch.wav")
+## The same soft "no" as a greyed-out Mix, for a potion key whose recipe Aren hasn't learned.
+const UNKNOWN_SOUND := preload("res://assets/audio/ui/Potion-Mix-Fail.wav")
 const DRINK_SOUNDS: Array[AudioStream] = [
 	preload("res://assets/audio/alchemy/Potion-Drink-Mend.wav"),
 	preload("res://assets/audio/alchemy/Potion-Drink-Lantern.wav"),
@@ -101,7 +103,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	for index in 4:
 		if event.is_action_pressed("potion_%d" % (index + 1)):
-			select(index)
+			if not knows_recipe(index):
+				SOUND_EFFECT.play(_player, UNKNOWN_SOUND, _player.global_position, -8.0)
+			else:
+				select(index)
 			get_viewport().set_input_as_handled()
 			return
 	if event.is_action_pressed("potion_next"):
