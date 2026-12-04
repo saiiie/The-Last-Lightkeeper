@@ -48,7 +48,7 @@ theme = ExtResource("2")
 
 [node name="Menu" type="VBoxContainer" parent="Backdrop/Center/Card"]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 8
 
 [node name="Title" type="TextureRect" parent="Backdrop/Center/Card/Menu"]
 material = SubResource("TitleGrade")
@@ -67,6 +67,30 @@ custom_minimum_size = Vector2(360, 54)
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "Play"
+
+[node name="TestVaela" type="Button" parent="Backdrop/Center/Card/Menu"]
+theme = ExtResource("7")
+script = ExtResource("PlaqueButton")
+custom_minimum_size = Vector2(360, 54)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Test Vaela"
+
+[node name="VillagePreview" type="Button" parent="Backdrop/Center/Card/Menu"]
+theme = ExtResource("7")
+script = ExtResource("PlaqueButton")
+custom_minimum_size = Vector2(360, 54)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Village Preview"
+
+[node name="ForestPreview" type="Button" parent="Backdrop/Center/Card/Menu"]
+theme = ExtResource("7")
+script = ExtResource("PlaqueButton")
+custom_minimum_size = Vector2(360, 54)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Forest Preview"
 
 [node name="Story" type="Button" parent="Backdrop/Center/Card/Menu"]
 theme = ExtResource("7")
@@ -169,7 +193,7 @@ The darkness seems to carry echoes of forgotten lives. Ancient records speak of 
 
 [b]What if the darkness isn't the only thing Elaris should fear?[/b]
 
-As the last Lightkeeper, you must hold back the Hush, protect the fading light, and uncover the truth buried beneath years of silence.
+Follow Mira through the forest and uncover the truth buried beneath years of silence.
 
 [i]For some memories are lost. Others are taken.[/i]
 
@@ -211,13 +235,4 @@ WASD   Move
 Mouse   Aim
 Left click   Melee      Right click   Ranged
 Q   Lantern Pulse      E   Interact
-Space   Continue dialogue      Esc   Pause
-
-[b]Hold the light[/b]
-Protect the Beacon through six waves. Collect Light Shards from fallen enemies. Near the Beacon, interact to spend three shards and restore 30 HP.
-
-Enemies turn toward Aren when he gets close. Create distance to draw them back toward the Beacon.
-
-Mist rolls in during waves 4–6. Visibility drops at a distance, and enemies gain 30% more health.
-
-After defeating the Hush Warden and clearing the final wave, return to the Beacon and interact to perform the Witness Rite."
+Space   Continue dialogue      Esc   Pause"

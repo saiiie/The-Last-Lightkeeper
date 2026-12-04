@@ -1,0 +1,95 @@
+# Top-Down Asset List
+
+Use a boxy, slightly cute pixel-art style with clear silhouettes and a midnight slate blue palette. Reference the current designs for Aren and the enemies. Aim for Aren’s visible sprite height to be about **70% of his current on-screen height** at equivalent camera framing. Confirm the exact size and facing directions on the first sheet before producing the rest.
+
+## 1. Aren and enemies first
+
+At the same camera zoom, aim for Thornbound and Golem to read at roughly twice Aren's visible height. Towering Vaela is implemented at roughly 2.7 times Aren's height, pending visual review. Make the Moth taller than Aren as well, with a wide flying silhouette. Check these proportions together once the chosen sprites are in the combat preview.
+
+- [x] **Aren.** Replaced and integrated directional idle, movement, sword, Light Shot, Lantern Pulse, hit reaction, and defeat sprites, plus his dialogue portrait. Visual review is pending.
+- [x] **Thornbound.** Integrated thorn crown and bramble horns appearances with directional chase, strike, hit flash, and defeat.
+- [x] **Moth.** Integrated charcoal and copper appearances with directional hover, ranged wind-up and release, hit flash, and defeat.
+- [x] **Golem.** Integrated mossy stone and carved ruin appearances with directional march, slam wind-up and impact, hit flash, and defeat.
+- [x] **Vaela.** Integrated towering silhouette, broken stone halo, directional hover, attack poses, collapse, and dissolve. Implemented Halo Volley bolts and flashes, Falling Keystone stone and shockwave, Cloak Sweep arc, and The Last Light impact sequence.
+- [x] **Selected combat effects.** Steel-and-cyan sword arc, cyan diamond Light Shot, runic Lantern Pulse at 220 radius, amber Moth projectiles, and violet Vaela projectiles. Moths use their wind-up animation without aiming beams.
+- [x] **Light Shards and attack warnings.** Use the bright faceted shard and dashed orange warnings with directional chevrons. Moths retain their wind-up animation without aiming beams.
+- [ ] **Remaining combat art.** Review shared hit and projectile impact effects.
+- [x] **Potion Book and herbs.** Integrated the Field Journal, glass vials, three-leaf herb pickup, Aren’s directional overhand toss and drink, and the selected impact and enemy effects. Speed Tonic uses gold bubbles and causes dizziness when thrown. Visual review is pending.
+
+## 2. Story and tutorial pieces
+
+- [x] **Practice target.** Straw bullseye dummy with distinct reactions to sword, Light Shot, and Lantern Pulse.
+- [x] **Village NPCs.** Mira has directional idle, walk, and trembling poses. The herbalist has a basket and idle loop. Both have matching pixel portraits.
+- [x] **Selected clue props.** Closed Field Journal, scarf on keepsake box, mossy outpost ledger, three sealed recipe pages, brass seal, torn order, Eva’s open ledger, and Aren’s note by a spent lantern. Placed with **E** prompts in the chapter blockouts.
+- [ ] **Remaining presentation.** Review Eva, young Mira, the Voice, Vaela, and the HUD in context. Place the chapter props in the final maps.
+
+## 3. Environment art last
+
+| Map | Assets |
+| --- | --- |
+| Village | Grass and dirt paths, house walls and roofs, varied doors and windows, fences, planters or stalls, damaged buildings and debris, and a visibly marked border into the Forest. Use soft pastels on inhabited details. |
+| Forest | See the Forest production checklist below for terrain, vegetation, atmosphere, encounter clearings, and story landmarks. |
+| Lightkeeper’s Ruins | See the Lightkeeper’s Ruins production checklist below for stonework, clue spaces, Vaela’s chamber, and the beacon. |
+| Shared | Terrain edges and corners, shadows, foreground overlays, and clear entrance and exit tiles. Add fog variations if needed for the approved maps and combat visibility. |
+
+### Village production list
+
+Use eight structures across the widened footprint, including a second placement of the lived-in cottage by the courtyard and a separate cottage in the northwest corner. The herbalist shop sits near the north edge. Keep a small open dirt courtyard in the middle, with the practice target at its edge. Connect the cottage doors, courtyard, and workshop with walkable paths that narrow into the lower-right Forest approach.
+
+- [x] **Three cottages.** Starting Cottage B, Lived-In Cottage A, and Mira’s House B are placed in the Village. Eva’s scarf is a separate clue at Mira’s house.
+- [x] **Herbalist shop.** Near the north edge, with a leaf sign, herb planters, drying bundles, and a sage awning.
+- [x] **Old Lightkeeper workshop.** Open bay, workbench, tools, and broken lantern housing. The Field Journal, herbs, and Light Shard are accessible in front.
+- [x] **Damaged cottage.** Option A is placed with exposed rafters, a boarded window, and separate plank and masonry debris.
+- [x] **Reusable building parts.** Separate sprites for wall, roof, gable trim, chimney, door, doorstep, lit and dark windows, shutters, timber bracket, stone footing, rubble, and footprint shadow. The Village uses the doorstep, stone footing, rubble, and shadows.
+- [x] **Grass, paths, and courtyard.** Warm and Worn terrain with olive grass, worn patches, pale dirt paths and junctions, scalloped grass-to-dirt edges, limestone doorstep stones, and a small clearing for the practice target.
+- [x] **Village props.** Fence segments and broken ends, a window box, barrels, crates, lantern posts, shrubs, wildflowers, and rocks. Blue, violet, and yellow wildflowers plus plain semi-tall grass are shared vegetation sprites for later Forest use.
+- [x] **Village woodland border and exit.** Layered oak, pine, forked broadleaf, and paired fir sprites surround the Village. Shaded ground joins the grass edge to the woods. The northeastern trail stays visible and the nearby clearing has room for the border fight. All four trees are available for later Forest use.
+
+### Forest production list
+
+The Forest runs west to east from the Village entrance to the Lightkeeper’s Ruins. Open **Forest Preview** from the main menu to review the chapter directly. Forest-specific art is in [the Forest asset folder](assets/environment/forest), with reusable trees and plants in [shared vegetation](assets/environment/vegetation).
+
+#### Implemented
+
+- [x] **Ground materials.** Mossy grass, leaf litter, deep damp moss, compact trail dirt, worn ground, and blended borders between trail and undergrowth.
+- [x] **Main trail and map border.** Long horizontal route with winding paths, narrow stretches, and seven wider clearings. The entry and exit trails continue visually past the collision boundaries.
+- [x] **Trees.** Reused the Village oak, pine, forked broadleaf, and paired firs. Tree trunks inside the map have collision, with space left along the main trail and in encounter clearings.
+- [x] **Undergrowth.** Ferns, brambles, fallen logs, stumps, exposed roots, and mossy rocks. Shared semi-tall grass and blue, violet, and yellow wildflowers are also in use.
+- [x] **Lighting and mist.** Warmer light near the Village gradually gives way to cooler, darker ground and trees. Drifting mist thickens toward the Ruins.
+- [x] **Existing clue and pickup art.** Placed the outpost record, Lantern Tonic page, Bramble Brew page, Speed Tonic page, Lightkeeper seal, and signed order. Herbs and Light Shards are available along the route and after fights.
+- [x] **Encounter progression.** A fight precedes the outpost record, each of the three recipes, the seal, the signed order, and the Ruins entry. The sequence starts with one Thornbound and builds to a group of four with a Golem, a Moth, and two Thornbound.
+
+#### Still to make or review
+
+- [ ] **Village remnants.** Weathered fences and broken ends, old house foundations, scattered timber and masonry, and a broken road marker near the Village-side entrance.
+- [ ] **Collapsed outpost.** Partial walls or a roof remnant, fallen beams, rubble, and a readable place for the existing outpost record.
+- [ ] **Clue surroundings.** Small ledges, crates, or stone surfaces for the recipe pages, seal, and signed order. Dress the quieter stretches around these rewards.
+- [ ] **Ruins approach.** Cracked paving, mossy stone markers, and a sealed entrance with a visible place to use the seal.
+- [ ] **In-game visual and balance review.** Check the clearing sizes, the spacing and difficulty of fights, the visibility of enemy warnings against the mist, and the readability of the Ruins approach. Headless checks have passed for the seven gated fights, all three recipe unlocks, both collision boundaries, and the Ruins transition.
+
+### Lightkeeper’s Ruins production list
+
+Use the [Ruins map sketch](design/map-sketches/lightkeepers-ruins.png) as the starting footprint. The Forest entrance leads into a quiet clue route and a preparation space before opening into Vaela’s chamber. Use midnight slate-blue stone and cool shadows, with restrained warm light around the clues and checkpoint.
+
+#### Implemented
+
+- [x] **Clue props and first placement.** The inscription, Eva Fen’s ledger, and Aren’s note by a spent lantern are placed with interactions in the [Ruins clue preview](scripts/story/ruins.gd).
+- [x] **Vaela art and attacks.** The towering sprite, broken stone halo, hover, defeat animation, and attack effects are available in **Test Vaela**.
+- [x] **Shared gameplay assets.** Reuse Aren, potion icons and effects, Light Shards, and attack warnings.
+
+#### Still to make or review
+
+- [ ] **Stone floors.** Intact flagstones, cracked and worn variants, damaged edges, floor trim, and a distinct floor pattern for the final chamber.
+- [ ] **Walls and architecture.** Stone walls with inside and outside corners, broken wall ends, arches, pillars and snapped columns, thresholds, and exposed foundations.
+- [ ] **Rubble and overgrowth.** Loose stones, larger masonry piles, fallen blocks, and sparse moss or roots near the Forest entrance. Keep the main clue path and combat floor easy to read.
+- [ ] **Quiet entrance and clue spaces.** An entrance threshold that matches the Forest approach, a wall surface for the inscription, a lectern or shelf for Eva’s ledger, and a sheltered spot for Aren’s note.
+- [ ] **Preparation and retry point.** An identifiable checkpoint near Aren’s note, with art for its available and activated states if the final checkpoint design uses them. Leave space to read and prepare potions.
+- [ ] **Vaela’s chamber.** A wide stone arena with a recognizable entry, room to dodge, and rubble and pillars concentrated toward the edges. Check that the floor keeps Vaela’s warnings and projectiles readable.
+- [ ] **Ruins fog and lighting.** A new fog border with bends, corners, and soft fringe for the irregular footprint. Add restrained entrance mist and light around clues, the checkpoint, and the final chamber.
+- [ ] **Beacon and ending art.** Confirm the ending before designing the beacon, its physical housing, and its final visual states. If the memory-release ending is selected, add art for the active beacon, the release effect, and the resulting state.
+- [ ] **Chapter integration and review.** Place the final clue spaces and checkpoint, bring the Vaela encounter into the chapter, connect the ending interaction, and verify the route from the Forest through the finale.
+
+## Reuse from the current project
+
+- [ ] Keep existing music and sound effects for movement where applicable, attacks, impacts, enemies, and menus. Review gaps after the first combat playtest.
+- [ ] Use current Aren and enemy assets as references until their new sheets are approved. Keep any temporary textures still referenced by a scene through the swap.

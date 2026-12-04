@@ -5,6 +5,9 @@ const JOURNAL_PANEL := preload("res://assets/ui/mossbound-journal/Mossbound-Jour
 const JOURNAL_TAG := preload("res://assets/ui/mossbound-journal/Mossbound-Journal-Close-Tag.png")
 
 signal start_requested
+signal vaela_preview_requested
+signal village_preview_requested
+signal forest_preview_requested
 signal quit_requested
 
 @onready var _card: PanelContainer = $Backdrop/Center/Card
@@ -16,6 +19,9 @@ signal quit_requested
 
 func _ready() -> void:
 	$Backdrop/Center/Card/Menu/Play.pressed.connect(_show_intro)
+	$Backdrop/Center/Card/Menu/TestVaela.pressed.connect(_begin_vaela_preview)
+	$Backdrop/Center/Card/Menu/VillagePreview.pressed.connect(_begin_village_preview)
+	$Backdrop/Center/Card/Menu/ForestPreview.pressed.connect(_begin_forest_preview)
 	$Backdrop/Center/Card/Menu/Story.pressed.connect(_show_reading_page.bind(_story))
 	$Backdrop/Center/Card/Menu/HowToPlay.pressed.connect(_show_reading_page.bind(_how_to_play))
 	$Backdrop/Center/Card/Menu/Quit.pressed.connect(quit_requested.emit)
@@ -36,8 +42,8 @@ func show_menu() -> void:
 	gate.texture = GATE
 	gate.content_margin_left = 135
 	gate.content_margin_right = 135
-	gate.content_margin_top = 100
-	gate.content_margin_bottom = 102
+	gate.content_margin_top = 65
+	gate.content_margin_bottom = 67
 	_card.add_theme_stylebox_override("panel", gate)
 	$Backdrop/Center/Card/Menu/Play.grab_focus()
 
@@ -111,3 +117,18 @@ func _unhandled_input(event: InputEvent) -> void:
 func _begin() -> void:
 	hide()
 	start_requested.emit()
+
+
+func _begin_vaela_preview() -> void:
+	hide()
+	vaela_preview_requested.emit()
+
+
+func _begin_village_preview() -> void:
+	hide()
+	village_preview_requested.emit()
+
+
+func _begin_forest_preview() -> void:
+	hide()
+	forest_preview_requested.emit()

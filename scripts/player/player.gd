@@ -1,5 +1,9 @@
 extends CharacterBody2D
 
+signal ability_used(ability: Ability)
+
+enum Ability { NONE, SWORD, LIGHT_SHOT, PULSE, ALL }
+
 signal health_changed(current: int, maximum: int)
 signal died
 signal shards_changed(count: int)
@@ -9,6 +13,7 @@ signal shot_cooldown_changed(remaining: float, total: float)
 const LIGHT_PROJECTILE := preload("res://scenes/projectiles/light_projectile.tscn")
 const STRIP_EFFECT := preload("res://scripts/visuals/strip_effect.gd")
 const CHARACTER_ART := preload("res://scripts/visuals/character_art.gd")
+const POTION_RECIPES := preload("res://scripts/alchemy/potion_recipes.gd")
 const SOUND_EFFECT := preload("res://scripts/combat/sound_effect.gd")
 const SLASH_SOUND := preload("res://assets/audio/Aren-Slash.wav")
 const LIGHT_SHOT_SOUND := preload("res://assets/audio/Aren-Light-Shot.wav")
@@ -17,9 +22,16 @@ const HURT_SOUND := preload("res://assets/audio/Aren-Hurt.wav")
 const IMPACT_SOUND := preload("res://assets/audio/Combat-Impact.wav")
 const HIT_FLASH := preload("res://assets/effects/FX-Hit.png")
 const PULSE_TEXTURE := preload("res://assets/effects/FX-Lantern-Pulse.png")
+const SWORD_ARC := preload("res://assets/effects/FX-Sword-Arc.png")
 const LANTERN_ANCHORS := {
-	"Down": Vector2(89, 76), "Left": Vector2(50, 68),
-	"Right": Vector2(144, 70), "Up": Vector2(133, 52),
+	"Down": Vector2(23, 41), "Left": Vector2(20, 40),
+	"Right": Vector2(42, 40), "Up": Vector2(40, 39),
+}
+const POTION_HAND := {
+	"Down": [Vector2(-7, -35), Vector2(-25, -52), Vector2(0, -51)],
+	"Left": [Vector2(-11, -37), Vector2(23, -54), Vector2(-23, -50)],
+	"Right": [Vector2(11, -37), Vector2(-23, -54), Vector2(23, -50)],
+	"Up": [Vector2(22, -42), Vector2(26, -53), Vector2(23, -55)],
 }
 const ATTACK_MASK := (1 << 0) | (1 << 2) | (1 << 5)
 const MELEE_REACH := 105.0
@@ -27,8 +39,7 @@ const SWING_HALF_ANGLE := PI * 0.15
 const SWING_STEPS := 12
 const MELEE_COOLDOWN := 0.35
 const SHOT_COOLDOWN := 1.0
-const PULSE_RADIUS := 110.0
-const PULSE_ART_DIAMETER := 660.0
+const PULSE_RADIUS := 220.0
 const PULSE_COOLDOWN := 6.0
 const PULSE_STUN_SECONDS := 0.65
 const PULSE_KNOCKBACK_SPEED := 240.0
@@ -41,13 +52,17 @@ const ENEMY_MASK := 1 << 2
 @onready var current_health: int = max_health
 
 var shards: int = 0
+var allowed_ability := Ability.ALL
 var pulse_cooldown_remaining: float = 0.0
 var pulse_cooldown_total: float = PULSE_COOLDOWN
 var _controls_enabled: bool = true
 var _melee_remaining: float = 0.0
+var _pulse_fade: Tween
 var shot_cooldown_remaining: float = 0.0
 @onready var _art: CHARACTER_ART = $Visual
 @onready var _pulse_ring: Sprite2D = $PulseRing
+@onready var alchemy = $Alchemy
+@onready var _held_potion: Sprite2D = $HeldPotion
 
 
 func _ready() -> void:
@@ -64,15 +79,23 @@ func _physics_process(delta: float) -> void:
 		pulse_cooldown_changed.emit(pulse_cooldown_remaining, pulse_cooldown_total)
 	if not _controls_enabled or current_health <= 0:
 		return
+	alchemy.tick(delta)
 	var direction := Input.get_vector("move_left", "move_right", "move_up", "move_down")
-	velocity = direction * move_speed
+	velocity = direction * move_speed * alchemy.speed_multiplier()
 	move_and_slide()
 	var cursor := get_global_mouse_position()
 	var aim := global_position.direction_to(cursor)
 	_art.locomote(velocity, direction)
-	if Input.is_action_just_pressed("lantern_pulse") and pulse_cooldown_remaining <= 0.0:
+	if alchemy.handle_controls(cursor):
+		return
+	if _ability_available(Ability.PULSE) and Input.is_action_just_pressed("lantern_pulse") and pulse_cooldown_remaining <= 0.0:
 		_cast_pulse(aim)
+		ability_used.emit(Ability.PULSE)
 	_try_attacks(aim, Input.is_action_just_pressed("melee_attack"), Input.is_action_just_pressed("ranged_attack"), cursor)
+
+
+func _ability_available(ability: Ability) -> bool:
+	return allowed_ability == Ability.ALL or allowed_ability == ability
 
 
 func _cast_pulse(aim := Vector2.ZERO) -> void:
@@ -81,16 +104,16 @@ func _cast_pulse(aim := Vector2.ZERO) -> void:
 	SOUND_EFFECT.play(self, PULSE_SOUND, global_position)
 
 	_pulse_ring.global_position = global_position
-	_pulse_ring.modulate = Color(1.1, 1.24, 1.4)
-	var full_scale := Vector2.ONE * (2.0 * PULSE_RADIUS / PULSE_ART_DIAMETER)
+	_pulse_ring.modulate = Color.WHITE
+	var full_scale := Vector2.ONE * (2.0 * PULSE_RADIUS / PULSE_TEXTURE.get_width())
 	_pulse_ring.scale = full_scale * 0.36
 	_pulse_ring.show()
 	_art.play_action("Pulse", aim, 1)
-	var fade := create_tween()
-	fade.tween_property(_pulse_ring, "scale", full_scale, 0.09)
-	fade.tween_interval(0.09)
-	fade.tween_property(_pulse_ring, "modulate:a", 0.0, PULSE_FLASH_SECONDS - 0.18)
-	fade.tween_callback(_pulse_ring.hide)
+	_pulse_fade = create_tween()
+	_pulse_fade.tween_property(_pulse_ring, "scale", full_scale, 0.09)
+	_pulse_fade.tween_interval(0.09)
+	_pulse_fade.tween_property(_pulse_ring, "modulate:a", 0.0, PULSE_FLASH_SECONDS - 0.18)
+	_pulse_fade.tween_callback(_pulse_ring.hide)
 
 	var circle := CircleShape2D.new()
 	circle.radius = PULSE_RADIUS
@@ -113,15 +136,17 @@ func _cast_pulse(aim := Vector2.ZERO) -> void:
 func _try_attacks(aim: Vector2, melee_pressed: bool, ranged_pressed: bool, cursor := Vector2.INF) -> void:
 	if aim.is_zero_approx():
 		return
-	var melee_started := melee_pressed and _melee_remaining <= 0.0
+	var melee_started := melee_pressed and _ability_available(Ability.SWORD) and _melee_remaining <= 0.0
+	var ranged_started := ranged_pressed and _ability_available(Ability.LIGHT_SHOT) and shot_cooldown_remaining <= 0.0
 	if melee_started:
 		_melee_remaining = MELEE_COOLDOWN
 		_melee_attack(aim)
-	if ranged_pressed and shot_cooldown_remaining <= 0.0:
+		ability_used.emit(Ability.SWORD)
+	if ranged_started:
 		shot_cooldown_remaining = SHOT_COOLDOWN
 		shot_cooldown_changed.emit(shot_cooldown_remaining, SHOT_COOLDOWN)
 		if not melee_started:
-			_art.play_action("Ranged", aim, 2)
+			_art.play_action("Ranged", aim, 1)
 		var anchor: Vector2 = LANTERN_ANCHORS[CHARACTER_ART.facing(aim)]
 		var muzzle := _art.to_global(anchor + _art.offset)
 		var wall := PhysicsRayQueryParameters2D.create(global_position, muzzle, 1)
@@ -131,13 +156,15 @@ func _try_attacks(aim: Vector2, melee_pressed: bool, ranged_pressed: bool, curso
 		var target := global_position + aim * 1050.0 if cursor == Vector2.INF else cursor
 		var shot_direction := muzzle.direction_to(target)
 		var projectile := LIGHT_PROJECTILE.instantiate()
+		projectile.damage += alchemy.consume_light_shot_bonus()
 		get_parent().add_child(projectile)
 		projectile.launch(muzzle, aim if shot_direction.is_zero_approx() else shot_direction, get_rid())
+		ability_used.emit(Ability.LIGHT_SHOT)
 		SOUND_EFFECT.play(self, LIGHT_SHOT_SOUND, muzzle)
 
 
 func _melee_attack(aim: Vector2) -> void:
-	_art.play_action("Melee", aim, 3)
+	_art.play_action("Melee", aim, 2)
 	SOUND_EFFECT.play(self, SLASH_SOUND, global_position)
 	var space := get_world_2d().direct_space_state
 	var query := PhysicsRayQueryParameters2D.create(global_position, global_position, ATTACK_MASK, [get_rid()])
@@ -161,9 +188,7 @@ func _melee_attack(aim: Vector2) -> void:
 
 
 func _apply_sword_hit(target: CollisionObject2D, contact: Vector2) -> void:
-	if target.has_method("take_practice_hit"):
-		target.take_practice_hit(false)
-	elif target.get_collision_layer_value(3) and target.has_method("take_damage"):
+	if target.get_collision_layer_value(3) and target.has_method("take_damage"):
 		target.take_damage(20)
 	SOUND_EFFECT.play(self, IMPACT_SOUND, contact)
 	var target_height := 0.0 if target.is_in_group("hovering") else 14.0
@@ -172,16 +197,14 @@ func _apply_sword_hit(target: CollisionObject2D, contact: Vector2) -> void:
 
 
 func _show_sword_arc(angle: float) -> void:
-	var arc := Node2D.new()
-	arc.position = position
+	var arc := Sprite2D.new()
+	arc.texture = SWORD_ARC
+	arc.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	arc.scale = Vector2(2, 2)
+	var center_distance := MELEE_REACH - SWORD_ARC.get_width()
+	arc.position = position + Vector2.RIGHT.rotated(angle) * center_distance
 	arc.rotation = angle
 	arc.z_index = 1
-	arc.draw.connect(func():
-		arc.draw_arc(Vector2.ZERO, MELEE_REACH - 5.0, -SWING_HALF_ANGLE, SWING_HALF_ANGLE,
-			24, Color(0.67, 0.83, 0.95, 0.38), 11.0, true)
-		arc.draw_arc(Vector2.ZERO, MELEE_REACH, -SWING_HALF_ANGLE, SWING_HALF_ANGLE,
-			24, Color(0.92, 0.97, 1.0, 0.9), 3.0, true)
-	)
 	get_parent().add_child(arc)
 	var fade := arc.create_tween()
 	fade.tween_property(arc, "modulate:a", 0.0, 0.20).set_trans(Tween.TRANS_QUAD)
@@ -191,11 +214,12 @@ func _show_sword_arc(angle: float) -> void:
 func take_damage(amount: int) -> void:
 	if amount <= 0 or current_health <= 0:
 		return
-	current_health = maxi(0, current_health - amount)
+	current_health = maxi(0, current_health - alchemy.reduce_damage(amount))
 	SOUND_EFFECT.play(self, HURT_SOUND, global_position)
 	var lethal := current_health == 0
 	if lethal:
 		set_controls_enabled(false)
+		_held_potion.hide()
 		# Defeat freezes the world, but Aren's final clip still needs to settle.
 		_art.process_mode = Node.PROCESS_MODE_ALWAYS
 		_art.play_action("Defeat", Vector2.ZERO, 0, true)
@@ -207,11 +231,75 @@ func take_damage(amount: int) -> void:
 		died.emit()
 
 
+func play_beacon_strike(at: Vector2) -> void:
+	_art.play_action("Melee", global_position.direction_to(at), 0)
+	SOUND_EFFECT.play(self, SLASH_SOUND, global_position)
+
+
+func restore_at_checkpoint(at: Vector2) -> void:
+	global_position = at
+	reset_physics_interpolation()
+	velocity = Vector2.ZERO
+	current_health = max_health
+	_melee_remaining = 0.0
+	shot_cooldown_remaining = 0.0
+	pulse_cooldown_remaining = 0.0
+	if _pulse_fade != null:
+		_pulse_fade.kill()
+		_pulse_fade = null
+	_pulse_ring.hide()
+	_art.process_mode = Node.PROCESS_MODE_INHERIT
+	_art.reset_pose()
+	health_changed.emit(current_health, max_health)
+	shot_cooldown_changed.emit(0.0, SHOT_COOLDOWN)
+	pulse_cooldown_changed.emit(0.0, pulse_cooldown_total)
+
+
+func heal(amount: int) -> bool:
+	if amount <= 0 or current_health <= 0 or current_health >= max_health:
+		return false
+	current_health = mini(max_health, current_health + amount)
+	health_changed.emit(current_health, max_health)
+	return true
+
+
 func add_shards(amount: int) -> void:
 	if amount <= 0:
 		return
 	shards += amount
 	shards_changed.emit(shards)
+
+
+func add_herbs(amount: int) -> void:
+	alchemy.add_herbs(amount)
+
+
+func show_potion_pose(clip: String, cursor: Vector2, kind: int, hold := false) -> void:
+	var aim := global_position.direction_to(cursor)
+	_held_potion.texture = POTION_RECIPES.RECIPES[kind].icon
+	if hold:
+		_art.pose_action(clip, aim, 0)
+	else:
+		_art.play_action(clip, aim)
+
+
+func reset_potion_pose() -> void:
+	_art.reset_pose()
+	_held_potion.hide()
+
+
+func _process(_delta: float) -> void:
+	var clip := _art._clip
+	var pose := _art.frame
+	_held_potion.visible = (_art._action == "Throw" and pose < 2) or (_art._action == "Drink" and pose < 3)
+	if not _held_potion.visible:
+		return
+	var anchors: Array = POTION_HAND[_art._direction]
+	var anchor := 0
+	if pose > 0:
+		anchor = 1 if clip == "Throw" else 2
+	_held_potion.position = anchors[anchor]
+	_held_potion.scale = Vector2(0.72, 0.72)
 
 
 func spend_shards(amount: int) -> bool:

@@ -1,0 +1,20 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/arena/vaela_preview.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/vaela.tscn" id="3"]
+
+[node name="VaelaPreview" type="Node2D"]
+y_sort_enabled = true
+script = ExtResource("1")
+
+[node name="Floor" type="Polygon2D" parent="."]
+z_index = -10
+color = Color(0.16, 0.19, 0.25, 1)
+polygon = PackedVector2Array(-850, -560, 850, -560, 850, 520, -850, 520)
+
+[node name="Player" parent="." instance=ExtResource("2")]
+position = Vector2(0, 235)
+
+[node name="Vaela" parent="." instance=ExtResource("3")]
+position = Vector2(0, -55)

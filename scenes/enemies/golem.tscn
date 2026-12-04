@@ -1,0 +1,39 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/route_enemy.gd" id="1_melee"]
+
+[ext_resource type="Script" path="res://scripts/visuals/character_art.gd" id="2_art"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_brute"]
+radius = 25.0
+
+[sub_resource type="CapsuleShape2D" id="Hurtbox"]
+radius = 44.0
+height = 157.0
+
+[node name="Golem" type="CharacterBody2D"]
+collision_layer = 4
+collision_mask = 1
+motion_mode = 1
+script = ExtResource("1_melee")
+max_health = 90
+
+health_bar_height = 194.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_brute")
+
+[node name="Visual" type="Sprite2D" parent="."]
+script = ExtResource("2_art")
+art = "golem"
+size_multiplier = 9.0
+
+[node name="Hurtbox" type="Area2D" parent="." groups=["enemy_hurtbox"]]
+position = Vector2(0, -72)
+collision_layer = 32
+collision_mask = 0
+monitoring = false
+monitorable = false
+
+[node name="Shape" type="CollisionShape2D" parent="Hurtbox"]
+shape = SubResource("Hurtbox")

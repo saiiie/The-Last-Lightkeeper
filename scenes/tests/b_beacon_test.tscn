@@ -16,7 +16,7 @@ zoom = Vector2(3, 3)
 [node name="Instructions" type="Label" parent="HUD"]
 offset_left = 16.0
 offset_top = 16.0
-text = "D damage | R repair | E Witness Rite | X destroy | F5 reset"
+text = "E shatter the beacon | F5 reset"
 
 [node name="Status" type="Label" parent="HUD"]
 offset_left = 16.0

@@ -1,8 +1,8 @@
 extends Node2D
 
 const LIGHT_SHARD := preload("res://scenes/pickups/light_shard.tscn")
-const WISP := preload("res://scenes/enemies/cinder_wisp.tscn")
-const BRUTE := preload("res://scenes/enemies/hush_brute.tscn")
+const MOTH := preload("res://scenes/enemies/moth.tscn")
+const GOLEM := preload("res://scenes/enemies/golem.tscn")
 
 @onready var player = $Player
 @onready var pickups: Node2D = $Pickups
@@ -14,8 +14,8 @@ var _failures: int = 0
 
 func _ready() -> void:
 	_track_enemy($Thornbound)
-	_add_enemy(WISP, Vector2(0, -140))
-	_add_enemy(BRUTE, Vector2(-160, 0))
+	_add_enemy(MOTH, Vector2(0, -140))
+	_add_enemy(GOLEM, Vector2(-160, 0))
 	player.shards_changed.connect(_on_shards_changed)
 	if "--verify-a7" in OS.get_cmdline_user_args():
 		_verify.call_deferred()

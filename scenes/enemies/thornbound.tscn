@@ -1,6 +1,6 @@
 [gd_scene load_steps=5 format=3]
 
-[ext_resource type="Script" path="res://scripts/enemies/beacon_melee_enemy.gd" id="1_thornbound"]
+[ext_resource type="Script" path="res://scripts/enemies/thornbound.gd" id="1_thornbound"]
 
 [ext_resource type="Script" path="res://scripts/visuals/character_art.gd" id="2_art"]
 
@@ -16,6 +16,7 @@ collision_layer = 4
 collision_mask = 1
 motion_mode = 1
 script = ExtResource("1_thornbound")
+health_bar_height = 194.0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("CircleShape2D_thornbound")
@@ -23,7 +24,7 @@ shape = SubResource("CircleShape2D_thornbound")
 [node name="Visual" type="Sprite2D" parent="."]
 script = ExtResource("2_art")
 art = "thornbound"
-size_multiplier = 2.6
+size_multiplier = 9.0
 
 [node name="Hurtbox" type="Area2D" parent="." groups=["enemy_hurtbox"]]
 position = Vector2(0, -52)

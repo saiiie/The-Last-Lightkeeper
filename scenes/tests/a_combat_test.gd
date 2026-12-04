@@ -62,9 +62,13 @@ func _verify_pulse() -> void:
 	var east: Dummy = get_child(2)
 	var north: Dummy = get_child(3)
 	var far: Dummy = get_child(4)
+	var outside := Dummy.new()
+	outside.position = Vector2(-260, 0)
+	add_child(outside)
 	await _wait(4)
 	await _press_pulse()
-	var passed := east.pulse_hits == 1 and north.pulse_hits == 1 and far.pulse_hits == 0
+	var passed := east.pulse_hits == 1 and north.pulse_hits == 1 and far.pulse_hits == 1
+	passed = passed and outside.pulse_hits == 0
 	passed = passed and east.stun_remaining > 0.0 and north.stun_remaining > 0.0
 	passed = passed and east.position.x > 55.0 and north.position.y < -60.0
 	passed = passed and $Player/PulseRing.visible and $Player.pulse_cooldown_remaining > 5.9
@@ -75,8 +79,10 @@ func _verify_pulse() -> void:
 	passed = passed and not $Player/PulseRing.visible
 	await _wait(340)
 	passed = passed and $Player.pulse_cooldown_remaining == 0.0 and $HUD/PulseStatus.text == "Pulse ready"
+	far.position = Vector2(-175, 100)
 	await _press_pulse()
-	passed = passed and east.pulse_hits == 2 and north.pulse_hits == 2 and far.pulse_hits == 0
+	passed = passed and east.pulse_hits == 2 and north.pulse_hits == 2 and far.pulse_hits == 2
+	passed = passed and outside.pulse_hits == 0
 	if passed:
 		print("A3 pulse checks passed")
 	else:
@@ -141,7 +147,7 @@ func _verify() -> void:
 	var pursuer := preload("res://scenes/enemies/thornbound.tscn").instantiate()
 	pursuer.position = Vector2(245, 0)
 	add_child(pursuer)
-	pursuer.set_targets($Player, null)
+	pursuer.set_target($Player)
 	Input.action_press("move_left")
 	await _wait(8)
 	var chest: Vector2 = pursuer.position + Vector2(0, -69)

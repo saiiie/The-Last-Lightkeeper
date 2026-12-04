@@ -17,8 +17,10 @@ func _ready() -> void:
 func _draw_dividers() -> void:
 	var panel: Control = $Status
 	var inverse := panel.get_global_transform().affine_inverse()
-	for name in ["Beacon", "Wave", "Defeated", "Shards", "Pulse"]:
+	for name in ["Shards", "Pulse"]:
 		var readout: Control = _readouts.get_node(name)
+		if not readout.visible:
+			continue
 		var x := (inverse * readout.global_position).x - 5.0
 		var middle := panel.size.y * 0.5
 		panel.draw_line(Vector2(x, middle - 9.0), Vector2(x, middle + 9.0),
@@ -27,20 +29,6 @@ func _draw_dividers() -> void:
 
 func set_player_health(current: int, maximum: int) -> void:
 	_readouts.get_node("Player").text = "Player HP  %d / %d" % [current, maximum]
-
-
-func set_beacon_health(current: int, maximum: int) -> void:
-	_readouts.get_node("Beacon").text = "Beacon HP  %d / %d" % [current, maximum]
-
-
-func set_wave(current: int, total: int) -> void:
-	_readouts.get_node("Wave").text = "Wave  %d / %d" % [current, total]
-
-
-func set_mist_active(active: bool) -> void:
-	var wave: Label = _readouts.get_node("Wave")
-	wave.vertical_alignment = VERTICAL_ALIGNMENT_TOP if active else VERTICAL_ALIGNMENT_CENTER
-	wave.get_node("Mist").visible = active
 
 
 func set_shards(count: int) -> void:
@@ -82,7 +70,3 @@ func set_prompt(message: String, show_interact_key := false, bottom_offset := -2
 	panel.offset_left = -width * 0.5
 	panel.offset_right = width * 0.5
 	panel.visible = not message.is_empty()
-
-
-func set_defeated(current: int, total: int) -> void:
-	_readouts.get_node("Defeated").text = "Defeated  %d / %d" % [current, total] if total > 0 else "Defeated  —"

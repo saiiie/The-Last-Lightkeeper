@@ -1,33 +1,66 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=5 format=3]
 
-[ext_resource type="PackedScene" path="res://scenes/arena/arena.tscn" id="1"]
-[ext_resource type="PackedScene" path="res://scenes/beacon/beacon.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="3"]
-[ext_resource type="Shader" path="res://scripts/arena/fog.gdshader" id="4"]
-[ext_resource type="Texture2D" path="res://assets/fog/Border-Fog.png" id="5"]
-[ext_resource type="Texture2D" path="res://assets/fog/Wave-Mist.png" id="6"]
-[ext_resource type="Script" path="res://scripts/arena/fog.gd" id="7"]
-
-[sub_resource type="ShaderMaterial" id="FogMaterial"]
-resource_local_to_scene = true
-shader = ExtResource("4")
-shader_parameter/border_clouds = ExtResource("5")
-shader_parameter/wave_clouds = ExtResource("6")
+[ext_resource type="Script" path="res://scripts/arena/enemy_preview.gd" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/pickups/healing_herb.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/pickups/light_shard.tscn" id="6"]
 
 [node name="World" type="Node2D"]
+process_mode = 4
 visible = false
 y_sort_enabled = true
+script = ExtResource("4")
 
-[node name="Arena" parent="." instance=ExtResource("1")]
-z_index = -1
+[node name="Floor" type="Polygon2D" parent="."]
+z_index = -10
+color = Color(0.16, 0.19, 0.25, 1)
+polygon = PackedVector2Array(-730, -540, 730, -540, 730, 510, -730, 510)
 
-[node name="Beacon" parent="." instance=ExtResource("2")]
+[node name="ThornboundBay" type="Label" parent="."]
+offset_left = -580.0
+offset_top = -254.0
+offset_right = -260.0
+offset_bottom = -222.0
+theme_override_colors/font_color = Color(0.77, 0.83, 0.93, 1)
+theme_override_font_sizes/font_size = 22
+text = "Thornbound  A / B"
+horizontal_alignment = 1
+
+[node name="MothBay" type="Label" parent="."]
+offset_left = -160.0
+offset_top = -254.0
+offset_right = 160.0
+offset_bottom = -222.0
+theme_override_colors/font_color = Color(0.77, 0.83, 0.93, 1)
+theme_override_font_sizes/font_size = 22
+text = "Moth  A / B"
+horizontal_alignment = 1
+
+[node name="GolemBay" type="Label" parent="."]
+offset_left = 260.0
+offset_top = -254.0
+offset_right = 580.0
+offset_bottom = -222.0
+theme_override_colors/font_color = Color(0.77, 0.83, 0.93, 1)
+theme_override_font_sizes/font_size = 22
+text = "Golem  A / B"
+horizontal_alignment = 1
 
 [node name="Player" parent="." instance=ExtResource("3")]
-position = Vector2(72, 0)
+position = Vector2(0, 220)
 
-[node name="Fog" type="Polygon2D" parent="."]
-z_index = 2
-polygon = PackedVector2Array(-2400, -1600, 2400, -1600, 2400, 1600, -2400, 1600)
-material = SubResource("FogMaterial")
-script = ExtResource("7")
+[node name="TestHerb" parent="." instance=ExtResource("5")]
+position = Vector2(-198, 260)
+
+[node name="TestShard" parent="." instance=ExtResource("6")]
+position = Vector2(198, 260)
+
+[node name="PreviewHint" type="Label" parent="."]
+offset_left = -260.0
+offset_top = 270.0
+offset_right = 260.0
+offset_bottom = 302.0
+theme_override_colors/font_color = Color(0.77, 0.83, 0.93, 1)
+theme_override_font_sizes/font_size = 20
+text = "Approach a pair to test its attacks."
+horizontal_alignment = 1

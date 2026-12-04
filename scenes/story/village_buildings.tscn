@@ -1,0 +1,248 @@
+[gd_scene load_steps=20 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/environment/village/Lived-In-Cottage.png" id="LivedInCottage"]
+[ext_resource type="Texture2D" path="res://assets/environment/village/Herbalist-Shop.png" id="HerbalistShop"]
+[ext_resource type="Texture2D" path="res://assets/environment/village/Miras-House.png" id="MirasHouse"]
+[ext_resource type="Texture2D" path="res://assets/environment/village/Starting-Cottage.png" id="StartingCottage"]
+[ext_resource type="Texture2D" path="res://assets/environment/village/Damaged-Cottage.png" id="DamagedCottage"]
+[ext_resource type="Texture2D" path="res://assets/environment/village/Lightkeeper-Workshop.png" id="LightkeeperWorkshop"]
+[ext_resource type="Texture2D" path="res://assets/environment/village/terrain/Limestone-Threshold.png" id="LimestoneThreshold"]
+[ext_resource type="Texture2D" path="res://assets/environment/village/pieces/Stone-Footing.png" id="CottageFooting"]
+[ext_resource type="Texture2D" path="res://assets/environment/village/pieces/Planks-And-Rubble.png" id="CottageDebris"]
+[ext_resource type="Texture2D" path="res://assets/environment/village/pieces/Footprint-Shadow.png" id="FootprintShadow"]
+[ext_resource type="Texture2D" path="res://assets/environment/village/Northwest-Cottage.png" id="NorthwestCottage"]
+[ext_resource type="Texture2D" path="res://assets/environment/village/props/Window-Box.png" id="WindowBox"]
+
+[sub_resource type="RectangleShape2D" id="LivedInCottageFootprint"]
+size = Vector2(262, 108)
+
+[sub_resource type="RectangleShape2D" id="HerbalistShopFootprint"]
+size = Vector2(298, 116)
+
+[sub_resource type="RectangleShape2D" id="MirasHouseFootprint"]
+size = Vector2(270, 106)
+
+[sub_resource type="RectangleShape2D" id="StartingCottageFootprint"]
+size = Vector2(298, 103)
+
+[sub_resource type="RectangleShape2D" id="DamagedCottageFootprint"]
+size = Vector2(277, 104)
+
+[sub_resource type="RectangleShape2D" id="LightkeeperWorkshopFootprint"]
+size = Vector2(396, 106)
+
+[sub_resource type="RectangleShape2D" id="NorthwestCottageFootprint"]
+size = Vector2(305, 91)
+
+[node name="VillageBuildings" type="Node2D"]
+texture_filter = 1
+y_sort_enabled = true
+
+[node name="NorthwestCottage" type="StaticBody2D" parent="."]
+position = Vector2(-650, -411)
+collision_mask = 0
+
+[node name="Shadow" type="Sprite2D" parent="NorthwestCottage"]
+z_index = -1
+position = Vector2(0, -9)
+scale = Vector2(4.15, 1.65)
+texture = ExtResource("FootprintShadow")
+
+[node name="Sprite" type="Sprite2D" parent="NorthwestCottage"]
+position = Vector2(0, -112)
+scale = Vector2(2, 2)
+texture = ExtResource("NorthwestCottage")
+
+[node name="WindowBox" type="Sprite2D" parent="NorthwestCottage"]
+position = Vector2(100, -29)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("WindowBox")
+
+[node name="Footprint" type="CollisionShape2D" parent="NorthwestCottage"]
+position = Vector2(0, -45.5)
+shape = SubResource("NorthwestCottageFootprint")
+
+[node name="LivedInCottage" type="StaticBody2D" parent="."]
+position = Vector2(-607, -126)
+collision_mask = 0
+
+[node name="Shadow" type="Sprite2D" parent="LivedInCottage"]
+z_index = -1
+position = Vector2(0, -9)
+scale = Vector2(3.55, 1.65)
+texture = ExtResource("FootprintShadow")
+
+[node name="Sprite" type="Sprite2D" parent="LivedInCottage"]
+position = Vector2(0, -144)
+scale = Vector2(2, 2)
+texture = ExtResource("LivedInCottage")
+
+[node name="Footprint" type="CollisionShape2D" parent="LivedInCottage"]
+position = Vector2(0, -54)
+shape = SubResource("LivedInCottageFootprint")
+
+[node name="HerbalistShop" type="StaticBody2D" parent="."]
+position = Vector2(264, -405)
+collision_mask = 0
+
+[node name="Shadow" type="Sprite2D" parent="HerbalistShop"]
+z_index = -1
+position = Vector2(0, -9)
+scale = Vector2(4.05, 1.65)
+texture = ExtResource("FootprintShadow")
+
+[node name="Sprite" type="Sprite2D" parent="HerbalistShop"]
+position = Vector2(0, -147)
+scale = Vector2(2, 2)
+texture = ExtResource("HerbalistShop")
+
+[node name="Footprint" type="CollisionShape2D" parent="HerbalistShop"]
+position = Vector2(0, -58)
+shape = SubResource("HerbalistShopFootprint")
+
+[node name="CourtyardCottage" type="StaticBody2D" parent="."]
+position = Vector2(264, 6)
+collision_mask = 0
+
+[node name="Shadow" type="Sprite2D" parent="CourtyardCottage"]
+z_index = -1
+position = Vector2(0, -9)
+scale = Vector2(3.55, 1.65)
+texture = ExtResource("FootprintShadow")
+
+[node name="Sprite" type="Sprite2D" parent="CourtyardCottage"]
+position = Vector2(0, -144)
+scale = Vector2(2, 2)
+texture = ExtResource("LivedInCottage")
+
+[node name="Footprint" type="CollisionShape2D" parent="CourtyardCottage"]
+position = Vector2(0, -54)
+shape = SubResource("LivedInCottageFootprint")
+
+[node name="MirasHouse" type="StaticBody2D" parent="."]
+position = Vector2(789, -259)
+collision_mask = 0
+
+[node name="Shadow" type="Sprite2D" parent="MirasHouse"]
+z_index = -1
+position = Vector2(0, -9)
+scale = Vector2(3.6, 1.65)
+texture = ExtResource("FootprintShadow")
+
+[node name="Sprite" type="Sprite2D" parent="MirasHouse"]
+position = Vector2(0, -137)
+scale = Vector2(2, 2)
+texture = ExtResource("MirasHouse")
+
+[node name="Footprint" type="CollisionShape2D" parent="MirasHouse"]
+position = Vector2(0, -53)
+shape = SubResource("MirasHouseFootprint")
+
+[node name="StartingCottage" type="StaticBody2D" parent="."]
+position = Vector2(-619, 367)
+collision_mask = 0
+
+[node name="Shadow" type="Sprite2D" parent="StartingCottage"]
+z_index = -1
+position = Vector2(0, -9)
+scale = Vector2(4.05, 1.65)
+texture = ExtResource("FootprintShadow")
+
+[node name="Sprite" type="Sprite2D" parent="StartingCottage"]
+position = Vector2(0, -142)
+scale = Vector2(2, 2)
+texture = ExtResource("StartingCottage")
+
+[node name="Footprint" type="CollisionShape2D" parent="StartingCottage"]
+position = Vector2(0, -51.5)
+shape = SubResource("StartingCottageFootprint")
+
+[node name="DamagedCottage" type="StaticBody2D" parent="."]
+position = Vector2(191, 631)
+collision_mask = 0
+
+[node name="Shadow" type="Sprite2D" parent="DamagedCottage"]
+z_index = -1
+position = Vector2(0, -9)
+scale = Vector2(3.85, 1.65)
+texture = ExtResource("FootprintShadow")
+
+[node name="Sprite" type="Sprite2D" parent="DamagedCottage"]
+position = Vector2(0, -140)
+scale = Vector2(2, 2)
+texture = ExtResource("DamagedCottage")
+
+[node name="Footprint" type="CollisionShape2D" parent="DamagedCottage"]
+position = Vector2(0, -52)
+shape = SubResource("DamagedCottageFootprint")
+
+[node name="LightkeeperWorkshop" type="StaticBody2D" parent="."]
+position = Vector2(870, 217)
+collision_mask = 0
+
+[node name="Shadow" type="Sprite2D" parent="LightkeeperWorkshop"]
+z_index = -1
+position = Vector2(0, -9)
+scale = Vector2(5.25, 1.65)
+texture = ExtResource("FootprintShadow")
+
+[node name="Sprite" type="Sprite2D" parent="LightkeeperWorkshop"]
+position = Vector2(0, -129)
+scale = Vector2(2, 2)
+texture = ExtResource("LightkeeperWorkshop")
+
+[node name="Footprint" type="CollisionShape2D" parent="LightkeeperWorkshop"]
+position = Vector2(0, -53)
+shape = SubResource("LightkeeperWorkshopFootprint")
+
+[node name="WorkshopStep" type="Sprite2D" parent="."]
+z_index = -2
+position = Vector2(784, 232)
+scale = Vector2(2.35, 1.55)
+texture = ExtResource("LimestoneThreshold")
+
+[node name="StartingCottageStep" type="Sprite2D" parent="."]
+z_index = -2
+position = Vector2(-687, 378)
+scale = Vector2(1.7, 1.35)
+texture = ExtResource("LimestoneThreshold")
+
+[node name="NorthwestCottageStep" type="Sprite2D" parent="."]
+z_index = -2
+position = Vector2(-595, -400)
+scale = Vector2(1.65, 1.25)
+texture = ExtResource("LimestoneThreshold")
+
+[node name="LivedInCottageStep" type="Sprite2D" parent="."]
+z_index = -2
+position = Vector2(-550, -117)
+scale = Vector2(1.6, 1.25)
+texture = ExtResource("LimestoneThreshold")
+
+[node name="CourtyardCottageStep" type="Sprite2D" parent="."]
+z_index = -2
+position = Vector2(321, 15)
+scale = Vector2(1.6, 1.25)
+texture = ExtResource("LimestoneThreshold")
+
+[node name="HerbalistStep" type="Sprite2D" parent="."]
+z_index = -2
+position = Vector2(247, -394)
+scale = Vector2(1.6, 1.25)
+texture = ExtResource("LimestoneThreshold")
+
+[node name="MirasHouseStep" type="Sprite2D" parent="."]
+z_index = -2
+position = Vector2(835, -248)
+scale = Vector2(1.6, 1.25)
+texture = ExtResource("LimestoneThreshold")
+
+[node name="CottageFooting" type="Sprite2D" parent="."]
+position = Vector2(328, 621)
+scale = Vector2(2, 2)
+texture = ExtResource("CottageFooting")
+
+[node name="CottageDebris" type="Sprite2D" parent="."]
+position = Vector2(62, 632)
+scale = Vector2(2, 2)
+texture = ExtResource("CottageDebris")

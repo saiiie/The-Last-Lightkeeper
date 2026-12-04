@@ -1,0 +1,17 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/village.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/story/village_buildings.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/story/village_props.tscn" id="4"]
+
+[node name="Chapter" type="Node2D"]
+y_sort_enabled = true
+script = ExtResource("1")
+
+[node name="Buildings" parent="." instance=ExtResource("3")]
+
+[node name="Props" parent="." instance=ExtResource("4")]
+
+[node name="Player" parent="." instance=ExtResource("2")]
+position = Vector2(-683, 404)

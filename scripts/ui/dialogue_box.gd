@@ -1,6 +1,7 @@
 extends CanvasLayer
 
 signal finished
+signal manually_advanced
 
 const FRAME_TOP := -201.0
 const FRAME_BOTTOM := -31.0
@@ -8,13 +9,13 @@ const FRAME := preload("res://scenes/ui/slate_frame.tres")
 const VOICE_PORTRAIT := preload("res://assets/ui/dialogue/Voice-Portrait.tres")
 const LINES := preload("res://scripts/ui/dialogue_lines.gd")
 const PORTRAITS := {
-	"Mira": preload("res://assets/ui/dialogue/Mira-Portrait.png"),
+	"Mira": preload("res://assets/story/Mira-Portrait.png"),
+	"Herbalist": preload("res://assets/story/Herbalist-Portrait.png"),
 	"Aren": preload("res://assets/ui/dialogue/Aren-Portrait.png"),
 	"Voice": VOICE_PORTRAIT,
 	"Vaela": VOICE_PORTRAIT,
 	"Eva": preload("res://assets/ui/dialogue/Eva-Portrait.png"),
 	"Young Mira": preload("res://assets/ui/dialogue/Young-Mira-Portrait.png"),
-	"Warden": preload("res://assets/ui/dialogue/Hush-Warden-Portrait.png"),
 }
 
 var blocking := false
@@ -107,7 +108,7 @@ func _input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("dialogue_continue"):
 		get_viewport().set_input_as_handled()
-		_advance.call_deferred()
+		_advance.call_deferred(true)
 
 
 func _process(delta: float) -> void:
@@ -118,9 +119,11 @@ func _process(delta: float) -> void:
 		_advance()
 
 
-func _advance() -> void:
+func _advance(manual := false) -> void:
 	if not is_showing() or get_tree().paused:
 		return
+	if manual and blocking:
+		manually_advanced.emit()
 	_index += 1
 	if _index < _lines.size():
 		_show_line()
@@ -138,6 +141,7 @@ func _show_line() -> void:
 	_body.text = _lines[_index][1]
 	_page_hint.visible = blocking
 	_portrait.texture = PORTRAITS.get(who)
+	_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if who in ["Aren", "Mira", "Herbalist"] else CanvasItem.TEXTURE_FILTER_PARENT_NODE
 	_portrait.visible = _portrait.texture != null
 	var portrait_size := 164.0 if blocking else 104.0
 	var side := 0.0 if who == "Aren" or who == "Eva" else 1.0

@@ -18,7 +18,7 @@ position = Vector2(320, 0)
 [node name="Instructions" type="Label" parent="HUD"]
 offset_left = 20.0
 offset_top = 20.0
-text = "Defend the mock beacon. WASD to move, left/right click to attack, Q to pulse."
+text = "Fight the Thornbound. WASD to move, left/right click to attack, Q to pulse."
 
 [node name="Status" type="Label" parent="HUD"]
 offset_left = 20.0

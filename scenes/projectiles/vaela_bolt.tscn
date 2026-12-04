@@ -1,0 +1,19 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/combat_projectile.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/effects/vaela/Bolt.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/effects/vaela/Bolt-Impact.png" id="3"]
+
+[node name="VaelaBolt" type="Node2D"]
+script = ExtResource("1")
+speed = 315.0
+damage = 12
+target_mask = 2
+impact_art = ExtResource("3")
+impact_frames = 4
+impact_pivot = Vector2(16, 16)
+
+[node name="Visual" type="Sprite2D" parent="."]
+texture_filter = 1
+scale = Vector2(2, 2)
+texture = ExtResource("2")

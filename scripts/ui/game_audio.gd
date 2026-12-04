@@ -16,6 +16,7 @@ var _crossfade: Tween
 func _ready() -> void:
 	_start_loop(_explore, EXPLORE, EXPLORE_LEVEL)
 	_start_loop(_combat, COMBAT, -80.0)
+	reset_music()
 	_click.stream = CLICK
 	_click.volume_db = -17.0
 	_click.max_polyphony = 3
@@ -41,6 +42,15 @@ func set_combat(active: bool) -> void:
 	_crossfade = create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
 	_crossfade.tween_property(_explore, "volume_linear", 0.0 if active else db_to_linear(EXPLORE_LEVEL), 0.65)
 	_crossfade.tween_property(_combat, "volume_linear", db_to_linear(COMBAT_LEVEL) if active else 0.0, 0.65)
+
+
+func reset_music() -> void:
+	if _crossfade != null:
+		_crossfade.kill()
+		_crossfade = null
+	_in_combat = false
+	_explore.volume_db = EXPLORE_LEVEL
+	_combat.volume_linear = 0.0
 
 
 func play_click() -> void:

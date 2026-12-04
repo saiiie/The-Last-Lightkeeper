@@ -1,0 +1,188 @@
+extends "res://scripts/story/chapter_world.gd"
+
+const RECIPES := preload("res://scripts/alchemy/potion_recipes.gd")
+const OUTPOST := preload("res://assets/story/Outpost-Record.png")
+const LANTERN_PAGE := preload("res://assets/story/Recipe-Lantern.png")
+const BRAMBLE_PAGE := preload("res://assets/story/Recipe-Bramble.png")
+const SPEED_PAGE := preload("res://assets/story/Recipe-Speed.png")
+const SEAL := preload("res://assets/story/Lightkeeper-Seal.png")
+const ORDER := preload("res://assets/story/Signed-Order.png")
+const ENVIRONMENT := preload("res://scripts/story/forest_environment.gd")
+const ROUTE := preload("res://scripts/story/forest_route.gd")
+const GATE_SHADER := preload("res://scripts/story/forest_gate.gdshader")
+const THORNBOUND := preload("res://scenes/enemies/thornbound.tscn")
+const MOTH := preload("res://scenes/enemies/moth.tscn")
+const GOLEM := preload("res://scenes/enemies/golem.tscn")
+const ENEMY_BASE := preload("res://scripts/enemies/enemy_base.gd")
+
+const GROUPS := [
+	[THORNBOUND],
+	[THORNBOUND, THORNBOUND],
+	[THORNBOUND, MOTH],
+	[THORNBOUND, MOTH, THORNBOUND],
+	[GOLEM, THORNBOUND, THORNBOUND],
+	[GOLEM, MOTH, THORNBOUND],
+	[GOLEM, MOTH, THORNBOUND, THORNBOUND],
+]
+const SPAWN_OFFSETS: Array[Vector2] = [
+	Vector2(110, 0), Vector2(22, -112), Vector2(2, 115), Vector2(175, 107),
+]
+
+enum StageState { APPROACH, FIGHTING, REWARD }
+
+var _stage := 0
+var _state := StageState.APPROACH
+var _living := 0
+var _rewards: Array[Dictionary] = []
+var _gate := StaticBody2D.new()
+
+
+func _ready() -> void:
+	super._ready()
+	add_floor(ROUTE.BOUNDS, Color("#2d423e"))
+	var environment := ENVIRONMENT.new()
+	environment.name = "ForestEnvironment"
+	add_child(environment)
+	_add_reward(Vector2(905, 80), "Read the outpost record", _read_outpost, OUTPOST)
+	_add_reward(Vector2(2140, -94), "Read the Lantern Tonic recipe",
+		_read_recipe.bind(RECIPES.Kind.LANTERN), LANTERN_PAGE)
+	_add_reward(Vector2(3420, 123), "Read the Bramble Brew recipe",
+		_read_recipe.bind(RECIPES.Kind.BRAMBLE), BRAMBLE_PAGE)
+	_add_reward(Vector2(4680, -55), "Read the Speed Tonic recipe",
+		_read_recipe.bind(RECIPES.Kind.SPEED), SPEED_PAGE)
+	_add_reward(Vector2(5940, 83), "Inspect the Lightkeeper seal", _take_seal, SEAL)
+	_add_reward(Vector2(7190, -78), "Read the signed order", _read_order, ORDER)
+	_add_reward(Vector2(8500, -22), "Open the Ruins", _leave_forest)
+	_add_gate()
+
+
+func begin(hud, music) -> void:
+	super.begin(hud, music)
+	add_pickup(HERB, Vector2(-34, 66))
+	add_pickup(SHARD, Vector2(1030, 27))
+
+
+func prepare_preview() -> void:
+	player.alchemy.start_story()
+	player.alchemy.learn_recipe(RECIPES.Kind.MEND)
+
+
+func default_prompt() -> String:
+	match _state:
+		StageState.FIGHTING:
+			return "Clear the woods  ·  %d remaining" % _living
+		StageState.REWARD:
+			return "%s ahead." % _rewards[_stage].prompt
+		_:
+			return "Follow the trail to the next clearing."
+
+
+func _physics_process(delta: float) -> void:
+	super._physics_process(delta)
+	if _music == null or dialogue.is_showing() or _stage >= GROUPS.size():
+		return
+	if _state == StageState.APPROACH and player.position.x >= ROUTE.CLEARINGS[_stage].position.x:
+		_start_fight()
+
+
+func _add_reward(at: Vector2, prompt: String, action: Callable, art: Texture2D = null) -> void:
+	var spot := add_spot(at, prompt, _reveal.bind(_rewards.size(), action), art)
+	spot.object.hide()
+	# ChapterWorld only searches registered spots, so hidden rewards cannot receive input.
+	_spots.erase(spot)
+	_rewards.append(spot)
+
+
+func _add_gate() -> void:
+	_gate.name = "ForestGate"
+	_gate.collision_mask = 0
+	var line := SegmentShape2D.new()
+	line.a = Vector2(0.0, ROUTE.BOUNDS.position.y - 32.0)
+	line.b = Vector2(0.0, ROUTE.BOUNDS.end.y + 32.0)
+	var collider := CollisionShape2D.new()
+	collider.shape = line
+	_gate.add_child(collider)
+
+	var mist := ColorRect.new()
+	mist.position = Vector2(-56.0, ROUTE.BOUNDS.position.y)
+	mist.size = Vector2(112.0, ROUTE.BOUNDS.size.y)
+	mist.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mist.z_index = 3
+	var material := ShaderMaterial.new()
+	material.shader = GATE_SHADER
+	mist.material = material
+	_gate.add_child(mist)
+	_gate.position.x = ROUTE.CLEARINGS[0].end.x + 32.0
+	add_child(_gate)
+
+
+func _start_fight() -> void:
+	_state = StageState.FIGHTING
+	var clearing := ROUTE.CLEARINGS[_stage]
+	var group: Array = GROUPS[_stage]
+	_living = group.size()
+	_music.set_combat(true)
+	for i in group.size():
+		var enemy := group[i].instantiate() as ENEMY_BASE
+		enemy.position = clearing.get_center() + SPAWN_OFFSETS[i]
+		enemy.player_detection_range = 1000.0
+		enemy.set_target(player)
+		enemy.died.connect(_on_enemy_died, CONNECT_ONE_SHOT)
+		add_child(enemy)
+		enemy.stay_in_encounter(clearing.grow(135.0))
+
+
+func _on_enemy_died(at: Vector2) -> void:
+	_living -= 1
+	if _living > 0:
+		return
+	_state = StageState.REWARD
+	_music.set_combat(false)
+	add_pickup(SHARD, at)
+	add_pickup(HERB, ROUTE.CLEARINGS[_stage].get_center() + Vector2(120.0, 34.0))
+	var spot := _rewards[_stage]
+	spot.object.show()
+	_spots.append(spot)
+	var gate_x := minf(spot.object.position.x + 140.0, ROUTE.BOUNDS.end.x - 42.0)
+	_gate.set_deferred("position", Vector2(gate_x, 0.0))
+
+
+func _reveal(stage: int, action: Callable) -> void:
+	if stage != _stage or _state != StageState.REWARD:
+		return
+	var spot := _rewards[stage]
+	_spots.erase(spot)
+	spot.object.hide()
+	_stage += 1
+	_state = StageState.APPROACH
+	if _stage < GROUPS.size():
+		_gate.set_deferred("position", Vector2(ROUTE.CLEARINGS[_stage].end.x + 32.0, 0.0))
+	action.call()
+
+
+func _read_outpost() -> void:
+	show_lines([
+		["Aren", "They kept memories in the beacon. People signed these first pages."],
+		["Aren", "Then the signatures stop. The names keep going."],
+	])
+
+
+func _read_recipe(kind: int) -> void:
+	var recipe: Dictionary = RECIPES.RECIPES[kind]
+	player.alchemy.learn_recipe(kind)
+	show_lines([["Aren", "A recipe for %s. I’ll put it in my Field Journal." % recipe.name]])
+
+
+func _take_seal() -> void:
+	show_lines([["Aren", "A Lightkeeper seal. This broken ring should match the lock at the Ruins."]])
+
+
+func _read_order() -> void:
+	show_lines([
+		["Aren", "An order to take memories from the Village. That’s my hand. I signed it."],
+		["Voice", "Leave the paper. The beacon is waiting."],
+	])
+
+
+func _leave_forest() -> void:
+	advanced.emit("ruins")

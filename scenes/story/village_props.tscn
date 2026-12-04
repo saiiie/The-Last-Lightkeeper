@@ -1,0 +1,397 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/environment/village/props/Fence.png" id="Fence"]
+[ext_resource type="Texture2D" path="res://assets/environment/village/props/Broken-Fence-End.png" id="Broken-Fence-End"]
+[ext_resource type="Texture2D" path="res://assets/environment/village/props/Barrel.png" id="Barrel"]
+[ext_resource type="Texture2D" path="res://assets/environment/village/props/Crate.png" id="Crate"]
+[ext_resource type="Texture2D" path="res://assets/environment/village/props/Lantern-Post.png" id="Lantern-Post"]
+[ext_resource type="Texture2D" path="res://assets/environment/village/props/Shrub.png" id="Shrub"]
+[ext_resource type="Texture2D" path="res://assets/environment/village/props/Wildflowers.png" id="Wildflowers"]
+[ext_resource type="Texture2D" path="res://assets/environment/village/props/Rocks.png" id="Rocks"]
+[ext_resource type="Texture2D" path="res://assets/environment/vegetation/Blue-Wildflowers.png" id="Blue-Wildflowers"]
+[ext_resource type="Texture2D" path="res://assets/environment/vegetation/Violet-Wildflowers.png" id="Violet-Wildflowers"]
+[ext_resource type="Texture2D" path="res://assets/environment/vegetation/Yellow-Wildflowers.png" id="Yellow-Wildflowers"]
+[ext_resource type="Texture2D" path="res://assets/environment/vegetation/Tall-Grass.png" id="Tall-Grass"]
+
+[sub_resource type="RectangleShape2D" id="FenceFootprint"]
+size = Vector2(110, 18)
+
+[node name="Props" type="Node2D"]
+texture_filter = 1
+y_sort_enabled = true
+
+[node name="NorthwestFenceWest" type="StaticBody2D" parent="."]
+position = Vector2(-845, -338)
+collision_mask = 0
+
+[node name="Footprint" type="CollisionShape2D" parent="NorthwestFenceWest"]
+shape = SubResource("FenceFootprint")
+
+[node name="Sprite" type="Sprite2D" parent="NorthwestFenceWest"]
+offset = Vector2(0, -16)
+scale = Vector2(2, 2)
+texture = ExtResource("Fence")
+
+[node name="NorthwestFenceEast" type="StaticBody2D" parent="."]
+position = Vector2(-733, -338)
+collision_mask = 0
+
+[node name="Footprint" type="CollisionShape2D" parent="NorthwestFenceEast"]
+shape = SubResource("FenceFootprint")
+
+[node name="Sprite" type="Sprite2D" parent="NorthwestFenceEast"]
+offset = Vector2(0, -16)
+scale = Vector2(2, 2)
+texture = ExtResource("Fence")
+
+[node name="DamagedFence" type="Sprite2D" parent="."]
+position = Vector2(354, 687)
+offset = Vector2(0, -15)
+scale = Vector2(2, 2)
+texture = ExtResource("Broken-Fence-End")
+flip_h = true
+
+[node name="BorderFenceEnd" type="Sprite2D" parent="."]
+position = Vector2(1115, -556)
+offset = Vector2(0, -15)
+scale = Vector2(2, 2)
+texture = ExtResource("Broken-Fence-End")
+flip_h = true
+
+[node name="HerbalistBarrel" type="Sprite2D" parent="."]
+position = Vector2(429, -388)
+offset = Vector2(0, -12.5)
+scale = Vector2(2, 2)
+texture = ExtResource("Barrel")
+
+[node name="WorkshopBarrel" type="Sprite2D" parent="."]
+position = Vector2(1077, 229)
+offset = Vector2(0, -12.5)
+scale = Vector2(2, 2)
+texture = ExtResource("Barrel")
+
+[node name="WorkshopCrate" type="Sprite2D" parent="."]
+position = Vector2(1030, 235)
+offset = Vector2(0, -12.5)
+scale = Vector2(2, 2)
+texture = ExtResource("Crate")
+
+[node name="NorthwestCrate" type="Sprite2D" parent="."]
+position = Vector2(-795, -399)
+offset = Vector2(0, -12.5)
+scale = Vector2(2, 2)
+texture = ExtResource("Crate")
+
+[node name="CourtyardLantern" type="Sprite2D" parent="."]
+position = Vector2(-319, 250)
+offset = Vector2(0, -22.5)
+scale = Vector2(2, 2)
+texture = ExtResource("Lantern-Post")
+
+[node name="MiraLaneLantern" type="Sprite2D" parent="."]
+position = Vector2(690, -165)
+offset = Vector2(0, -22.5)
+scale = Vector2(2, 2)
+texture = ExtResource("Lantern-Post")
+flip_h = true
+
+[node name="BorderLantern" type="Sprite2D" parent="."]
+position = Vector2(1263, -529)
+offset = Vector2(0, -22.5)
+scale = Vector2(2, 2)
+texture = ExtResource("Lantern-Post")
+flip_h = true
+
+[node name="NorthwestShrub" type="Sprite2D" parent="."]
+position = Vector2(-881, -243)
+offset = Vector2(0, -15)
+scale = Vector2(2, 2)
+texture = ExtResource("Shrub")
+
+[node name="HerbalistShrub" type="Sprite2D" parent="."]
+position = Vector2(499, -436)
+offset = Vector2(0, -15)
+scale = Vector2(2, 2)
+texture = ExtResource("Shrub")
+flip_h = true
+
+[node name="CourtyardShrub" type="Sprite2D" parent="."]
+position = Vector2(61, 340)
+offset = Vector2(0, -15)
+scale = Vector2(2, 2)
+texture = ExtResource("Shrub")
+flip_h = true
+
+[node name="DamagedShrub" type="Sprite2D" parent="."]
+position = Vector2(364, 608)
+offset = Vector2(0, -15)
+scale = Vector2(2, 2)
+texture = ExtResource("Shrub")
+
+[node name="CottageFlowers" type="Sprite2D" parent="."]
+position = Vector2(-760, 380)
+offset = Vector2(0, -13.5)
+scale = Vector2(2, 2)
+texture = ExtResource("Wildflowers")
+
+[node name="HerbalistFlowers" type="Sprite2D" parent="."]
+position = Vector2(119, -379)
+offset = Vector2(0, -13.5)
+scale = Vector2(2, 2)
+texture = ExtResource("Wildflowers")
+flip_h = true
+
+[node name="WestFlowers" type="Sprite2D" parent="."]
+position = Vector2(-770, -69)
+offset = Vector2(0, -13.5)
+scale = Vector2(2, 2)
+texture = ExtResource("Wildflowers")
+
+[node name="BorderRocks" type="Sprite2D" parent="."]
+position = Vector2(1040, -565)
+offset = Vector2(0, -14)
+scale = Vector2(2, 2)
+texture = ExtResource("Rocks")
+
+[node name="DamagedRocks" type="Sprite2D" parent="."]
+position = Vector2(26, 695)
+offset = Vector2(0, -14)
+scale = Vector2(2, 2)
+texture = ExtResource("Rocks")
+
+[node name="WestRocks" type="Sprite2D" parent="."]
+position = Vector2(-861, 94)
+offset = Vector2(0, -14)
+scale = Vector2(2, 2)
+texture = ExtResource("Rocks")
+flip_h = true
+
+[node name="BlueNorthwest" type="Sprite2D" parent="."]
+position = Vector2(-504, -374)
+offset = Vector2(0, -13.5)
+scale = Vector2(1.4, 1.4)
+texture = ExtResource("Blue-Wildflowers")
+
+[node name="BlueCourtyard" type="Sprite2D" parent="."]
+position = Vector2(-95, 373)
+offset = Vector2(0, -13.5)
+scale = Vector2(1.1, 1.1)
+texture = ExtResource("Blue-Wildflowers")
+flip_h = true
+
+[node name="BlueEast" type="Sprite2D" parent="."]
+position = Vector2(902, -322)
+offset = Vector2(0, -13.5)
+scale = Vector2(1.35, 1.35)
+texture = ExtResource("Blue-Wildflowers")
+flip_h = true
+
+[node name="VioletHerbalist" type="Sprite2D" parent="."]
+position = Vector2(157, -367)
+offset = Vector2(0, -15)
+scale = Vector2(1.45, 1.45)
+texture = ExtResource("Violet-Wildflowers")
+
+[node name="VioletWest" type="Sprite2D" parent="."]
+position = Vector2(-532, 119)
+offset = Vector2(0, -15)
+scale = Vector2(1.2, 1.2)
+texture = ExtResource("Violet-Wildflowers")
+flip_h = true
+
+[node name="VioletRoad" type="Sprite2D" parent="."]
+position = Vector2(993, -293)
+offset = Vector2(0, -15)
+scale = Vector2(1.3, 1.3)
+texture = ExtResource("Violet-Wildflowers")
+
+[node name="YellowCottage" type="Sprite2D" parent="."]
+position = Vector2(-480, 324)
+offset = Vector2(0, -13)
+scale = Vector2(1.25, 1.25)
+texture = ExtResource("Yellow-Wildflowers")
+flip_h = true
+
+[node name="YellowCourtyard" type="Sprite2D" parent="."]
+position = Vector2(142, 228)
+offset = Vector2(0, -13)
+scale = Vector2(1.3, 1.3)
+texture = ExtResource("Yellow-Wildflowers")
+
+[node name="YellowWorkshop" type="Sprite2D" parent="."]
+position = Vector2(666, 308)
+offset = Vector2(0, -13)
+scale = Vector2(1.45, 1.45)
+texture = ExtResource("Yellow-Wildflowers")
+flip_h = true
+
+[node name="GrassNorthwest" type="Sprite2D" parent="."]
+position = Vector2(-810, -522)
+offset = Vector2(0, -13.5)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("Tall-Grass")
+flip_h = true
+
+[node name="GrassWest" type="Sprite2D" parent="."]
+position = Vector2(-704, 124)
+offset = Vector2(0, -13.5)
+scale = Vector2(1.25, 1.25)
+texture = ExtResource("Tall-Grass")
+
+[node name="GrassHerbalist" type="Sprite2D" parent="."]
+position = Vector2(448, -318)
+offset = Vector2(0, -13.5)
+scale = Vector2(1.35, 1.35)
+texture = ExtResource("Tall-Grass")
+flip_h = true
+
+[node name="GrassDamaged" type="Sprite2D" parent="."]
+position = Vector2(319, 666)
+offset = Vector2(0, -13.5)
+scale = Vector2(1.25, 1.25)
+texture = ExtResource("Tall-Grass")
+
+[node name="GrassBorder" type="Sprite2D" parent="."]
+position = Vector2(1092, -476)
+offset = Vector2(0, -13.5)
+scale = Vector2(1.3, 1.3)
+texture = ExtResource("Tall-Grass")
+flip_h = true
+
+[node name="GrassSouth" type="Sprite2D" parent="."]
+position = Vector2(-338, 538)
+offset = Vector2(0, -13.5)
+scale = Vector2(1.45, 1.45)
+texture = ExtResource("Tall-Grass")
+
+[node name="StartingFenceWest" type="StaticBody2D" parent="."]
+position = Vector2(-796, 529)
+collision_mask = 0
+
+[node name="Footprint" type="CollisionShape2D" parent="StartingFenceWest"]
+shape = SubResource("FenceFootprint")
+
+[node name="Sprite" type="Sprite2D" parent="StartingFenceWest"]
+offset = Vector2(0, -16)
+scale = Vector2(2, 2)
+texture = ExtResource("Fence")
+
+[node name="StartingFenceEast" type="StaticBody2D" parent="."]
+position = Vector2(-684, 529)
+collision_mask = 0
+
+[node name="Footprint" type="CollisionShape2D" parent="StartingFenceEast"]
+shape = SubResource("FenceFootprint")
+
+[node name="Sprite" type="Sprite2D" parent="StartingFenceEast"]
+offset = Vector2(0, -16)
+scale = Vector2(2, 2)
+texture = ExtResource("Fence")
+
+[node name="WorkshopFenceWest" type="StaticBody2D" parent="."]
+position = Vector2(1053, 388)
+collision_mask = 0
+
+[node name="Footprint" type="CollisionShape2D" parent="WorkshopFenceWest"]
+shape = SubResource("FenceFootprint")
+
+[node name="Sprite" type="Sprite2D" parent="WorkshopFenceWest"]
+offset = Vector2(0, -16)
+scale = Vector2(2, 2)
+texture = ExtResource("Fence")
+
+[node name="WorkshopFenceEast" type="StaticBody2D" parent="."]
+position = Vector2(1165, 388)
+collision_mask = 0
+
+[node name="Footprint" type="CollisionShape2D" parent="WorkshopFenceEast"]
+shape = SubResource("FenceFootprint")
+
+[node name="Sprite" type="Sprite2D" parent="WorkshopFenceEast"]
+offset = Vector2(0, -16)
+scale = Vector2(2, 2)
+texture = ExtResource("Fence")
+
+[node name="GardenFenceEnd" type="Sprite2D" parent="."]
+position = Vector2(367, -278)
+offset = Vector2(0, -15)
+scale = Vector2(1.65, 1.65)
+texture = ExtResource("Broken-Fence-End")
+
+[node name="StartingRoadLantern" type="Sprite2D" parent="."]
+position = Vector2(-557, 459)
+offset = Vector2(0, -22.5)
+scale = Vector2(1.85, 1.85)
+texture = ExtResource("Lantern-Post")
+
+[node name="NorthwestLaneLantern" type="Sprite2D" parent="."]
+position = Vector2(-477, -298)
+offset = Vector2(0, -22.5)
+scale = Vector2(1.75, 1.75)
+texture = ExtResource("Lantern-Post")
+flip_h = true
+
+[node name="WorkshopRoadLantern" type="Sprite2D" parent="."]
+position = Vector2(628, 189)
+offset = Vector2(0, -22.5)
+scale = Vector2(1.85, 1.85)
+texture = ExtResource("Lantern-Post")
+
+[node name="HerbalistLaneLantern" type="Sprite2D" parent="."]
+position = Vector2(117, -301)
+offset = Vector2(0, -22.5)
+scale = Vector2(1.65, 1.65)
+texture = ExtResource("Lantern-Post")
+flip_h = true
+
+[node name="StartingFenceShrub" type="Sprite2D" parent="."]
+position = Vector2(-853, 545)
+offset = Vector2(0, -15)
+scale = Vector2(1.65, 1.65)
+texture = ExtResource("Shrub")
+flip_h = true
+
+[node name="WorkshopFenceShrub" type="Sprite2D" parent="."]
+position = Vector2(1219, 412)
+offset = Vector2(0, -15)
+scale = Vector2(1.7, 1.7)
+texture = ExtResource("Shrub")
+
+[node name="ScarfGardenShrub" type="Sprite2D" parent="."]
+position = Vector2(966, -291)
+offset = Vector2(0, -15)
+scale = Vector2(1.45, 1.45)
+texture = ExtResource("Shrub")
+flip_h = true
+
+[node name="NorthwestGardenShrub" type="Sprite2D" parent="."]
+position = Vector2(-831, -379)
+offset = Vector2(0, -15)
+scale = Vector2(1.65, 1.65)
+texture = ExtResource("Shrub")
+
+[node name="StartingFenceFlowers" type="Sprite2D" parent="."]
+position = Vector2(-742, 556)
+offset = Vector2(0, -13.5)
+scale = Vector2(1.25, 1.25)
+texture = ExtResource("Wildflowers")
+
+[node name="WorkshopFenceFlowers" type="Sprite2D" parent="."]
+position = Vector2(997, 394)
+offset = Vector2(0, -13)
+scale = Vector2(1.25, 1.25)
+texture = ExtResource("Yellow-Wildflowers")
+flip_h = true
+
+[node name="NorthwestGardenFlowers" type="Sprite2D" parent="."]
+position = Vector2(-664, -354)
+offset = Vector2(0, -13.5)
+scale = Vector2(1.3, 1.3)
+texture = ExtResource("Blue-Wildflowers")
+flip_h = true
+
+[node name="EastGardenFlowers" type="Sprite2D" parent="."]
+position = Vector2(1069, -189)
+offset = Vector2(0, -15)
+scale = Vector2(1.3, 1.3)
+texture = ExtResource("Violet-Wildflowers")

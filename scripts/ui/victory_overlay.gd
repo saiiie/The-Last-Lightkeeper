@@ -11,6 +11,11 @@ func _ready() -> void:
 	$Shade/Center/Card/Content/Actions/Menu.pressed.connect(menu_requested.emit)
 
 
-func show_victory() -> void:
+func show_victory(title := "", ending := "") -> void:
+	if not title.is_empty():
+		$Shade/Center/Card/Content/Title.text = title
+		$Shade/Center/Card/Content/Ending.text = ending
+	$Shade.modulate.a = 0.0
 	show()
 	_replay.grab_focus()
+	create_tween().tween_property($Shade, "modulate:a", 1.0, 1.1)

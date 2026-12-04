@@ -1,99 +1,80 @@
 extends RefCounted
 
 const SCENES := {
-	"opening": [
+	"route_opening": [
 		["Mira", "Easy. You tried to stand twice already."],
-		["Aren", "Did I tell you my name either time?"],
-		["Mira", "Aren Vale. It’s stamped inside your lantern."],
+		["Aren", "Where am I? Who are you?"],
+		["Mira", "I'm Mira. I found you on the forest road. Can you walk? The village is west of here."],
 		["Voice", "Lightkeeper Vale. Return to the beacon."],
-		["Aren", "Did you hear that?"],
-		["Mira", "I heard it. Come on. I’ve got people on the road who need that light to find the turnoff."],
-		["Inscription", "If you wake without your memories, do not trust the first light you see."],
+		["Aren", "Did that come from my lantern?"],
+		["Mira", "I heard it too. Come on. We can talk once we're off this road."],
 	],
-	"ready": [
-		["Mira", "I’ll watch the road. If you see my scarf by the trees, that’s me."],
-		["Aren", "Is that why you keep it so bright?"],
-		["Mira", "I couldn’t tell you. I just know I’d come back for it."],
+	"route_thornbound_warning": [
+		["Mira", "Wait. Something moved in the trees. Aren, watch out!"],
 	],
-	"w1_intro": [
-		["Mira", "Three shapes in the trees. Stay where you can see the beacon. They’re coming for it."],
+	"route_shards": [
+		["Aren", "Those last three dropped something. Is that light inside the stone?"],
+		["Mira", "Light shards. I've seen them in old lanterns. I've never seen one fall out of a Thornbound."],
+		["Aren", "My lantern brightens when I bring one close. I'll keep them."],
+		["Mira", "The fog's lifting. Keep west and we'll reach the village."],
 	],
-	"w1_clear": [
-		["Traveler", "We found the turn. Thank you."],
-		["Mira", "Keep the river on your left. There’s a house with the kettle on."],
+
+	"route_village_arrival": [
+		["Mira", "I know this bend. That's my old house with the dark roof."],
+		["Aren", "Something's moving above the roofs."],
+		["Mira", "A moth. Watch where it points before it fires."],
 	],
-	"w2_hint": [
-		["Mira", "That one throws embers. Step out of its line and shoot back."],
+	"route_seal": [
+		["Aren", "A Lightkeeper seal. I knew where to press before I saw the catch."],
+		["Mira", "That broken ring is carved into the statue at the Lantern Court."],
+		["Aren", "Then that's where we go next."],
 	],
-	"w2_clear": [
-		["", "Mira hums three notes. The white light flares, and the last note slips away."],
-		["Mira", "There was another note. I had it on the road here."],
-		["Voice", "A little forgetting can be a mercy."],
-		["Mira", "I’ll tell you when I need mercy."],
+	"route_court_ambush": [
+		["Mira", "Wait. The fog is moving in. Something else is coming."],
 	],
-	"w3_hint": [
-		["Mira", "The big one’s headed for the base. Hit it before it reaches the stone."],
+	"route_court_records": [
+		["Aren", "These records say the beacon held memories. The first patients signed their names."],
+		["Mira", "The first page has signatures. Why do the rest just have names?"],
+		["Aren", "These are village names. Someone kept taking memories after they stopped asking."],
 	],
-	"w3_clear": [
-		["", "A plate hangs loose at the beacon’s base. Aren finds a folded order behind it."],
-		["Aren", "“Forty-seven living anchors. Consent waived.” There are two signatures."],
-		["Mira", "Read the second one."],
-		["Aren", "Mine."],
-		["Mira", "Who were they?"],
-		["Aren", "I don’t remember. The date’s three years ago. Someone folded this small enough to hide it in the hinge."],
-		["Mira", "Keep it. I want the names when we’re through tonight."],
+	"route_ridge_rest": [
+		["Mira", "We can catch our breath here. If you're hurt, take the green sprig by the trail."],
+		["Mira", "If you find my mother’s name, tell me."],
 	],
-	"w4_intro": [
-		["Woman in the mist", "Wrap it twice, little bird. Once won’t keep the wind out."],
-		["Mira", "Who said that?"],
+	"route_scarf": [
+		["Mira", "My scarf. Eva used to tie it right here by the door."],
+		["Eva", "Wrap it twice, little bird. Once won't keep the wind out."],
+		["Young Mira", "What if I only wrap it once?"],
+		["Eva", "Then you come home cold, and I'll warm you up."],
+		["Mira", "Eva was my mother. I remembered what she said, but I'd forgotten how she sounded."],
 	],
-	"w4_clear": [
-		["Voice", "After the Ashfall, people came to us because they couldn’t sleep. We learned how to lift a memory out for a night. You built the part that held it."],
-		["Aren", "We were supposed to give them back."],
-		["Voice", "Some of them begged us to keep them."],
-		["Mira", "Did the forty-seven beg you too?"],
+	"route_order": [
+		["Aren", "An order from the Lightkeepers. It authorizes taking memories from the village."],
+		["Mira", "Who's named at the bottom?"],
+		["Aren", "That's my hand. I signed it."],
 	],
-	"w5_clear": [
-		["", "Aren opens a service hatch. Two settings are engraved beside a switch."],
-		["Aren", "Vaela Rhos. That’s the other signature. Is that you?"],
-		["Vaela", "Yes."],
-		["Aren", "What happened to my memory?"],
-		["Vaela", "You came here nine nights ago to open the return channel. I took that night from you. More of you went with it than I meant to take."],
-		["Aren", "“Witness Rite.” I wrote those words inside the hatch. Why?"],
-		["Vaela", "The stored memories can be returned if someone stays to receive them. My son Cass was seven. After he died, I set his bowl out every morning for a month. I would have given anything to get through one breakfast."],
-		["Mira", "And if someone had taken his name from you while you slept?"],
+	"route_ledger": [
+		["Aren", "Mira. There's an entry for Eva Fen. They took memories of her."],
+		["Eva", "Wrap it twice, little bird."],
+		["Young Mira", "Say it again, Mama. I'll get it right this time."],
+		["Mira", "I thought I was forgetting her because it had been so long."],
 	],
-	"w6_boss": [
-		["Vaela", "The Warden has one order. Keep the reservoir sealed."],
-		["Aren", "Is that my voice coming out of it?"],
-		["Warden", "Hold the door. I’ve signed the order."],
+	"route_return_note": [
+		["Aren", "Another note in my hand. ‘I came back to destroy the last beacon. If I forget again, follow the trail and—’"],
+		["Voice", "Leave it. The beacon is close."],
+		["Aren", "I got this far once already. I'm taking it with me."],
 	],
-	"w6_slam": [
-		["Mira", "Move out of the marked ground!"],
+	"route_vaela": [
+		["Vaela", "You made it back, Lightkeeper Vale."],
+		["Aren", "The Voice in my lantern. Who are you?"],
+		["Vaela", "My name is Vaela. The beacon kept burning because we fed it memories, even after people stopped giving them freely."],
+		["Aren", "And when I came back to destroy it?"],
+		["Vaela", "I took that night from you. I know what it is to want relief from grief. I thought the beacon was worth keeping."],
+		["Aren", "You took away their choice. Then you took mine."],
+		["Vaela", "If you break it, everything it holds goes with it. I won't let you."],
 	],
-	"w6_volley": [
-		["Mira", "Watch the gaps between the bolts!"],
-	],
-	"w6_clear": [
-		["Eva", "Wrap it twice, little bird. Once won’t keep the wind out."],
-		["Young Mira", "What if I lose it?"],
-		["Eva", "Then you come home cold, and I’ll warm you up."],
-		["", "The memory fades. Mira turns up the hem of her scarf."],
-		["Scarf embroidery", "For Mira. Find your way home. — Eva"],
-		["Mira", "Eva Fen. She was my mother."],
-		["Aren", "I remember her name on the order. I asked Vaela how long the beacon would hold. Then I signed."],
-		["Mira", "Give me the paper, Aren."],
-	],
-	"rite": [
-		["Vaela", "If you open it, everything in there comes back. The good years too. All the years after."],
-		["Mira", "I’ll start. Eva Fen. She used to warm my boots by the stove. She burned a hole in one and told me a mouse had done it."],
-	],
-	"rite_after": [
-		["Aren", "We’ll read the other names when the people from the road get here. I’ll tell them whose signature they’re looking at."],
-		["Mira", "I’ll bring the paper. You can do the talking."],
-	],
-	"epilogue": [
-		["Mira", "Do you think they can see us from the river now?"],
-		["Aren", "We can walk down and check."],
+	"route_aftermath": [
+		["Mira", "Wrap it twice. I can hear her saying it now."],
+		["Aren", "When we get back, I'll tell them what we did."],
 	],
 }
