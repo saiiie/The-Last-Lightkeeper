@@ -22,6 +22,12 @@ const SLAB := preload("res://assets/environment/village/terrain/Limestone-Thresh
 const COTTAGE := preload("res://assets/environment/village/Damaged-Cottage.png")
 const MOSSY_ROCKS := preload("res://assets/environment/forest/undergrowth/Mossy-Rocks.png")
 const LOG := preload("res://assets/environment/forest/undergrowth/Fallen-Log.png")
+const RUINS := "res://assets/environment/ruins/"
+const PAVING_CRACKED := preload(RUINS + "Flagstones-Cracked.png")
+const PAVING_BROKEN := preload(RUINS + "Flagstones-Broken.png")
+const MARKER := preload(RUINS + "Stone-Marker.png")
+const MARKER_BROKEN := preload(RUINS + "Stone-Marker-Broken.png")
+const THRESHOLD := preload(RUINS + "Sealed-Threshold.png")
 
 ## Village props are drawn at this scale so their pixels match the trees and Aren.
 const SIZE := 2.4
@@ -38,6 +44,7 @@ func _ready() -> void:
 	_entrance()
 	_collapsed_outpost()
 	_reward_surfaces()
+	_ruins_approach()
 
 
 func _entrance() -> void:
@@ -156,3 +163,22 @@ func _prop(texture: Texture2D, base: Vector2, size: float, mirrored := false, an
 	body.add_child(sprite)
 	add_child(body)
 	return sprite
+
+
+## The trail turns to old paving, stone markers line the way, and the sealed
+## Ruins door stands at the end with the socket the Lightkeeper seal fits.
+func _ruins_approach() -> void:
+	var door: Vector2 = ROUTE.REWARD_SPOTS[6]
+	for paving: Array in [[PAVING_BROKEN, 8090.0, false], [PAVING_CRACKED, 8270.0, true],
+			[PAVING_CRACKED, 8450.0, false], [PAVING_BROKEN, 8590.0, true]]:
+		var tile: Sprite2D = _prop(paving[0], _off_trail(paving[1], 64.0), SIZE, paving[2])
+		tile.z_index = -8
+	_prop(MARKER, _off_trail(8180.0, -112.0), SIZE, false, 0.0, Vector2(40, 14))
+	_prop(MARKER_BROKEN, _off_trail(8200.0, 118.0), SIZE, true, 0.0, Vector2(40, 14))
+	_prop(MARKER, _off_trail(8360.0, 124.0), SIZE, true, 0.0, Vector2(40, 14))
+	_prop(MARKER_BROKEN, _off_trail(8370.0, -108.0), SIZE, false, -0.08, Vector2(40, 14))
+	_prop(MOSSY_ROCKS, _off_trail(8300.0, -150.0), 2.0, true, 0.0, Vector2(100, 14))
+	_prop(ROCKS, _off_trail(8640.0, 112.0), 1.8, false, 0.0, Vector2(70, 14))
+	# The door's front step sits just north of the trail end, where "Open the Ruins" is used.
+	_prop(THRESHOLD, door + Vector2(0, -34), SIZE, false, 0.0, Vector2.ZERO)
+	_solid(door + Vector2(0, -64), Vector2(THRESHOLD.get_width() * SIZE * 0.92, 44))
