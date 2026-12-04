@@ -105,7 +105,16 @@ func _check_ruins(forest) -> void:
 	var expected := {"health": player.current_health, "shards": player.shards,
 		"alchemy": player.alchemy.carry_state()}
 	forest._rewards[forest.GROUPS.size() - 1].action.call()
-	await _frames(3)
+	await _frames(2)
+	_check(not main.player._controls_enabled, "Aren stands still while the Ruins door opens")
+	_check(main.world == forest, "the Ruins wait for the door to open")
+	var door_opened := false
+	for i in 60 * 8:
+		if main.world != forest:
+			break
+		door_opened = forest._landmarks.is_ruins_door_open()
+		await get_tree().physics_frame
+	_check(door_opened, "the Ruins door slides open")
 	_check(main.world.get_script() == RUINS_SCRIPT, "the last reward opens the Ruins")
 	if main.world.get_script() != RUINS_SCRIPT:
 		return

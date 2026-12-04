@@ -103,6 +103,8 @@ func prepare_preview() -> void:
 
 
 func default_prompt() -> String:
+	if _stage >= GROUPS.size():
+		return ""
 	match _state:
 		StageState.FIGHTING:
 			return "Clear the woods  ·  %d remaining" % _living
@@ -230,8 +232,12 @@ func _read_order() -> void:
 	], Callable(), ORDER_PAGE, ORDER_WRITING)
 
 
+## Aren sets the seal in the door; the Ruins load once it has opened.
 func _leave_forest() -> void:
-	advanced.emit("ruins")
+	player.set_controls_enabled(false)
+	player.velocity = Vector2.ZERO
+	_hud.set_prompt("")
+	_landmarks.open_ruins_door(func() -> void: advanced.emit("ruins"))
 
 
 ## The woods are dark; Aren's blue lantern is the only light.

@@ -242,6 +242,7 @@ func _threshold() -> void:
 				_put(img, x, y, LIGHT if p.y < 0 else DARK)
 			elif absf(d - 12.0) < 0.6:
 				_put(img, x, y, GLOW.lerp(DARK, 0.55))
+	var door_img := img.duplicate() as Image
 	# Pillars of stacked blocks.
 	for pillar: int in [8, 97]:
 		for y in range(36, 106):
@@ -312,6 +313,7 @@ func _threshold() -> void:
 				_put(img, x, y, c)
 	_outline(img)
 	_save(img, "Sealed-Threshold")
+	_door_layers(img, door_img)
 
 
 ## A soft ring laid over the door socket and drawn additively, so it reads in the dark.
@@ -329,3 +331,44 @@ func _socket_glow() -> void:
 			if a > 0.02:
 				img.set_pixel(x, y, Color(GLOW, snappedf(a, 0.25)))
 	_save(img, "Seal-Socket-Glow")
+
+
+## Splits the threshold into layers for the opening animation: the stone frame,
+## two door halves, the dark doorway behind them, and the light from inside.
+func _door_layers(full: Image, door_img: Image) -> void:
+	var w := full.get_width()
+	var h := full.get_height()
+	var frame := full.duplicate() as Image
+	var left := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	var right := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	var doorway := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	var light := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	var top := h
+	var bottom := 0
+	for y in h:
+		for x in w:
+			if door_img.get_pixel(x, y).a > 0.5:
+				top = mini(top, y)
+				bottom = maxi(bottom, y)
+	for y in h:
+		for x in w:
+			var c := door_img.get_pixel(x, y)
+			if c.a < 0.5:
+				continue
+			var t := float(y - top) / float(bottom - top)
+			doorway.set_pixel(x, y, OUTLINE.lerp(Color("#1c2436"), t * 0.8))
+			var fall := clampf(1.0 - absf(x - 64.0) / 34.0, 0.0, 1.0) * (0.25 + t * 0.75)
+			light.set_pixel(x, y, Color(GLOW, snappedf(fall, 0.125)))
+			if full.get_pixel(x, y) != c:
+				continue
+			frame.set_pixel(x, y, Color(0, 0, 0, 0))
+			# Each half gets a dark edge where it meets the other.
+			if x < 64:
+				left.set_pixel(x, y, OUTLINE if x == 63 else c)
+			else:
+				right.set_pixel(x, y, OUTLINE if x == 64 else c)
+	_save(frame, "Threshold-Frame")
+	_save(left, "Ruins-Door-Left")
+	_save(right, "Ruins-Door-Right")
+	_save(doorway, "Ruins-Doorway")
+	_save(light, "Ruins-Doorway-Light")

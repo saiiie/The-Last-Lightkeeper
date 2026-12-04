@@ -28,9 +28,21 @@ const PAVING_BROKEN := preload(RUINS + "Flagstones-Broken.png")
 const MARKER := preload(RUINS + "Stone-Marker.png")
 const MARKER_BROKEN := preload(RUINS + "Stone-Marker-Broken.png")
 const THRESHOLD := preload(RUINS + "Sealed-Threshold.png")
+const DOOR_FRAME := preload(RUINS + "Threshold-Frame.png")
+const DOOR_LEFT := preload(RUINS + "Ruins-Door-Left.png")
+const DOOR_RIGHT := preload(RUINS + "Ruins-Door-Right.png")
+const DOORWAY := preload(RUINS + "Ruins-Doorway.png")
+const DOORWAY_LIGHT := preload(RUINS + "Ruins-Doorway-Light.png")
+const SEAL := preload("res://assets/story/Lightkeeper-Seal.png")
+const SOUND := preload("res://scripts/combat/sound_effect.gd")
+const SEAL_SOUND := preload("res://assets/audio/Beacon-Hit.wav")
+const GRIND_SOUND := preload("res://assets/audio/Warden-Slam.wav")
+const DOOR_SLIDE := 1.8
+## The socket glow is drawn additively and bright enough to survive the darkness; it is not a light.
+const GLOW_DIM := Color(1.6, 2.0, 2.6, 0.55)
+const GLOW_BRIGHT := Color(2.6, 3.2, 4.0, 0.9)
+const GLOW_FLARE := Color(5.0, 6.0, 7.5, 1.0)
 const SOCKET_GLOW := preload(RUINS + "Seal-Socket-Glow.png")
-## Socket centre in Sealed-Threshold.png, relative to the image centre.
-const SOCKET_OFFSET := Vector2(0, 11)
 
 ## Village props are drawn at this scale so their pixels match the trees and Aren.
 const SIZE := 2.4
@@ -39,6 +51,11 @@ const ABANDONED := Color(0.62, 0.66, 0.62)
 
 ## How high above each reward spot its surface's top sits, by reward index.
 var surface_tops := {}
+var _door_frame: Sprite2D
+var _door_halves: Array[Sprite2D] = []
+var _doorway_light: Sprite2D
+var _socket_glow: Sprite2D
+var _glow_pulse: Tween
 
 
 func _ready() -> void:
@@ -176,32 +193,101 @@ func _ruins_approach() -> void:
 			[PAVING_CRACKED, 8450.0, false], [PAVING_BROKEN, 8590.0, true]]:
 		var tile: Sprite2D = _prop(paving[0], _off_trail(paving[1], 64.0), SIZE, paving[2])
 		tile.z_index = -8
+		tile.add_to_group("stone_floor")  # Footsteps turn to stone here.
 	_prop(MARKER, _off_trail(8180.0, -112.0), SIZE, false, 0.0, Vector2(40, 14))
 	_prop(MARKER_BROKEN, _off_trail(8200.0, 118.0), SIZE, true, 0.0, Vector2(40, 14))
 	_prop(MARKER, _off_trail(8360.0, 124.0), SIZE, true, 0.0, Vector2(40, 14))
 	_prop(MARKER_BROKEN, _off_trail(8370.0, -108.0), SIZE, false, -0.08, Vector2(40, 14))
 	_prop(MOSSY_ROCKS, _off_trail(8300.0, -150.0), 2.0, true, 0.0, Vector2(100, 14))
 	_prop(ROCKS, _off_trail(8640.0, 112.0), 1.8, false, 0.0, Vector2(70, 14))
-	# The door's front step sits just north of the trail end, where "Open the Ruins" is used.
-	var threshold := _prop(THRESHOLD, door + Vector2(0, -34), SIZE, false, 0.0, Vector2.ZERO)
-	_add_socket_glow(threshold)
+	_build_door(door + Vector2(0, -34))
 	_solid(door + Vector2(0, -64), Vector2(THRESHOLD.get_width() * SIZE * 0.92, 44))
 
 
-## The socket breathes a faint blue so it can be found beyond the lantern's reach.
-## It is drawn additively and bright enough to survive the Forest darkness; it is not a light.
-func _add_socket_glow(threshold: Sprite2D) -> void:
-	var glow := Sprite2D.new()
-	glow.name = "SocketGlow"
-	glow.texture = SOCKET_GLOW
-	glow.position = threshold.offset + SOCKET_OFFSET
+## The door is layered so it can open: doorway and light at the back, the two
+## halves in front of them, then the stone frame over everything.
+func _build_door(base: Vector2) -> void:
+	_door_frame = _prop(DOOR_FRAME, base, SIZE)
+	_door_frame.name = "RuinsDoor"
+	# The dark doorway sits behind the frame and clips everything inside it, so the
+	# halves vanish behind the pillars as they slide.
+	var doorway := Sprite2D.new()
+	doorway.texture = DOORWAY
+	doorway.offset = _door_frame.offset
+	doorway.show_behind_parent = true
+	doorway.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
+	_door_frame.add_child(doorway)
+	var behind: Array[Sprite2D] = [doorway]
+	# The right half is drawn first so it never covers the seal on the left half.
+	for layer: Texture2D in [DOORWAY_LIGHT, DOOR_RIGHT, DOOR_LEFT]:
+		var sprite := Sprite2D.new()
+		sprite.texture = layer
+		sprite.offset = _door_frame.offset
+		doorway.add_child(sprite)
+		behind.append(sprite)
+	_doorway_light = behind[1]
+	_doorway_light.material = _additive()
+	_doorway_light.self_modulate = Color(2.4, 3.0, 3.8, 0.0)
+	_door_halves = [behind[3], behind[2]]
+	# The socket glow and the seal ride on the left half, over the seam.
+	_socket_glow = Sprite2D.new()
+	_socket_glow.texture = SOCKET_GLOW
+	_socket_glow.position = _door_frame.offset + Vector2(64, 72) - DOOR_FRAME.get_size() / 2.0
+	_socket_glow.material = _additive()
+	_door_halves[0].add_child(_socket_glow)
+	_socket_glow.self_modulate = GLOW_DIM
+	_glow_pulse = _socket_glow.create_tween().set_loops().set_trans(Tween.TRANS_SINE)
+	_glow_pulse.tween_property(_socket_glow, "self_modulate", GLOW_BRIGHT, 1.8)
+	_glow_pulse.tween_property(_socket_glow, "self_modulate", GLOW_DIM, 1.8)
+
+
+func _additive() -> CanvasItemMaterial:
 	var additive := CanvasItemMaterial.new()
 	additive.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-	glow.material = additive
-	threshold.add_child(glow)
-	var dim := Color(1.6, 2.0, 2.6, 0.55)
-	var bright := Color(2.6, 3.2, 4.0, 0.9)
-	glow.self_modulate = dim
-	var pulse := glow.create_tween().set_loops().set_trans(Tween.TRANS_SINE)
-	pulse.tween_property(glow, "self_modulate", bright, 1.8)
-	pulse.tween_property(glow, "self_modulate", dim, 1.8)
+	return additive
+
+
+## Aren sets the seal in the socket, the ring flares, and the halves grind apart
+## behind the pillars. `opened` is called once the doorway stands open.
+func open_ruins_door(opened: Callable) -> void:
+	_glow_pulse.kill()
+	var seal := Sprite2D.new()
+	seal.texture = SEAL
+	seal.position = _socket_glow.position
+	seal.scale = Vector2.ONE * 0.9
+	seal.modulate.a = 0.0
+	_door_halves[0].add_child(seal)
+	var steps := create_tween()
+	# 1. The seal settles into the socket and the ring flares.
+	steps.tween_property(seal, "modulate:a", 1.0, 0.35)
+	steps.parallel().tween_property(seal, "scale", Vector2.ONE * 0.6, 0.5).set_trans(Tween.TRANS_BACK)
+	steps.tween_callback(_door_sound.bind(SEAL_SOUND, -4.0, 1.5))
+	steps.tween_property(_socket_glow, "self_modulate", GLOW_FLARE, 0.25)
+	steps.tween_interval(0.35)
+	# 2. The stone shudders.
+	steps.tween_callback(_door_sound.bind(GRIND_SOUND, 2.0, 0.55))
+	steps.tween_method(_shudder, 0.0, 1.0, 0.6)
+	# 3. The seal and ring fade as the halves slide apart and the doorway lights up.
+	steps.tween_property(seal, "modulate:a", 0.0, 0.3)
+	steps.parallel().tween_property(_socket_glow, "self_modulate:a", 0.0, 0.3)
+	var travel := 36.0
+	steps.tween_property(_door_halves[0], "position:x", -travel, DOOR_SLIDE).set_trans(Tween.TRANS_SINE)
+	steps.parallel().tween_property(_door_halves[1], "position:x", travel, DOOR_SLIDE).set_trans(Tween.TRANS_SINE)
+	steps.parallel().tween_property(_doorway_light, "self_modulate:a", 0.75, DOOR_SLIDE)
+	steps.parallel().tween_callback(_door_sound.bind(GRIND_SOUND, 0.0, 0.42)).set_delay(DOOR_SLIDE * 0.5)
+	steps.tween_interval(0.7)
+	steps.tween_callback(opened)
+
+
+func _shudder(t: float) -> void:
+	var strength := (1.0 - t) * 1.5
+	for half: Sprite2D in _door_halves:
+		half.position.y = roundf(sin(t * 60.0) * strength)
+
+
+func _door_sound(stream: AudioStream, volume_db: float, pitch: float) -> void:
+	SOUND.play(self, stream, _door_frame.global_position, volume_db, pitch)
+
+
+func is_ruins_door_open() -> bool:
+	return _door_halves[0].position.x < -30.0
