@@ -40,7 +40,7 @@ func _ready() -> void:
 	var visible_parts := gate.get_children().filter(func(child: Node) -> bool: return child is CanvasItem and not child is CollisionShape2D)
 	_check(visible_parts.is_empty(), "the gate is invisible")
 	var lights := forest.find_children("*", "PointLight2D", true, false)
-	_check(lights.all(func(light: Node) -> bool: return light.get_parent().name == "Player"), "the lantern is the only light")
+	_check(lights.size() == 1, "the lantern is the only light (found %d)" % lights.size())
 	if _failures == 0:
 		print("C1 Forest dressing checks passed")
 	get_tree().quit(0 if _failures == 0 else 1)

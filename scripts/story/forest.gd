@@ -10,11 +10,10 @@ const ORDER := preload("res://assets/story/Signed-Order.png")
 const ENVIRONMENT := preload("res://scripts/story/forest_environment.gd")
 const ROUTE := preload("res://scripts/story/forest_route.gd")
 const REWARD_SIZE := 1.3
-const FOREST_DARKNESS := Color(0.09, 0.11, 0.12)
-const LANTERN_HALO := Color(0.7, 0.88, 1.0)
-const LANTERN_POOL := Color(0.3, 0.58, 1.0)
-## The blue pool is about 256 by 176 px times this.
-const LANTERN_REACH := 1.3
+const FOREST_DARKNESS := Color(0.12, 0.14, 0.2)
+const LANTERN_LIGHT := Color(0.62, 0.82, 1.0)
+## Light radius is about 128 px times this.
+const LANTERN_REACH := 1.25
 const THORNBOUND := preload("res://scenes/enemies/thornbound.tscn")
 const MOTH := preload("res://scenes/enemies/moth.tscn")
 const GOLEM := preload("res://scenes/enemies/golem.tscn")
@@ -42,7 +41,6 @@ var _rewards: Array[Dictionary] = []
 var _gate := StaticBody2D.new()
 var _landmarks: Node
 var _lantern: PointLight2D
-var _pool: PointLight2D
 
 
 func _ready() -> void:
@@ -89,7 +87,7 @@ func default_prompt() -> String:
 
 func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
-	_place_lantern_light()
+	_lantern.position = player.lantern_point()
 	if _music == null or dialogue.is_showing() or _stage >= GROUPS.size():
 		return
 	if _state == StageState.APPROACH and player.position.x >= ROUTE.CLEARINGS[_stage].position.x:
@@ -195,48 +193,32 @@ func _leave_forest() -> void:
 	advanced.emit("ruins")
 
 
-## The woods are dark; Aren's blue lantern is the only light. A small bright
-## halo sits on the lantern and a pool of blue light spills onto the ground
-## in the direction he faces.
+## The woods are dark; Aren's blue lantern is the only light.
 func _add_lighting() -> void:
 	var darkness := CanvasModulate.new()
 	darkness.name = "Darkness"
 	darkness.color = FOREST_DARKNESS
 	add_child(darkness)
-	_lantern = _light(_glow(128, 128, 0.25), LANTERN_HALO, 0.5, 2.2)
+	_lantern = _light(LANTERN_LIGHT, LANTERN_REACH, 1.4)
 	_lantern.name = "LanternLight"
+	_lantern.position = player.lantern_point()
 	player.add_child(_lantern)
-	_pool = _light(_glow(256, 176, 0.55), LANTERN_POOL, LANTERN_REACH, 1.5)
-	_pool.name = "LanternPool"
-	player.add_child(_pool)
-	_place_lantern_light()
 
 
-func _place_lantern_light() -> void:
-	var at: Vector2 = player.lantern_point()
-	_lantern.position = at
-	_pool.position = at + player.facing_vector() * 58.0 + Vector2(0, 26)
-
-
-## A radial falloff that stays bright to `plateau`, then fades out.
-func _glow(width: int, height: int, plateau: float) -> GradientTexture2D:
+func _light(color: Color, reach: float, energy: float) -> PointLight2D:
 	var glow := GradientTexture2D.new()
-	glow.width = width
-	glow.height = height
+	glow.width = 256
+	glow.height = 256
 	glow.fill = GradientTexture2D.FILL_RADIAL
 	glow.fill_from = Vector2(0.5, 0.5)
 	glow.fill_to = Vector2(1.0, 0.5)
 	var falloff := Gradient.new()
 	falloff.set_color(0, Color.WHITE)
 	falloff.set_color(1, Color(1, 1, 1, 0))
-	falloff.add_point(plateau, Color(1, 1, 1, 0.8))
+	falloff.add_point(0.45, Color(1, 1, 1, 0.55))
 	glow.gradient = falloff
-	return glow
-
-
-func _light(texture: Texture2D, color: Color, reach: float, energy: float) -> PointLight2D:
 	var light := PointLight2D.new()
-	light.texture = texture
+	light.texture = glow
 	light.texture_scale = reach
 	light.energy = energy
 	light.color = color
