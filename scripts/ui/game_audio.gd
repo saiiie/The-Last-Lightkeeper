@@ -14,6 +14,10 @@ var _crossfade: Tween
 
 
 func _ready() -> void:
+	AudioSettings.ensure()
+	_explore.bus = AudioSettings.MUSIC
+	_combat.bus = AudioSettings.MUSIC
+	_click.bus = AudioSettings.SFX
 	_start_loop(_explore, EXPLORE, EXPLORE_LEVEL)
 	_start_loop(_combat, COMBAT, -80.0)
 	reset_music()

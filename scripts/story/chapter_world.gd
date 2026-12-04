@@ -3,12 +3,14 @@ extends Node2D
 signal advanced(chapter: String)
 
 const DIALOGUE := preload("res://scripts/ui/dialogue_box.gd")
+const SHOWCASE := preload("res://scripts/ui/item_showcase.gd")
 const HERB := preload("res://scenes/pickups/healing_herb.tscn")
 const SHARD := preload("res://scenes/pickups/light_shard.tscn")
 const INTERACTION_RADIUS := 107.0
 
 @onready var player = $Player
 var dialogue := DIALOGUE.new()
+var showcase := SHOWCASE.new()
 var _hud
 var _music
 var _spots: Array[Dictionary] = []
@@ -18,6 +20,7 @@ var _after_dialogue := Callable()
 
 func _ready() -> void:
 	add_child(dialogue)
+	add_child(showcase)
 	dialogue.finished.connect(_finish_dialogue)
 
 
@@ -79,7 +82,16 @@ func show_lines(lines: Array, after := Callable()) -> void:
 	dialogue.show_lines(lines, true)
 
 
+## Holds the item up on screen while its lines play, then puts it away.
+## Pass page_art and writing to show a readable page instead of the item itself.
+func show_item(texture: Texture2D, title: String, lines: Array, after := Callable(),
+		page_art: Texture2D = null, writing := "") -> void:
+	showcase.present(texture, title, page_art, writing)
+	show_lines(lines, after)
+
+
 func _finish_dialogue() -> void:
+	showcase.dismiss()
 	player.set_controls_enabled(true)
 	var after := _after_dialogue
 	_after_dialogue = Callable()

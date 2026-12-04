@@ -1,6 +1,7 @@
 extends "res://scripts/enemies/enemy_base.gd"
 
 const THORNBOUND_STRIKE := preload("res://assets/audio/Thornbound-Strike.wav")
+const HIT_SOUND := preload("res://assets/audio/Thornbound-Hit.wav")
 
 @export var move_speed: float = 105.0
 @export var attack_range: float = 46.0
@@ -25,4 +26,4 @@ func _update_behavior(delta: float, attack_target: Node2D) -> void:
 		_attack_remaining = attack_interval
 		_art.play_action("Strike", offset, 2)
 		SOUND_EFFECT.play(self, THORNBOUND_STRIKE, global_position)
-		attack_target.take_damage(attack_damage)
+		_strike(attack_target, attack_damage, HIT_SOUND)

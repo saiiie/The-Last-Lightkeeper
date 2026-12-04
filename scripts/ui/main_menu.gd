@@ -15,6 +15,8 @@ signal quit_requested
 @onready var _intro: VBoxContainer = $Backdrop/Center/Card/Intro
 @onready var _story: VBoxContainer = $Backdrop/Center/Card/Story
 @onready var _how_to_play: VBoxContainer = $Backdrop/Center/Card/HowToPlay
+@onready var _settings: VBoxContainer = $Backdrop/Center/Card/Settings
+var _settings_rows: SettingsRows
 
 
 func _ready() -> void:
@@ -24,11 +26,13 @@ func _ready() -> void:
 	$Backdrop/Center/Card/Menu/ForestPreview.pressed.connect(_begin_forest_preview)
 	$Backdrop/Center/Card/Menu/Story.pressed.connect(_show_reading_page.bind(_story))
 	$Backdrop/Center/Card/Menu/HowToPlay.pressed.connect(_show_reading_page.bind(_how_to_play))
+	$Backdrop/Center/Card/Menu/Settings.pressed.connect(_show_settings)
 	$Backdrop/Center/Card/Menu/Quit.pressed.connect(quit_requested.emit)
 	$Backdrop/Center/Card/Intro/Actions/Begin.pressed.connect(_begin)
 	$Backdrop/Center/Card/Intro/Actions/Back.pressed.connect(show_menu)
 	_configure_reading_page(_story)
 	_configure_reading_page(_how_to_play)
+	_configure_settings_page()
 	show_menu()
 
 
@@ -37,6 +41,7 @@ func show_menu() -> void:
 	_intro.hide()
 	_story.hide()
 	_how_to_play.hide()
+	_settings.hide()
 	_menu.show()
 	var gate := StyleBoxTexture.new()
 	gate.texture = GATE
@@ -56,6 +61,13 @@ func _show_intro() -> void:
 
 
 func _show_reading_page(page: VBoxContainer) -> void:
+	_show_journal(page)
+	var body: RichTextLabel = page.get_node("Body")
+	body.scroll_to_line(0)
+	body.grab_focus()
+
+
+func _show_journal(page: VBoxContainer) -> void:
 	_menu.hide()
 	page.show()
 	var paper := StyleBoxTexture.new()
@@ -65,12 +77,15 @@ func _show_reading_page(page: VBoxContainer) -> void:
 	paper.content_margin_top = 51
 	paper.content_margin_bottom = 64
 	_card.add_theme_stylebox_override("panel", paper)
-	var body: RichTextLabel = page.get_node("Body")
-	body.scroll_to_line(0)
-	body.grab_focus()
 
 
 func _configure_reading_page(page: VBoxContainer) -> void:
+	_style_page_header(page)
+	var body: RichTextLabel = page.get_node("Body")
+	_style_body(body)
+
+
+func _style_page_header(page: VBoxContainer) -> void:
 	var close: Button = page.get_node("Title/CloseTag")
 	close.pressed.connect(show_menu)
 	close.add_theme_color_override("font_color", Color("#ddd0b4"))
@@ -86,7 +101,9 @@ func _configure_reading_page(page: VBoxContainer) -> void:
 	var pressed := normal.duplicate() as StyleBoxTexture
 	pressed.modulate_color = Color(0.74, 0.78, 0.82)
 	close.add_theme_stylebox_override("pressed", pressed)
-	var body: RichTextLabel = page.get_node("Body")
+
+
+func _style_body(body: RichTextLabel) -> void:
 	body.add_theme_color_override("default_color", Color("#e4ddce"))
 	var text_inset := StyleBoxEmpty.new()
 	text_inset.content_margin_left = 26
@@ -109,7 +126,9 @@ func _configure_reading_page(page: VBoxContainer) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if visible and (_story.visible or _how_to_play.visible) and event.is_action_pressed("ui_cancel"):
+	if _settings_rows.is_capturing():
+		return
+	if visible and (_story.visible or _how_to_play.visible or _settings.visible) and event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
 		show_menu()
 
@@ -132,3 +151,26 @@ func _begin_village_preview() -> void:
 func _begin_forest_preview() -> void:
 	hide()
 	forest_preview_requested.emit()
+
+
+func _show_settings() -> void:
+	_show_journal(_settings)
+	_settings_rows.first_control.grab_focus()
+
+
+func _configure_settings_page() -> void:
+	_style_page_header(_settings)
+	_settings_rows = SettingsRows.new(SettingsRows.wrap_in_scroll(_settings.get_node("Rows")))
+	add_child(_settings_rows)
+	_settings_rows.bindings_changed.connect(_update_how_to_play)
+	_update_how_to_play()
+
+
+func _update_how_to_play() -> void:
+	var k := GameSettings.key_name
+	var moves: PackedStringArray = [k.call("move_up"), k.call("move_left"), k.call("move_down"), k.call("move_right")]
+	var move_text := "".join(moves) if Array(moves).all(func(m: String) -> bool: return m.length() == 1) else " ".join(moves)
+	_how_to_play.get_node("Body").text = "[b]Controls[/b]\n%s   Move\nMouse   Aim\n%s   Melee      %s   Ranged\n%s   Lantern Pulse      %s   Interact\n%s   Continue dialogue      Esc   Pause\n%s   Potion book      %s   Drink      %s   Throw\n\nKeys can be changed in Settings." % [
+		move_text,
+		k.call("melee_attack"), k.call("ranged_attack"), k.call("lantern_pulse"), k.call("interact"),
+		k.call("dialogue_continue"), k.call("potion_book"), k.call("drink_potion"), k.call("throw_potion")]

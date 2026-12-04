@@ -4,6 +4,14 @@ const RECIPES := preload("res://scripts/alchemy/potion_recipes.gd")
 const IMPACT_RADIUS := 92.0
 const MIST_TIME := 4.0
 const ROOT_TIME := 3.0
+const SOUND_EFFECT := preload("res://scripts/combat/sound_effect.gd")
+## Indexed by RECIPES.Kind: breaking glass, then a burst that matches the effect.
+const SHATTER_SOUNDS: Array[AudioStream] = [
+	preload("res://assets/audio/alchemy/Potion-Shatter-Mend.wav"),
+	preload("res://assets/audio/alchemy/Potion-Shatter-Lantern.wav"),
+	preload("res://assets/audio/alchemy/Potion-Shatter-Bramble.wav"),
+	preload("res://assets/audio/alchemy/Potion-Shatter-Speed.wav"),
+]
 
 var kind: int
 var origin: Vector2
@@ -46,6 +54,7 @@ func _physics_process(delta: float) -> void:
 
 func _land() -> void:
 	_grounded = true
+	SOUND_EFFECT.play(self, SHATTER_SOUNDS[kind], global_position, -4.0)
 	_visual.position = Vector2.ZERO
 	_visual.rotation = 0.0
 	_visual.texture = RECIPES.RECIPES[kind].effect

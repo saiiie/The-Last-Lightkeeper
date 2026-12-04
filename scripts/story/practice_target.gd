@@ -43,7 +43,7 @@ func _react(ability: int, color: Color) -> void:
 	if _reaction != null:
 		_reaction.kill()
 	_visual.rotation = -0.11
-	_visual.modulate = color
+	_visual.modulate = Color.WHITE.lerp(color, GameSettings.flash_strength())
 	_reaction = create_tween().set_parallel()
 	_reaction.tween_property(_visual, "rotation", 0.0, 0.24).set_trans(Tween.TRANS_BACK)
 	_reaction.tween_property(_visual, "modulate", Color.WHITE, 0.24)

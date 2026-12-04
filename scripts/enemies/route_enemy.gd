@@ -3,6 +3,7 @@ extends "res://scripts/enemies/enemy_base.gd"
 const BOLT := preload("res://scenes/projectiles/cinder_bolt.tscn")
 const BOLT_SOUND := preload("res://assets/audio/Cinder-Bolt.wav")
 const SLAM_SOUND := preload("res://assets/audio/Brute-Strike.wav")
+const GOLEM_HIT_SOUND := preload("res://assets/audio/Golem-Hit.wav")
 const ATTACK_WARNING := preload("res://scripts/visuals/attack_warning.gd")
 const SLAM_RADIUS := 112.0
 const MOTH_RANGE := 270.0
@@ -68,7 +69,7 @@ func _release_attack(target: Node2D) -> void:
 	else:
 		SOUND_EFFECT.play(self, SLAM_SOUND, _impact)
 		if target.global_position.distance_squared_to(_impact) <= SLAM_RADIUS ** 2:
-			target.take_damage(22)
+			_strike(target, 22, GOLEM_HIT_SOUND)
 
 
 func _draw() -> void:

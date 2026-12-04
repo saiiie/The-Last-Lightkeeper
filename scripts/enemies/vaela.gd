@@ -10,6 +10,7 @@ const ATTACK_WARNING := preload("res://scripts/visuals/attack_warning.gd")
 const WARNING := preload("res://assets/audio/Warden-Slam-Warning.wav")
 const VOLLEY := preload("res://assets/audio/Warden-Volley.wav")
 const SLAM := preload("res://assets/audio/Warden-Slam.wav")
+const HIT_SOUND := preload("res://assets/audio/Vaela-Hit.wav")
 const SPREAD := [-19.0, 0.0, 19.0]
 const FOLLOWUP := [-9.5, 9.5]
 const ATTACK_RANGE := 295.0
@@ -151,7 +152,7 @@ func _release_attack(target: Node2D) -> void:
 			_art.play_action("Sweep", _aim, 2)
 			var offset := target.global_position - global_position
 			if offset.length() <= SWEEP_RADIUS and absf(_aim.angle_to(offset)) <= SWEEP_ARC:
-				target.take_damage(18)
+				_strike(target, 18, HIT_SOUND)
 			_play_effect(CLOAK, global_position, _aim.angle(), 6.0, Vector2(12, 40))
 			SOUND_EFFECT.play(self, SLAM, global_position)
 			_end_attack(0.95)
@@ -187,7 +188,7 @@ func _strike_ground(target: Node2D, at: Vector2, radius: float, damage: int) -> 
 	_play_effect(IMPACT, at, 0.0, 8.0, Vector2(40, 40), 4)
 	if target.global_position.distance_squared_to(at) > radius * radius:
 		return false
-	target.take_damage(damage)
+	_strike(target, damage, HIT_SOUND)
 	return true
 
 
@@ -207,7 +208,7 @@ func _update_wave(delta: float, target: Node2D) -> void:
 		var offset := target.global_position - _wave_center
 		if offset.length() >= previous_radius - WAVE_WIDTH and offset.length() <= _wave_radius + WAVE_WIDTH:
 			if absf(angle_difference(_wave_gap_angle, offset.angle())) > GAP_HALF_ANGLE:
-				target.take_damage(10)
+				_strike(target, 10, HIT_SOUND)
 				_wave_hit = true
 	if _wave_radius >= WAVE_LIMIT:
 		_wave_radius = 0.0

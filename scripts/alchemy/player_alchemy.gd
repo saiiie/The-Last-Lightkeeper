@@ -4,6 +4,16 @@ signal changed
 
 const RECIPES := preload("res://scripts/alchemy/potion_recipes.gd")
 const THROWN_POTION := preload("res://scripts/alchemy/thrown_potion.gd")
+const SOUND_EFFECT := preload("res://scripts/combat/sound_effect.gd")
+## Indexed by RECIPES.Kind: the same gulps, each with its own finish.
+const THROW_SOUND := preload("res://assets/audio/alchemy/Potion-Throw.wav")
+const SWITCH_SOUND := preload("res://assets/audio/ui/Potion-Switch.wav")
+const DRINK_SOUNDS: Array[AudioStream] = [
+	preload("res://assets/audio/alchemy/Potion-Drink-Mend.wav"),
+	preload("res://assets/audio/alchemy/Potion-Drink-Lantern.wav"),
+	preload("res://assets/audio/alchemy/Potion-Drink-Bramble.wav"),
+	preload("res://assets/audio/alchemy/Potion-Drink-Speed.wav"),
+]
 
 var herbs := 0
 var stock := [0, 0, 0, 0]
@@ -71,14 +81,57 @@ func mix(kind: int) -> bool:
 	herbs -= recipe.herbs
 	stock[kind] += 1
 	_player.spend_shards(recipe.shards)
+	if stock[equipped] == 0:
+		equipped = kind
 	changed.emit()
 	return true
 
 
 func equip(kind: int) -> void:
+	if kind != equipped:
+		SOUND_EFFECT.play(_player, SWITCH_SOUND, _player.global_position, -8.0)
 	equipped = kind
 	aiming = false
 	changed.emit()
+
+
+## Quick-swap without the book: 1–4 pick a potion, the wheel cycles.
+func _unhandled_input(event: InputEvent) -> void:
+	if not book_unlocked or _windup > 0.0 or _player.current_health <= 0:
+		return
+	for index in 4:
+		if event.is_action_pressed("potion_%d" % (index + 1)):
+			select(index)
+			get_viewport().set_input_as_handled()
+			return
+	if event.is_action_pressed("potion_next"):
+		cycle(1)
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("potion_prev"):
+		cycle(-1)
+		get_viewport().set_input_as_handled()
+
+
+func select(kind: int) -> bool:
+	if not knows_recipe(kind) or kind == equipped:
+		return false
+	if aiming:
+		_player.reset_potion_pose()
+	equip(kind)
+	return true
+
+
+## Steps to the next known potion, preferring ones in stock.
+func cycle(step: int) -> bool:
+	var count: int = RECIPES.RECIPES.size()
+	var any_stock := false
+	for kind in count:
+		any_stock = any_stock or (knows_recipe(kind) and stock[kind] > 0)
+	for offset in range(1, count):
+		var kind := posmod(equipped + offset * step, count)
+		if knows_recipe(kind) and (stock[kind] > 0 or not any_stock):
+			return select(kind)
+	return false
 
 
 func tick(delta: float) -> void:
@@ -135,6 +188,7 @@ func drink(cursor: Vector2) -> bool:
 		RECIPES.Kind.SPEED:
 			_speed_time = 5.0
 	_player.show_potion_pose("Drink", cursor, equipped)
+	SOUND_EFFECT.play(_player, DRINK_SOUNDS[equipped], _player.global_position, -5.0)
 	stock[equipped] -= 1
 	changed.emit()
 	return true
@@ -165,6 +219,7 @@ func _release() -> void:
 	var bottle := THROWN_POTION.new()
 	_player.get_parent().add_child(bottle)
 	bottle.launch(_thrown_kind, from, landing, _player)
+	SOUND_EFFECT.play(_player, THROW_SOUND, from, -6.0)
 	_thrown_kind = -1
 
 

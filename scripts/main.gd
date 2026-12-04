@@ -24,6 +24,7 @@ var _chapter_inventory := {}
 
 
 func _ready() -> void:
+	GameSettings.ensure()
 	add_child(_book)
 	_book.toggle_requested.connect(_toggle_book)
 	_bind_world()
@@ -47,6 +48,7 @@ func _bind_world() -> void:
 	player.set_controls_enabled(false)
 	player.health_changed.connect(hud.set_player_health)
 	player.shards_changed.connect(hud.set_shards)
+	player.alchemy.changed.connect(func() -> void: hud.set_herbs(player.alchemy.herbs))
 	player.pulse_cooldown_changed.connect(hud.set_pulse_cooldown)
 	player.shot_cooldown_changed.connect(hud.set_shot_cooldown)
 	player.died.connect(_on_defeat)
@@ -118,6 +120,7 @@ func _start_run() -> void:
 		player.add_shards(4)
 	_refresh_book_visibility()
 	hud.set_player_health(player.current_health, player.max_health)
+	hud.set_herbs(player.alchemy.herbs)
 	hud.set_shards(player.shards)
 	hud.set_pulse_cooldown(player.pulse_cooldown_remaining, player.pulse_cooldown_total)
 	hud.set_shot_cooldown(player.shot_cooldown_remaining, player.SHOT_COOLDOWN)

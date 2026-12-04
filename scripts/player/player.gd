@@ -26,6 +26,8 @@ const LIGHT_SHOT_SOUND := preload("res://assets/audio/Aren-Light-Shot.wav")
 const PULSE_SOUND := preload("res://assets/audio/Aren-Lantern-Pulse.wav")
 const HURT_SOUND := preload("res://assets/audio/Aren-Hurt.wav")
 const IMPACT_SOUND := preload("res://assets/audio/Combat-Impact.wav")
+## Quiets Aren's own grunt so the attacker's hit sound leads.
+const HURT_UNDER_HIT_DB := -6.0
 const HIT_FLASH := preload("res://assets/effects/FX-Hit.png")
 const PULSE_TEXTURE := preload("res://assets/effects/FX-Lantern-Pulse.png")
 const SWORD_ARC := preload("res://assets/effects/FX-Sword-Arc.png")
@@ -60,6 +62,7 @@ const ENEMY_MASK := 1 << 2
 var shards: int = 0
 var allowed_ability := Ability.ALL
 var pulse_cooldown_remaining: float = 0.0
+var _hit_sound: AudioStream
 var pulse_cooldown_total: float = PULSE_COOLDOWN
 var _controls_enabled: bool = true
 var _melee_remaining: float = 0.0
@@ -218,11 +221,22 @@ func _show_sword_arc(angle: float) -> void:
 	fade.tween_callback(arc.queue_free)
 
 
+## Damage from an enemy, with the sound of that enemy's blow landing.
+func take_enemy_hit(amount: int, hit_sound: AudioStream) -> void:
+	_hit_sound = hit_sound
+	take_damage(amount)
+	_hit_sound = null
+
+
 func take_damage(amount: int) -> void:
 	if amount <= 0 or current_health <= 0:
 		return
 	current_health = maxi(0, current_health - alchemy.reduce_damage(amount))
-	SOUND_EFFECT.play(self, HURT_SOUND, global_position)
+	if _hit_sound != null:
+		SOUND_EFFECT.play(self, _hit_sound, global_position)
+		SOUND_EFFECT.play(self, HURT_SOUND, global_position, HURT_UNDER_HIT_DB)
+	else:
+		SOUND_EFFECT.play(self, HURT_SOUND, global_position)
 	var lethal := current_health == 0
 	if lethal:
 		set_controls_enabled(false)

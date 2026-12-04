@@ -129,7 +129,7 @@ func pose_action(clip: String, aim: Vector2, pose: int) -> void:
 
 func flash_damage() -> void:
 	_flash = FLASH_DURATION
-	_flash_material.set_shader_parameter("white_flash", 1.0)
+	_flash_material.set_shader_parameter("white_flash", GameSettings.flash_strength())
 
 
 func set_stunned(stunned: bool) -> void:
@@ -148,7 +148,7 @@ func death_fps() -> float:
 func _process(delta: float) -> void:
 	if _flash > 0.0:
 		_flash = maxf(_flash - delta, 0.0)
-		_flash_material.set_shader_parameter("white_flash", minf(1.0, _flash / 0.08))
+		_flash_material.set_shader_parameter("white_flash", minf(1.0, _flash / 0.08) * GameSettings.flash_strength())
 	self_modulate = Color(0.55, 0.93, 1.45) if _stunned else Color.WHITE
 	if _hold:
 		return

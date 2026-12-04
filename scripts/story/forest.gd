@@ -7,7 +7,34 @@ const BRAMBLE_PAGE := preload("res://assets/story/Recipe-Bramble.png")
 const SPEED_PAGE := preload("res://assets/story/Recipe-Speed.png")
 const SEAL := preload("res://assets/story/Lightkeeper-Seal.png")
 const ORDER := preload("res://assets/story/Signed-Order.png")
-const ENVIRONMENT := preload("res://scripts/story/forest_environment.gd")
+const RECORD_PAGE := preload("res://assets/story/pages/Page-Record.png")
+const RECIPE_PAGE := preload("res://assets/story/pages/Page-Recipe.png")
+const ORDER_PAGE := preload("res://assets/story/pages/Page-Order.png")
+const OUTPOST_WRITING := """[center][i]Memories given to the beacon[/i][/center]
+Given freely: the winter my brother drowned.  [i]— Hollis Ware[/i]
+Given freely: the year the harvest failed.  [i]— Tamsin Reed[/i]
+Given freely: my father’s last words.  [i]— Jory Cole[/i]
+Given: the fever year.  [i]— B. Marsh[/i]
+Oren Pike
+Wenna Pike
+Ada Pike
+Lisbet Hale
+Corwin Hale"""
+const ORDER_WRITING := """By authority of the beacon, the Lightkeepers will take
+the memories of every Village household, starting with
+the oldest. Signatures are no longer needed.
+The light has to be kept burning.
+
+Anyone who asks questions at the outpost
+is to be
+
+[i]— Aren, Lightkeeper[/i]"""
+const RECIPE_NOTES := {
+	RECIPES.Kind.LANTERN: "Stir the shard in until the brew holds its glow.",
+	RECIPES.Kind.BRAMBLE: "Crush the herbs with the shard. Let it thicken.",
+	RECIPES.Kind.SPEED: "Shake hard. Drink it before the shard settles.",
+}
+const ENVIRONMENT :=preload("res://scripts/story/forest_environment.gd")
 const ROUTE := preload("res://scripts/story/forest_route.gd")
 const REWARD_SIZE := 1.3
 const FOREST_DARKNESS := Color(0.12, 0.14, 0.2)
@@ -166,27 +193,41 @@ func _reveal(stage: int, action: Callable) -> void:
 
 
 func _read_outpost() -> void:
-	show_lines([
+	show_item(OUTPOST, "Outpost Record", [
 		["Aren", "They kept memories in the beacon. People signed these first pages."],
 		["Aren", "Then the signatures stop. The names keep going."],
-	])
+	], Callable(), RECORD_PAGE, OUTPOST_WRITING)
 
 
 func _read_recipe(kind: int) -> void:
 	var recipe: Dictionary = RECIPES.RECIPES[kind]
 	player.alchemy.learn_recipe(kind)
-	show_lines([["Aren", "A recipe for %s. I’ll put it in my Field Journal." % recipe.name]])
+	var pages := {RECIPES.Kind.LANTERN: LANTERN_PAGE, RECIPES.Kind.BRAMBLE: BRAMBLE_PAGE,
+		RECIPES.Kind.SPEED: SPEED_PAGE}
+	show_item(pages[kind], recipe.name,
+		[["Aren", "A recipe for %s. I’ll put it in my Field Journal." % recipe.name]],
+		Callable(), RECIPE_PAGE, _recipe_writing(kind))
+
+
+## The page text is built from the recipe data, so it always matches the Potion Book.
+func _recipe_writing(kind: int) -> String:
+	var recipe: Dictionary = RECIPES.RECIPES[kind]
+	var needs := "%d healing herb%s" % [recipe.herbs, "" if recipe.herbs == 1 else "s"]
+	if recipe.shards > 0:
+		needs += " and %d Light Shard%s" % [recipe.shards, "" if recipe.shards == 1 else "s"]
+	return "[center][i]%s[/i][/center]\n\n[i]You will need:[/i]  %s.\n\n[i]Drink it:[/i]  %s\n[i]Throw it:[/i]  %s\n\n[right][i]— copied for the outpost stores[/i][/right]" % [
+		RECIPE_NOTES[kind], needs, recipe.drink, recipe.throw]
 
 
 func _take_seal() -> void:
-	show_lines([["Aren", "A Lightkeeper seal. This broken ring should match the lock at the Ruins."]])
+	show_item(SEAL, "Lightkeeper Seal", [["Aren", "A Lightkeeper seal. This broken ring should match the lock at the Ruins."]])
 
 
 func _read_order() -> void:
-	show_lines([
+	show_item(ORDER, "Order of the Lightkeepers", [
 		["Aren", "An order to take memories from the Village. That’s my hand. I signed it."],
 		["Voice", "Leave the paper. The beacon is waiting."],
-	])
+	], Callable(), ORDER_PAGE, ORDER_WRITING)
 
 
 func _leave_forest() -> void:

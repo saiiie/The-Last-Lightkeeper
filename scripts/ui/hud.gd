@@ -1,50 +1,69 @@
 extends CanvasLayer
 
-@onready var _readouts := $Status/Inset/Readouts
+@onready var _health: ProgressBar = $Vitals/Health
+@onready var _health_value: Label = $Vitals/Value
+@onready var _shard_count: Label = $Shards/Count
 @onready var _prompt: Label = $Prompt/Center/Row/Message
 @onready var _interact_key: TextureRect = $Prompt/Center/Row/Key
 @onready var _key_label: Label = $Prompt/Center/Row/Key/Binding
-@onready var _shot: Label = $Status/Inset/Readouts/Pulse/Shot
-@onready var _shot_charge: ProgressBar = $Status/Inset/Readouts/Pulse/Shot/Charge
-@onready var _pulse_charge: ProgressBar = $Status/Inset/Readouts/Pulse/Charge
 
-
-func _ready() -> void:
-	$Status.draw.connect(_draw_dividers)
-	_readouts.sort_children.connect($Status.queue_redraw)
-
-
-func _draw_dividers() -> void:
-	var panel: Control = $Status
-	var inverse := panel.get_global_transform().affine_inverse()
-	for name in ["Shards", "Pulse"]:
-		var readout: Control = _readouts.get_node(name)
-		if not readout.visible:
-			continue
-		var x := (inverse * readout.global_position).x - 5.0
-		var middle := panel.size.y * 0.5
-		panel.draw_line(Vector2(x, middle - 9.0), Vector2(x, middle + 9.0),
-			Color(0.60, 0.47, 0.29, 0.58), 1.0, true)
+var _shown_health := -1
+var _shown_shards := -1
 
 
 func set_player_health(current: int, maximum: int) -> void:
-	_readouts.get_node("Player").text = "Player HP  %d / %d" % [current, maximum]
+	_health.value = clampf(float(current) / maximum, 0.0, 1.0) if maximum > 0 else 0.0
+	_health_value.text = "%d / %d" % [current, maximum]
+	if _shown_health >= 0 and current < _shown_health:
+		_flash($Vitals, Color(1.6, 0.7, 0.7))
+	_shown_health = current
 
 
 func set_shards(count: int) -> void:
-	_readouts.get_node("Shards").text = "Shards  %d" % count
+	if _shown_shards >= 0 and count > _shown_shards:
+		_flash($Shards, Color(1.5, 1.5, 1.3))
+	_shown_shards = count
+	_shard_count.text = str(count)
+
+
+func set_herbs(count: int) -> void:
+	var label: Label = $Shards/HerbCount
+	if label.text != str(count) and count > int(label.text):
+		_flash($Shards, Color(1.3, 1.5, 1.2))
+	label.text = str(count)
 
 
 func set_pulse_cooldown(remaining: float, total: float) -> void:
-	_pulse_charge.value = clampf(1.0 - remaining / total, 0.0, 1.0) if total > 0.0 else 1.0
-	_readouts.get_node("Pulse").text = (
-		"Pulse  Ready" if remaining <= 0.0 else "Pulse  %.1f / %.1f s" % [remaining, total]
-	)
+	_set_slot($Abilities/Pulse, remaining, total)
 
 
 func set_shot_cooldown(remaining: float, total: float) -> void:
-	_shot_charge.value = clampf(1.0 - remaining / total, 0.0, 1.0)
-	_shot.text = "Light Shot  Ready" if remaining <= 0.0 else "Light Shot  %.1f s" % remaining
+	_set_slot($Abilities/Shot, remaining, total)
+
+
+## Cooldown shown as a dark overlay that drains downward, plus seconds left.
+func _set_slot(slot: Control, remaining: float, total: float) -> void:
+	var fraction := clampf(remaining / total, 0.0, 1.0) if total > 0.0 else 0.0
+	var overlay: ColorRect = slot.get_node("Cooldown")
+	var was_cooling := overlay.anchor_top < 1.0
+	overlay.anchor_top = 1.0 - fraction
+	overlay.offset_top = 2.0 if fraction >= 1.0 else 0.0
+	var timer: Label = slot.get_node("Timer")
+	if remaining <= 0.0:
+		timer.text = ""
+	elif remaining < 10.0:
+		timer.text = "%.1f" % remaining
+	else:
+		timer.text = "%d" % ceili(remaining)
+	var icon: CanvasItem = slot.get_node("Icon")
+	icon.self_modulate.a = 1.0 if fraction <= 0.0 else 0.55
+	if was_cooling and fraction <= 0.0:
+		_flash(slot, Color(1.6, 1.6, 1.4))
+
+
+func _flash(node: CanvasItem, tint: Color) -> void:
+	node.modulate = tint
+	create_tween().tween_property(node, "modulate", Color.WHITE, 0.25)
 
 
 func set_prompt(message: String, show_interact_key := false, bottom_offset := -24.0) -> void:

@@ -14,6 +14,8 @@ const IMPACT_SOUND := preload("res://assets/audio/Combat-Impact.wav")
 @export var impact_art: Texture2D = IMPACT
 @export var impact_frames := 5
 @export var impact_pivot := Vector2(72, 72)
+## Played instead of the generic impact when this projectile hits Aren.
+@export var hit_sound: AudioStream
 
 var _direction: Vector2
 var _source: RID
@@ -39,11 +41,16 @@ func _physics_process(delta: float) -> void:
 	query.hit_from_inside = true
 	var hit := get_world_2d().direct_space_state.intersect_ray(query)
 	if not hit.is_empty():
-		_play_impact(hit.position)
+		var target: Node = null
 		if hit.collider.collision_layer & target_mask:
-			var target: Node = hit.collider
+			target = hit.collider
 			if target.is_in_group("enemy_hurtbox"):
 				target = target.get_parent()
+		var hits_aren := target != null and hit_sound != null and target.has_method("take_enemy_hit")
+		_play_impact(hit.position, not hits_aren)
+		if hits_aren:
+			target.take_enemy_hit(damage, hit_sound)
+		elif target != null:
 			if target.has_method("receive_light_shot") and target_mask & 4:
 				target.receive_light_shot(damage)
 			elif target.has_method("take_damage"):
@@ -56,8 +63,9 @@ func _physics_process(delta: float) -> void:
 		queue_free()
 
 
-func _play_impact(contact: Vector2) -> void:
-	SOUND_EFFECT.play(self, IMPACT_SOUND, contact)
+func _play_impact(contact: Vector2, with_sound := true) -> void:
+	if with_sound:
+		SOUND_EFFECT.play(self, IMPACT_SOUND, contact)
 	var container := get_parent() as Node2D
 	if top_level and container is CharacterBody2D:
 		container = container.get_parent() as Node2D

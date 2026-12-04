@@ -151,3 +151,11 @@ func _can_damage(target: Node2D) -> bool:
 
 func _update_behavior(_delta: float, _attack_target: Node2D) -> void:
 	pass
+
+
+## Damages target; Aren also hears this enemy's own blow land.
+func _strike(target: Node, amount: int, hit_sound: AudioStream) -> void:
+	if target.has_method("take_enemy_hit"):
+		target.take_enemy_hit(amount, hit_sound)
+	else:
+		target.take_damage(amount)

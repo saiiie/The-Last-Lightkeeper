@@ -1,15 +1,11 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/hud.gd" id="1"]
-
 [ext_resource type="Texture2D" path="res://assets/ui/UI-Shard-Icon.png" id="2"]
 [ext_resource type="Texture2D" path="res://assets/ui/UI-Pulse-Icon.png" id="3"]
 [ext_resource type="Texture2D" path="res://assets/ui/UI-Interact-Key.png" id="4"]
-
 [ext_resource type="Texture2D" path="res://assets/ui/slate/Slate-Frame.png" id="5"]
-
-[sub_resource type="StyleBoxEmpty" id="IconInset"]
-content_margin_left = 34.0
+[ext_resource type="Texture2D" path="res://assets/alchemy/Herb.png" id="6"]
 
 [sub_resource type="StyleBoxTexture" id="StatusPanel"]
 texture = ExtResource("5")
@@ -24,112 +20,260 @@ content_margin_top = 4.0
 content_margin_right = 16.0
 content_margin_bottom = 4.0
 
-[sub_resource type="StyleBoxFlat" id="PulseTrack"]
-bg_color = Color(0.14, 0.20, 0.24, 1)
+[sub_resource type="StyleBoxFlat" id="HealthTrack"]
+bg_color = Color(0.06, 0.07, 0.09, 0.78)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.60, 0.47, 0.29, 0.75)
 
-[sub_resource type="StyleBoxFlat" id="PulseFill"]
-bg_color = Color(0.48, 0.72, 0.80, 1)
+[sub_resource type="StyleBoxFlat" id="HealthFill"]
+bg_color = Color(0.74, 0.22, 0.24, 1)
+border_width_bottom = 3
+border_color = Color(0.52, 0.13, 0.16, 1)
+
+[sub_resource type="StyleBoxFlat" id="Slot"]
+bg_color = Color(0.07, 0.10, 0.13, 0.82)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.60, 0.47, 0.29, 0.85)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="KeyBadge"]
+bg_color = Color(0.05, 0.06, 0.08, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.60, 0.47, 0.29, 0.85)
+content_margin_left = 4.0
+content_margin_right = 4.0
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="LabelSettings" id="Shadowed"]
+font_size = 15
+font_color = Color(0.89, 0.86, 0.8, 1)
+shadow_size = 2
+shadow_color = Color(0, 0, 0, 0.85)
+shadow_offset = Vector2(1, 1)
+
+[sub_resource type="LabelSettings" id="Small"]
+font_size = 11
+font_color = Color(0.89, 0.86, 0.8, 1)
+shadow_size = 2
+shadow_color = Color(0, 0, 0, 0.85)
+shadow_offset = Vector2(1, 1)
 
 [node name="HUD" type="CanvasLayer"]
 script = ExtResource("1")
 
-[node name="Status" type="PanelContainer" parent="."]
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -205.0
-offset_top = 12.0
-offset_right = 205.0
-offset_bottom = 68.0
-grow_horizontal = 2
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StatusPanel")
-
-[node name="Inset" type="CenterContainer" parent="Status"]
-layout_mode = 2
+[node name="Vitals" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -60.0
+offset_right = 284.0
+offset_bottom = -24.0
+grow_vertical = 0
 mouse_filter = 2
 
-[node name="Readouts" type="HBoxContainer" parent="Status/Inset"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 10
+[node name="Name" type="Label" parent="Vitals"]
+layout_mode = 0
+offset_right = 120.0
+offset_bottom = 18.0
+text = "Aren"
+label_settings = SubResource("Shadowed")
 
-[node name="Player" type="Label" parent="Status/Inset/Readouts"]
-custom_minimum_size = Vector2(119, 38)
+[node name="Value" type="Label" parent="Vitals"]
+layout_mode = 0
+offset_left = 140.0
+offset_top = 2.0
+offset_right = 260.0
+offset_bottom = 18.0
+text = "100 / 100"
+label_settings = SubResource("Small")
+horizontal_alignment = 2
+
+[node name="Health" type="ProgressBar" parent="Vitals"]
+layout_mode = 0
+offset_top = 22.0
+offset_right = 260.0
+offset_bottom = 36.0
+mouse_filter = 2
+theme_override_styles/background = SubResource("HealthTrack")
+theme_override_styles/fill = SubResource("HealthFill")
+max_value = 1.0
+value = 1.0
+show_percentage = false
+
+[node name="Shards" type="HBoxContainer" parent="."]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -224.0
+offset_top = 20.0
+offset_right = -24.0
+offset_bottom = 52.0
+grow_horizontal = 0
+mouse_filter = 2
+alignment = 2
+theme_override_constants/separation = 6
+
+[node name="HerbIcon" type="TextureRect" parent="Shards"]
+texture_filter = 1
+custom_minimum_size = Vector2(28, 28)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.89, 0.86, 0.8, 1)
-theme_override_font_sizes/font_size = 15
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("6")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="HerbCount" type="Label" parent="Shards"]
+custom_minimum_size = Vector2(26, 0)
+layout_mode = 2
+text = "0"
+label_settings = SubResource("Shadowed")
 vertical_alignment = 1
 
-[node name="Shards" type="Label" parent="Status/Inset/Readouts"]
-custom_minimum_size = Vector2(88, 38)
+[node name="Icon" type="TextureRect" parent="Shards"]
+custom_minimum_size = Vector2(28, 28)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.89, 0.86, 0.8, 1)
-theme_override_font_sizes/font_size = 15
-vertical_alignment = 1
-theme_override_styles/normal = SubResource("IconInset")
-
-[node name="Icon" type="TextureRect" parent="Status/Inset/Readouts/Shards"]
-anchor_top = 0.5
-anchor_bottom = 0.5
-offset_top = -15.0
-offset_right = 30.0
-offset_bottom = 15.0
+size_flags_vertical = 4
 mouse_filter = 2
 texture = ExtResource("2")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Pulse" type="Label" parent="Status/Inset/Readouts"]
-custom_minimum_size = Vector2(154, 40)
+[node name="Count" type="Label" parent="Shards"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.75, 0.93, 0.96, 1)
-theme_override_font_sizes/font_size = 12
-vertical_alignment = 0
-theme_override_styles/normal = SubResource("IconInset")
+text = "0"
+label_settings = SubResource("Shadowed")
+vertical_alignment = 1
 
-[node name="Icon" type="TextureRect" parent="Status/Inset/Readouts/Pulse"]
-anchor_top = 0.5
-anchor_bottom = 0.5
-offset_top = -15.0
-offset_right = 30.0
-offset_bottom = 15.0
+[node name="Abilities" type="HBoxContainer" parent="."]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -136.0
+offset_top = -76.0
+offset_right = -24.0
+offset_bottom = -24.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+alignment = 2
+theme_override_constants/separation = 8
+
+[node name="Pulse" type="Panel" parent="Abilities"]
+custom_minimum_size = Vector2(52, 52)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Slot")
+
+[node name="Icon" type="TextureRect" parent="Abilities/Pulse"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = 8.0
+offset_right = -8.0
+offset_bottom = -8.0
 mouse_filter = 2
 texture = ExtResource("3")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Charge" type="ProgressBar" parent="Status/Inset/Readouts/Pulse"]
+[node name="Cooldown" type="ColorRect" parent="Abilities/Pulse"]
+layout_mode = 1
+anchor_top = 1.0
 anchor_right = 1.0
-offset_left = 34.0
-offset_top = 16.0
-offset_bottom = 18.0
+anchor_bottom = 1.0
+offset_left = 2.0
+offset_right = -2.0
+offset_bottom = -2.0
 mouse_filter = 2
-theme_override_styles/background = SubResource("PulseTrack")
-theme_override_styles/fill = SubResource("PulseFill")
-max_value = 1.0
-value = 1.0
-show_percentage = false
+color = Color(0.02, 0.03, 0.05, 0.72)
 
-[node name="Shot" type="Label" parent="Status/Inset/Readouts/Pulse"]
+[node name="Timer" type="Label" parent="Abilities/Pulse"]
+layout_mode = 1
+anchors_preset = 15
 anchor_right = 1.0
-offset_left = 34.0
-offset_top = 22.0
-offset_bottom = 38.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.83, 0.92, 1, 1)
-theme_override_font_sizes/font_size = 12
-text = "Light Shot  Ready"
+anchor_bottom = 1.0
+label_settings = SubResource("Shadowed")
+horizontal_alignment = 1
+vertical_alignment = 1
 
-[node name="Charge" type="ProgressBar" parent="Status/Inset/Readouts/Pulse/Shot"]
-anchor_right = 1.0
-offset_top = 16.0
-offset_bottom = 18.0
+[node name="Key" type="Label" parent="Abilities/Pulse"]
+layout_mode = 0
+offset_left = -6.0
+offset_top = -8.0
+text = "Q"
+label_settings = SubResource("Small")
+theme_override_styles/normal = SubResource("KeyBadge")
+
+[node name="Shot" type="Panel" parent="Abilities"]
+custom_minimum_size = Vector2(52, 52)
+layout_mode = 2
 mouse_filter = 2
-theme_override_styles/background = SubResource("PulseTrack")
-theme_override_styles/fill = SubResource("PulseFill")
-max_value = 1.0
-value = 1.0
-show_percentage = false
+theme_override_styles/panel = SubResource("Slot")
+
+[node name="Icon" type="TextureRect" parent="Abilities/Shot"]
+modulate = Color(1.15, 1.1, 0.75, 1)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = 12.0
+offset_right = -12.0
+offset_bottom = -12.0
+mouse_filter = 2
+texture = ExtResource("3")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Cooldown" type="ColorRect" parent="Abilities/Shot"]
+layout_mode = 1
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 2.0
+offset_right = -2.0
+offset_bottom = -2.0
+mouse_filter = 2
+color = Color(0.02, 0.03, 0.05, 0.72)
+
+[node name="Timer" type="Label" parent="Abilities/Shot"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+label_settings = SubResource("Shadowed")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Key" type="Label" parent="Abilities/Shot"]
+layout_mode = 0
+offset_left = -6.0
+offset_top = -8.0
+text = "RMB"
+label_settings = SubResource("Small")
+theme_override_styles/normal = SubResource("KeyBadge")
 
 [node name="Prompt" type="PanelContainer" parent="."]
 visible = false

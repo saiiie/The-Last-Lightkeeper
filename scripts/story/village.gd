@@ -5,6 +5,18 @@ const HERBALIST := preload("res://scripts/story/herbalist.gd")
 const TARGET := preload("res://scripts/story/practice_target.gd")
 const JOURNAL := preload("res://assets/alchemy/Field-Journal-Icon.png")
 const SCARF := preload("res://assets/story/Eva-Scarf.png")
+const NOTE_PAGE := preload("res://assets/story/pages/Page-Note.png")
+const EVA_NOTE := """Little bird,
+
+Old Tobin couldn’t remember his wife’s name this morning.
+He’s the third one this month. Nobody else seems to notice.
+
+I’ve gone to the Forest outpost to ask the Lightkeepers
+what they know. I’ll be back before the frost.
+
+Wrap it twice while I’m gone.
+
+[i]— Mum[/i]"""
 const THORNBOUND := preload("res://scenes/enemies/thornbound.tscn")
 const MOTH := preload("res://scenes/enemies/moth.tscn")
 const RECIPES := preload("res://scripts/alchemy/potion_recipes.gd")
@@ -147,7 +159,7 @@ func _read_journal() -> void:
 	add_pickup(HERB, WORKSHOP + Vector2(-27, 115))
 	add_pickup(SHARD, WORKSHOP + Vector2(120, 17))
 	_journal_spot.prompt = "Read the Field Journal"
-	show_lines([
+	show_item(JOURNAL, "Field Journal", [
 		["Aren", "My Field Journal. The first page has a recipe for Mend."],
 		["Mira", "Take a sprig and try it. That glow beside the broken lantern is a Light Shard."],
 		["Aren", "I can open the journal with B. Eva’s scarf might still be at your old house."],
@@ -161,13 +173,17 @@ func _read_scarf() -> void:
 		show_lines([["Aren", "Let’s look in the workshop first."]])
 		return
 	if _scarf_found:
-		show_lines([["Mira", "The note points to the old Forest outpost. The border is northeast."]])
+		_read_eva_note([["Mira", "The note points to the old Forest outpost. The border is northeast."]])
 		return
 	_scarf_found = true
-	var memory: Array = LINES.SCENES["route_scarf"].duplicate()
-	memory.append(["Mira", "There’s a note under the lid. She went to the Forest outpost to ask why people were forgetting things."])
 	_exit_spot.prompt = "Approach the forest border"
-	show_lines(memory)
+	show_item(SCARF, "Eva’s Scarf", LINES.SCENES["route_scarf"], _read_eva_note.bind([
+		["Mira", "There’s a note under the lid. She went to the Forest outpost to ask why people were forgetting things."],
+	]))
+
+
+func _read_eva_note(lines: Array) -> void:
+	show_item(SCARF, "For Mira", lines, Callable(), NOTE_PAGE, EVA_NOTE)
 
 
 func _start_border_fight() -> void:
