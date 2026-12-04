@@ -6,6 +6,7 @@ const EAST_GROUND := preload("res://assets/environment/forest/ground/Forest-Floo
 const MOSS := preload("res://assets/environment/forest/ground/Deep-Moss.png")
 const GRADE := preload("res://scripts/story/forest_ground.gdshader")
 const MIST := preload("res://scripts/story/forest_mist.gdshader")
+const LANDMARKS := preload("res://scripts/story/forest_landmarks.gd")
 const TREES: Array[Texture2D] = [
 	preload("res://assets/environment/vegetation/Woodland-Oak.png"),
 	preload("res://assets/environment/vegetation/Woodland-Pine.png"),
@@ -36,6 +37,9 @@ func _ready() -> void:
 	var surroundings := BOUNDS.grow(780.0)
 	_add_ground(surroundings)
 	_add_vegetation(surroundings)
+	var landmarks := LANDMARKS.new()
+	landmarks.name = "Landmarks"
+	add_child(landmarks)
 	_add_mist(surroundings)
 
 
@@ -132,6 +136,9 @@ func _tree_has_space(base: Vector2, canopy_top: float) -> bool:
 
 func _in_clearing(point: Vector2) -> bool:
 	for space in ROUTE.CLEARINGS:
+		if space.has_point(point):
+			return true
+	for space in ROUTE.LANDMARKS:
 		if space.has_point(point):
 			return true
 	return false

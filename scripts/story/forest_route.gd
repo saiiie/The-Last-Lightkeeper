@@ -19,6 +19,17 @@ const CLEARINGS: Array[Rect2] = [
 	Rect2(5070, -101, 760, 552), Rect2(6310, -422, 800, 588),
 	Rect2(7535, -258, 820, 620),
 ]
+## Where each fight reward appears, in order: outpost record, three recipes,
+## seal, signed order, and the Ruins entry.
+const REWARD_SPOTS: Array[Vector2] = [
+	Vector2(905, 80), Vector2(2140, -94), Vector2(3420, 123), Vector2(4680, -55),
+	Vector2(5940, 83), Vector2(7190, -78), Vector2(8500, -22),
+]
+## Set-dressed areas that trees and undergrowth stay out of.
+const LANDMARKS: Array[Rect2] = [
+	Rect2(-640, -60, 360, 90), Rect2(-640, 230, 420, 170), Rect2(-200, -260, 300, 160),
+	Rect2(680, -140, 450, 260),
+]
 
 
 static func trail_y(x: float) -> float:

@@ -17,7 +17,7 @@ The game has three chapters in order: **Village → Forest → Lightkeeper’s R
 
 - [x] Put Aren and a Thornbound in a small test area with a plain floor. Offer this as the first game-window review.
 - [x] Keep movement, mouse aim, sword, Light Shot, Lantern Pulse, and their existing rules and sounds. Fit hitboxes and projectile origins to the new sprites. Keep the enemy roster and signature behaviors.
-- [ ] Check that Aren’s feet determine where he stands and that attacks line up with what the player sees. Add each remaining enemy to the test area and check that its wind-up and danger area are readable at the new scale.
+- [x] Check that Aren’s feet determine where he stands and that attacks line up with what the player sees. Add each remaining enemy to the test area and check that its wind-up and danger area are readable at the new scale.
 - [x] Run headless checks for attacks, damage, cooldowns, drops, and enemy behavior. Wait for the user’s visual feedback before finalizing the scale and animations.
 
 ## 3. Chapter 2 — Forest

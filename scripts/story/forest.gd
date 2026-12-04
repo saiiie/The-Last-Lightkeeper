@@ -43,16 +43,16 @@ func _ready() -> void:
 	var environment := ENVIRONMENT.new()
 	environment.name = "ForestEnvironment"
 	add_child(environment)
-	_add_reward(Vector2(905, 80), "Read the outpost record", _read_outpost, OUTPOST)
-	_add_reward(Vector2(2140, -94), "Read the Lantern Tonic recipe",
+	_add_reward(ROUTE.REWARD_SPOTS[0], "Read the outpost record", _read_outpost, OUTPOST)
+	_add_reward(ROUTE.REWARD_SPOTS[1], "Read the Lantern Tonic recipe",
 		_read_recipe.bind(RECIPES.Kind.LANTERN), LANTERN_PAGE)
-	_add_reward(Vector2(3420, 123), "Read the Bramble Brew recipe",
+	_add_reward(ROUTE.REWARD_SPOTS[2], "Read the Bramble Brew recipe",
 		_read_recipe.bind(RECIPES.Kind.BRAMBLE), BRAMBLE_PAGE)
-	_add_reward(Vector2(4680, -55), "Read the Speed Tonic recipe",
+	_add_reward(ROUTE.REWARD_SPOTS[3], "Read the Speed Tonic recipe",
 		_read_recipe.bind(RECIPES.Kind.SPEED), SPEED_PAGE)
-	_add_reward(Vector2(5940, 83), "Inspect the Lightkeeper seal", _take_seal, SEAL)
-	_add_reward(Vector2(7190, -78), "Read the signed order", _read_order, ORDER)
-	_add_reward(Vector2(8500, -22), "Open the Ruins", _leave_forest)
+	_add_reward(ROUTE.REWARD_SPOTS[4], "Inspect the Lightkeeper seal", _take_seal, SEAL)
+	_add_reward(ROUTE.REWARD_SPOTS[5], "Read the signed order", _read_order, ORDER)
+	_add_reward(ROUTE.REWARD_SPOTS[6], "Open the Ruins", _leave_forest)
 	_add_gate()
 
 
