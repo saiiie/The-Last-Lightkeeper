@@ -314,3 +314,9 @@ func set_controls_enabled(enabled: bool) -> void:
 	_controls_enabled = enabled
 	if not enabled:
 		velocity = Vector2.ZERO
+
+
+## Where Aren's lantern is drawn right now, relative to his feet.
+func lantern_point() -> Vector2:
+	var anchor: Vector2 = LANTERN_ANCHORS[_art._facing]
+	return (anchor + _art.offset) * _art.scale

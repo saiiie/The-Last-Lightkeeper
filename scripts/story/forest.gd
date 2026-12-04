@@ -12,6 +12,8 @@ const ROUTE := preload("res://scripts/story/forest_route.gd")
 const REWARD_SIZE := 1.3
 const FOREST_DARKNESS := Color(0.12, 0.14, 0.2)
 const LANTERN_LIGHT := Color(0.62, 0.82, 1.0)
+## Light radius is about 128 px times this.
+const LANTERN_REACH := 1.25
 const THORNBOUND := preload("res://scenes/enemies/thornbound.tscn")
 const MOTH := preload("res://scenes/enemies/moth.tscn")
 const GOLEM := preload("res://scenes/enemies/golem.tscn")
@@ -38,6 +40,7 @@ var _living := 0
 var _rewards: Array[Dictionary] = []
 var _gate := StaticBody2D.new()
 var _landmarks: Node
+var _lantern: PointLight2D
 
 
 func _ready() -> void:
@@ -84,6 +87,7 @@ func default_prompt() -> String:
 
 func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
+	_lantern.position = player.lantern_point()
 	if _music == null or dialogue.is_showing() or _stage >= GROUPS.size():
 		return
 	if _state == StageState.APPROACH and player.position.x >= ROUTE.CLEARINGS[_stage].position.x:
@@ -195,10 +199,10 @@ func _add_lighting() -> void:
 	darkness.name = "Darkness"
 	darkness.color = FOREST_DARKNESS
 	add_child(darkness)
-	var lantern := _light(LANTERN_LIGHT, 2.6, 1.25)
-	lantern.name = "LanternLight"
-	lantern.position = Vector2(0, -34)
-	player.add_child(lantern)
+	_lantern = _light(LANTERN_LIGHT, LANTERN_REACH, 1.4)
+	_lantern.name = "LanternLight"
+	_lantern.position = player.lantern_point()
+	player.add_child(_lantern)
 
 
 func _light(color: Color, reach: float, energy: float) -> PointLight2D:
