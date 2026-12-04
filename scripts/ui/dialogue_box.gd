@@ -8,6 +8,23 @@ const FRAME_BOTTOM := -31.0
 const FRAME := preload("res://scenes/ui/slate_frame.tres")
 const VOICE_PORTRAIT := preload("res://assets/ui/dialogue/Voice-Portrait.tres")
 const LINES := preload("res://scripts/ui/dialogue_lines.gd")
+const VOICES := {
+	"Aren": preload("res://assets/audio/voices/Voice-Aren.wav"),
+	"Mira": preload("res://assets/audio/voices/Voice-Mira.wav"),
+	"Young Mira": preload("res://assets/audio/voices/Voice-Young-Mira.wav"),
+	"Eva": preload("res://assets/audio/voices/Voice-Eva.wav"),
+	"Herbalist": preload("res://assets/audio/voices/Voice-Herbalist.wav"),
+	"Voice": preload("res://assets/audio/voices/Voice-Voice.wav"),
+}
+const ADVANCE_SOUND := preload("res://assets/audio/Dialogue-Advance.wav")
+## Vaela speaks through a choir swell, with a chime on each word, instead of voice blips.
+const VAELA_CHOIR := preload("res://assets/audio/voices/Vaela-Choir.wav")
+const VAELA_CHIME := preload("res://assets/audio/voices/Vaela-Chime.wav")
+const CHOIR_DB := -13.0
+const CHIME_PITCHES := [0.667, 0.749, 0.841, 1.0, 1.122]  # D-major pentatonic around A5
+## Letters revealed per second, and how many letters pass between voice blips.
+const REVEAL_SPEED := 48.0
+const LETTERS_PER_BLIP := 3
 const PORTRAITS := {
 	"Mira": preload("res://assets/story/Mira-Portrait.png"),
 	"Herbalist": preload("res://assets/story/Herbalist-Portrait.png"),
@@ -29,10 +46,34 @@ var _body := Label.new()
 var _page_hint := Label.new()
 var _portrait := TextureRect.new()
 var _bounce: Tween
+var _revealed := 0.0
+var _letters_since_blip := 0
+var _voice := AudioStreamPlayer.new()
+var _advance_sound := AudioStreamPlayer.new()
+var _choir := AudioStreamPlayer.new()
+var _chime := AudioStreamPlayer.new()
+var _choir_fade: Tween
+var _divine := false
 
 
 func _ready() -> void:
 	layer = 3
+	AudioSettings.ensure()
+	_voice.bus = AudioSettings.VOICE
+	_voice.volume_db = -11.0
+	add_child(_voice)
+	_advance_sound.stream = ADVANCE_SOUND
+	_advance_sound.bus = AudioSettings.SFX
+	_advance_sound.volume_db = -14.0
+	add_child(_advance_sound)
+	_choir.stream = VAELA_CHOIR
+	_choir.bus = AudioSettings.DIVINE
+	add_child(_choir)
+	_chime.stream = VAELA_CHIME
+	_chime.bus = AudioSettings.DIVINE
+	_chime.volume_db = -18.0
+	_chime.max_polyphony = 4
+	add_child(_chime)
 	var root := Control.new()
 	add_child(root)
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -101,22 +142,65 @@ func is_showing() -> bool:
 func clear() -> void:
 	blocking = false
 	_frame.hide()
+	_fade_choir_out()
 
 
 func _input(event: InputEvent) -> void:
-	if not blocking or event.is_echo():
+	if not is_showing() or event.is_echo():
 		return
-	if event.is_action_pressed("dialogue_continue"):
+	var clicked: bool = event is InputEventMouseButton and event.pressed \
+			and event.button_index == MOUSE_BUTTON_LEFT
+	if not (clicked or event.is_action_pressed("dialogue_continue")):
+		return
+	var waits_for_player := blocking or GameSettings.dialogue_multiplier() == 0.0
+	# Auto dialogue plays during gameplay: only take the press while typing, so it can skip the reveal.
+	if waits_for_player or _is_revealing():
 		get_viewport().set_input_as_handled()
-		_advance.call_deferred(true)
+		_advance_sound.play()
+		if _is_revealing():
+			_body.visible_characters = -1
+		else:
+			_advance.call_deferred(true)
 
 
 func _process(delta: float) -> void:
-	if not is_showing() or blocking:
+	if not is_showing():
+		return
+	if _is_revealing():
+		_reveal(delta)
+		return
+	if blocking or GameSettings.dialogue_multiplier() == 0.0:
 		return
 	_time_left -= delta
 	if _time_left <= 0.0:
 		_advance()
+
+
+func _is_revealing() -> bool:
+	return _body.visible_characters >= 0 and _body.visible_characters < _body.get_total_character_count()
+
+
+## Types the line out, with a blip of the speaker's voice every few letters.
+func _reveal(delta: float) -> void:
+	_revealed += delta * REVEAL_SPEED
+	var target := mini(int(_revealed), _body.get_total_character_count())
+	while _body.visible_characters < target:
+		var index := _body.visible_characters
+		var letter := _body.text[index]
+		_body.visible_characters += 1
+		if _divine:
+			# Ring a chime as each word begins.
+			if letter != " " and (index == 0 or _body.text[index - 1] == " "):
+				_chime.pitch_scale = CHIME_PITCHES.pick_random()
+				_chime.play()
+		elif letter.is_valid_identifier() or letter.is_valid_int():
+			_letters_since_blip += 1
+			if _letters_since_blip >= LETTERS_PER_BLIP and _voice.stream != null:
+				_letters_since_blip = 0
+				_voice.pitch_scale = randf_range(0.92, 1.08)
+				_voice.play()
+	if not _is_revealing():
+		_body.visible_characters = -1
 
 
 func _advance(manual := false) -> void:
@@ -139,7 +223,17 @@ func _show_line() -> void:
 	_speaker.text = "The Voice" if who == "Voice" else who
 	_speaker.visible = not who.is_empty()
 	_body.text = _lines[_index][1]
-	_page_hint.visible = blocking
+	_body.visible_characters = 0
+	_revealed = 0.0
+	_letters_since_blip = LETTERS_PER_BLIP - 1
+	_voice.stream = VOICES.get(who)
+	_divine = who == "Vaela"
+	if _divine:
+		_swell_choir()
+	else:
+		_fade_choir_out()
+	_page_hint.text = GameSettings.key_name("dialogue_continue") + "   Continue"
+	_page_hint.visible = blocking or GameSettings.dialogue_multiplier() == 0.0
 	_portrait.texture = PORTRAITS.get(who)
 	_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if who in ["Aren", "Mira", "Herbalist"] else CanvasItem.TEXTURE_FILTER_PARENT_NODE
 	_portrait.visible = _portrait.texture != null
@@ -154,10 +248,29 @@ func _show_line() -> void:
 		portrait_height *= float(VOICE_PORTRAIT.get_height()) / VOICE_PORTRAIT.get_width()
 	_portrait.offset_top = 7.0 - portrait_height
 	_portrait.offset_bottom = 7.0
-	_time_left = clampf(1.1 + _body.text.length() * 0.035, 2.2, 6.0)
+	_time_left = clampf(1.1 + _body.text.length() * 0.035, 2.2, 6.0) * GameSettings.dialogue_multiplier()
 	if _bounce != null:
 		_bounce.kill()
 	_portrait.pivot_offset = Vector2(portrait_size * 0.5, portrait_height - 7.0)
 	_portrait.scale = Vector2(0.96, 1.04)
 	_bounce = create_tween()
 	_bounce.tween_property(_portrait, "scale", Vector2.ONE, 0.32).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+func _swell_choir() -> void:
+	if _choir_fade != null:
+		_choir_fade.kill()
+	_choir.volume_db = -40.0
+	_choir.play()
+	_choir_fade = create_tween()
+	_choir_fade.tween_property(_choir, "volume_db", CHOIR_DB, 0.5).set_trans(Tween.TRANS_SINE)
+
+
+func _fade_choir_out() -> void:
+	if not _choir.playing:
+		return
+	if _choir_fade != null:
+		_choir_fade.kill()
+	_choir_fade = create_tween()
+	_choir_fade.tween_property(_choir, "volume_db", -40.0, 0.8).set_trans(Tween.TRANS_SINE)
+	_choir_fade.tween_callback(_choir.stop)
