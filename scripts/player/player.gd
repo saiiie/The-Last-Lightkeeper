@@ -28,6 +28,10 @@ const HURT_SOUND := preload("res://assets/audio/Aren-Hurt.wav")
 const IMPACT_SOUND := preload("res://assets/audio/Combat-Impact.wav")
 ## Quiets Aren's own grunt so the attacker's hit sound leads.
 const HURT_UNDER_HIT_DB := -6.0
+const FOOTSTEPS := preload("res://scripts/combat/footsteps.gd")
+## Steps land on the run cycle's two foot-down frames.
+const STEP_FRAMES := [0, 2]
+const STEP_DB := -32.0
 const HIT_FLASH := preload("res://assets/effects/FX-Hit.png")
 const PULSE_TEXTURE := preload("res://assets/effects/FX-Lantern-Pulse.png")
 const SWORD_ARC := preload("res://assets/effects/FX-Sword-Arc.png")
@@ -63,6 +67,8 @@ var shards: int = 0
 var allowed_ability := Ability.ALL
 var pulse_cooldown_remaining: float = 0.0
 var _hit_sound: AudioStream
+var _step_frame := -1
+var _footsteps := FOOTSTEPS.new()
 var pulse_cooldown_total: float = PULSE_COOLDOWN
 var _controls_enabled: bool = true
 var _melee_remaining: float = 0.0
@@ -312,6 +318,7 @@ func reset_potion_pose() -> void:
 func _process(_delta: float) -> void:
 	var clip := _art._clip
 	var pose := _art.frame
+	_update_footsteps(clip, pose)
 	_held_potion.visible = (_art._action == "Throw" and pose < 2) or (_art._action == "Drink" and pose < 3)
 	if not _held_potion.visible:
 		return
@@ -350,3 +357,15 @@ func _next_slash_sound() -> AudioStream:
 		pick += 1
 	_last_slash = pick
 	return SLASH_SOUNDS[pick]
+
+
+func _update_footsteps(clip: String, pose: int) -> void:
+	var running := clip == "Run" and _art._action.is_empty()
+	if not running:
+		_step_frame = -1
+		return
+	if pose == _step_frame:
+		return
+	_step_frame = pose
+	if pose in STEP_FRAMES:
+		_footsteps.step(self, STEP_DB)

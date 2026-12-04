@@ -1,7 +1,7 @@
 extends RefCounted
 
 
-static func play(source: Node2D, stream: AudioStream, world_position: Vector2, volume_db := 0.0) -> void:
+static func play(source: Node2D, stream: AudioStream, world_position: Vector2, volume_db := 0.0, pitch := 1.0) -> void:
 	if DisplayServer.get_name() == "headless":
 		return
 	var tree := source.get_tree()
@@ -9,6 +9,7 @@ static func play(source: Node2D, stream: AudioStream, world_position: Vector2, v
 	var sound := AudioStreamPlayer2D.new()
 	sound.stream = stream
 	sound.volume_db = volume_db
+	sound.pitch_scale = pitch
 	AudioSettings.ensure()
 	sound.bus = AudioSettings.SFX
 	sound.top_level = true
