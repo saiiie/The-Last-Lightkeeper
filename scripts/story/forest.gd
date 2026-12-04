@@ -9,11 +9,9 @@ const SEAL := preload("res://assets/story/Lightkeeper-Seal.png")
 const ORDER := preload("res://assets/story/Signed-Order.png")
 const ENVIRONMENT := preload("res://scripts/story/forest_environment.gd")
 const ROUTE := preload("res://scripts/story/forest_route.gd")
-const BRAMBLE := preload("res://assets/environment/forest/undergrowth/Bramble.png")
 const REWARD_SIZE := 1.3
-const FOREST_DARKNESS := Color(0.2, 0.23, 0.31)
-const LANTERN_LIGHT := Color(1.0, 0.86, 0.6)
-const REWARD_LIGHT := Color(0.95, 0.85, 0.65)
+const FOREST_DARKNESS := Color(0.12, 0.14, 0.2)
+const LANTERN_LIGHT := Color(0.62, 0.82, 1.0)
 const THORNBOUND := preload("res://scenes/enemies/thornbound.tscn")
 const MOTH := preload("res://scenes/enemies/moth.tscn")
 const GOLEM := preload("res://scenes/enemies/golem.tscn")
@@ -39,7 +37,6 @@ var _state := StageState.APPROACH
 var _living := 0
 var _rewards: Array[Dictionary] = []
 var _gate := StaticBody2D.new()
-var _gate_tween: Tween
 var _landmarks: Node
 
 
@@ -105,41 +102,19 @@ func _add_reward(at: Vector2, prompt: String, action: Callable, art: Texture2D =
 func _add_gate() -> void:
 	_gate.name = "ForestGate"
 	_gate.collision_mask = 0
-	_gate.y_sort_enabled = true
 	var line := SegmentShape2D.new()
 	line.a = Vector2(0.0, ROUTE.BOUNDS.position.y - 32.0)
 	line.b = Vector2(0.0, ROUTE.BOUNDS.end.y + 32.0)
 	var collider := CollisionShape2D.new()
 	collider.shape = line
 	_gate.add_child(collider)
-
-	# A wall of thorns grows across the trail until the clearing's reward is claimed.
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 2207
-	var y := ROUTE.BOUNDS.position.y
-	while y <= ROUTE.BOUNDS.end.y + 40.0:
-		var thorns := Sprite2D.new()
-		thorns.texture = BRAMBLE
-		thorns.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		thorns.offset.y = -BRAMBLE.get_height() * 0.5
-		thorns.position = Vector2(rng.randf_range(-20.0, 20.0), y)
-		thorns.scale = Vector2.ONE * rng.randf_range(2.4, 2.9)
-		thorns.flip_h = rng.randf() < 0.5
-		thorns.modulate = Color(0.78, 0.82, 0.78)
-		_gate.add_child(thorns)
-		y += rng.randf_range(48.0, 62.0)
 	_gate.position.x = ROUTE.CLEARINGS[0].end.x + 32.0
 	add_child(_gate)
 
 
-## The thorns wither, then regrow at the next stop along the trail.
+## An invisible barrier keeps Aren from going on until the current task is done.
 func _move_gate(x: float) -> void:
-	if _gate_tween != null:
-		_gate_tween.kill()
-	_gate_tween = _gate.create_tween()
-	_gate_tween.tween_property(_gate, "modulate", Color(0.45, 0.32, 0.22, 0.0), 0.7)
-	_gate_tween.tween_callback(func() -> void: _gate.position.x = x)
-	_gate_tween.tween_property(_gate, "modulate", Color.WHITE, 0.5)
+	_gate.position.x = x
 
 
 func _start_fight() -> void:
@@ -214,22 +189,16 @@ func _leave_forest() -> void:
 	advanced.emit("ruins")
 
 
-## The woods are dark; Aren's lantern is the main light, with a few warm
-## lights left at the outpost and on each reward.
+## The woods are dark; Aren's blue lantern is the only light.
 func _add_lighting() -> void:
 	var darkness := CanvasModulate.new()
 	darkness.name = "Darkness"
 	darkness.color = FOREST_DARKNESS
 	add_child(darkness)
-	var lantern := _light(LANTERN_LIGHT, 2.6, 1.15)
+	var lantern := _light(LANTERN_LIGHT, 2.6, 1.25)
 	lantern.name = "LanternLight"
 	lantern.position = Vector2(0, -34)
 	player.add_child(lantern)
-	var outpost_lamp := _light(LANTERN_LIGHT, 1.1, 0.8)
-	outpost_lamp.position = ROUTE.REWARD_SPOTS[0] + Vector2(-60, -90)
-	add_child(outpost_lamp)
-	for spot: Dictionary in _rewards:
-		spot.object.add_child(_light(REWARD_LIGHT, 0.7, 0.7))
 
 
 func _light(color: Color, reach: float, energy: float) -> PointLight2D:

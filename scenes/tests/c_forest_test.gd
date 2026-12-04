@@ -37,9 +37,10 @@ func _ready() -> void:
 	_check(forest.get_node_or_null("Darkness") is CanvasModulate, "forest is dark")
 	_check(forest.get_node_or_null("Player/LanternLight") is PointLight2D, "Aren's lantern lights the way")
 	var gate := forest.get_node("ForestGate")
-	var thorns := gate.get_children().filter(func(child: Node) -> bool: return child is Sprite2D)
-	var glowing := gate.get_children().filter(func(child: Node) -> bool: return child is ColorRect)
-	_check(thorns.size() > 15 and glowing.is_empty(), "the gate is a bramble wall, not a glowing line")
+	var visible_parts := gate.get_children().filter(func(child: Node) -> bool: return child is CanvasItem and not child is CollisionShape2D)
+	_check(visible_parts.is_empty(), "the gate is invisible")
+	var lights := forest.find_children("*", "PointLight2D", true, false)
+	_check(lights.size() == 1, "the lantern is the only light (found %d)" % lights.size())
 	if _failures == 0:
 		print("C1 Forest dressing checks passed")
 	get_tree().quit(0 if _failures == 0 else 1)

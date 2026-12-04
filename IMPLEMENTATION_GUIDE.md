@@ -26,9 +26,9 @@ The Village is approved. Start from the existing west-to-east Forest in **Forest
 
 - [x] **Route and atmosphere.** The long, winding trail has seven encounter clearings, trees and undergrowth, and light that grows darker and mistier toward the Ruins. The entry and exit trails are visible past the collision boundaries.
 - [x] **Encounters and rewards.** Fights gate the outpost record, Lantern Tonic, Bramble Brew, Speed Tonic, Lightkeeper seal, signed order, and Ruins entry in that order. The existing enemies, recipes, and drops are wired up.
-- [ ] **Dress the Village-side entrance.** Place weathered fences, old house foundations, scattered timber and masonry, and a broken route marker. Keep the trail and first clearing open.
-- [ ] **Build the collapsed outpost.** Add broken walls or roof remnants, fallen beams, and rubble. Place the existing record in an easy-to-spot location reached after the first fight.
-- [ ] **Dress the reward stops.** Give the recipe pages, seal, and signed order readable surfaces such as a crate, shelf, or stone ledge. Keep space to gather drops, read, and prepare potions before the next fight.
+- [x] **Dress the Village-side entrance.** Place weathered fences, old house foundations, scattered timber and masonry, and a broken route marker. Keep the trail and first clearing open.
+- [x] **Build the collapsed outpost.** Add broken walls or roof remnants, fallen beams, and rubble. Place the existing record in an easy-to-spot location reached after the first fight.
+- [x] **Dress the reward stops.** Give the recipe pages, seal, and signed order readable surfaces such as a crate, shelf, or stone ledge. Keep space to gather drops, read, and prepare potions before the next fight.
 - [ ] **Finish the Forest side of the Ruins entrance.** Add cracked paving, mossy stone markers, and a sealed threshold that matches the Chapter 3 entrance. Use the existing gate after the final fight and the seal and order reveals.
 - [ ] **Verify progression after dressing.** Recheck all seven fight gates, three recipe unlocks, both collision boundaries, and the transition into the Ruins. Verify that a Forest retry resets encounter and clue state consistently and that chapter travel carries Aren’s health and inventory forward.
 - [ ] **Review a full Forest run in the game window.** Check walking time between fights, enemy difficulty, availability of drops, and visibility of warnings and clues in the darker areas. Adjust the clearings or encounters based on that review.
