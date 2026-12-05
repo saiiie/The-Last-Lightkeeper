@@ -40,18 +40,22 @@ var _wave_center := Vector2.ZERO
 var _wave_gap_angle := 0.0
 var _wave_radius := 0.0
 var _wave_hit := false
+var _ground_warning := Node2D.new()
 var _halo_charge := Node2D.new()
 
 
 func _ready() -> void:
 	super._ready()
+	_ground_warning.z_index = 2
+	add_child(_ground_warning)
+	_ground_warning.draw.connect(_draw_ground_warning)
 	add_child(_halo_charge)
 	_halo_charge.draw.connect(_draw_halo_charge)
 
 
 func _physics_process(delta: float) -> void:
 	_update_wave(delta, _target if is_instance_valid(_target) else null)
-	queue_redraw()
+	_ground_warning.queue_redraw()
 	_halo_charge.queue_redraw()
 	super._physics_process(delta)
 
@@ -217,25 +221,26 @@ func _update_wave(delta: float, target: Node2D) -> void:
 		_wave_radius = 0.0
 
 
-func _draw() -> void:
+func _draw_ground_warning() -> void:
 	if _wave_radius > 0.0:
 		var start := _wave_gap_angle + GAP_HALF_ANGLE
 		var finish := _wave_gap_angle + TAU - GAP_HALF_ANGLE
-		draw_arc(to_local(_wave_center), _wave_radius, start, finish, 34, FILL, WAVE_WIDTH * 2.0)
-		draw_arc(to_local(_wave_center), _wave_radius, start, finish, 34, EDGE, 4.0)
+		var center := to_local(_wave_center)
+		_ground_warning.draw_arc(center, _wave_radius, start, finish, 34, FILL, WAVE_WIDTH * 2.0)
+		_ground_warning.draw_arc(center, _wave_radius, start, finish, 34, EDGE, 4.0)
 
 	match _attack:
 		Attack.VOLLEY:
 			var spread := FOLLOWUP if _second_volley else SPREAD
 			for angle: float in spread:
-				ATTACK_WARNING.lane(self, _aim.rotated(deg_to_rad(angle)), 445.0)
+				ATTACK_WARNING.lane(_ground_warning, _aim.rotated(deg_to_rad(angle)), 445.0)
 		Attack.KEYSTONE:
 			_draw_impact_warning(_slam_center, KEYSTONE_RADIUS, _windup <= KEYSTONE_LOCK)
 		Attack.SWEEP:
 			var angle := _aim.angle()
-			ATTACK_WARNING.arc(self, Vector2.ZERO, SWEEP_RADIUS, angle - SWEEP_ARC, angle + SWEEP_ARC)
-			ATTACK_WARNING.line(self, Vector2.ZERO, _aim.rotated(-SWEEP_ARC) * SWEEP_RADIUS)
-			ATTACK_WARNING.line(self, Vector2.ZERO, _aim.rotated(SWEEP_ARC) * SWEEP_RADIUS)
+			ATTACK_WARNING.arc(_ground_warning, Vector2.ZERO, SWEEP_RADIUS, angle - SWEEP_ARC, angle + SWEEP_ARC)
+			ATTACK_WARNING.line(_ground_warning, Vector2.ZERO, _aim.rotated(-SWEEP_ARC) * SWEEP_RADIUS)
+			ATTACK_WARNING.line(_ground_warning, Vector2.ZERO, _aim.rotated(SWEEP_ARC) * SWEEP_RADIUS)
 		Attack.FINALE:
 			for index in range(_finale_index, _finale_centers.size()):
 				_draw_impact_warning(_finale_centers[index], FINALE_RADIUS, index == _finale_index)
@@ -253,7 +258,7 @@ func _draw_halo_charge() -> void:
 
 func _draw_impact_warning(at: Vector2, radius: float, imminent: bool) -> void:
 	var center := to_local(at)
-	ATTACK_WARNING.arc(self, center, radius, 0.0, TAU, imminent)
+	ATTACK_WARNING.arc(_ground_warning, center, radius, 0.0, TAU, imminent)
 	if imminent:
 		var height := lerpf(24.0, 147.0, clampf(_windup / KEYSTONE_LOCK, 0.0, 1.0))
-		draw_texture_rect(STONE, Rect2(center + Vector2(-24, -height - 24), Vector2(48, 48)), false)
+		_ground_warning.draw_texture_rect(STONE, Rect2(center + Vector2(-24, -height - 24), Vector2(48, 48)), false)

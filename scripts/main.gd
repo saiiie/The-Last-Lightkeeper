@@ -111,17 +111,18 @@ func _on_vaela_defeated(_at: Vector2) -> void:
 		victory.show_victory("Vaela defeated", "Replay the fight or return to the menu.")
 
 
-func _start_run() -> void:
+func _start_run(checkpoint := {}) -> void:
 	_audio.reset_music()
 	_run_active = true
 	world.show()
 	world.process_mode = Node.PROCESS_MODE_INHERIT
 	player.set_controls_enabled(true)
 	if world.has_signal("advanced"):
-		if not _chapter_inventory.is_empty():
-			player.current_health = _chapter_inventory.health
-			player.add_shards(_chapter_inventory.shards)
-			player.alchemy.restore_state(_chapter_inventory.alchemy)
+		var inventory := _chapter_inventory if checkpoint.is_empty() else checkpoint
+		if not inventory.is_empty():
+			player.current_health = inventory.health
+			player.add_shards(inventory.shards)
+			player.alchemy.restore_state(inventory.alchemy)
 		world.begin(hud, _audio)
 	else:
 		# The combat test arenas supply ingredients for trying all four recipes.
@@ -157,11 +158,16 @@ func _stop_run() -> void:
 func _reset_run(restart: bool) -> void:
 	if not defeat.visible and not victory.visible:
 		return
+	var checkpoint := {}
+	if restart and defeat.visible and _selected_world == RUINS:
+		checkpoint = world.retry_checkpoint()
 	defeat.hide()
 	victory.hide()
 	_replace_world(_selected_world if restart else GAME_WORLD)
 	if restart:
-		_start_run()
+		if not checkpoint.is_empty():
+			world.restore_checkpoint(checkpoint)
+		_start_run(checkpoint)
 	else:
 		hud.hide()
 		menu.show_menu()
