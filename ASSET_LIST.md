@@ -59,7 +59,7 @@ The Forest runs west to east from the Village entrance to the Lightkeeper’s Ru
 - [x] **Undergrowth.** Ferns, brambles, fallen logs, stumps, exposed roots, and mossy rocks. Shared semi-tall grass and blue, violet, and yellow wildflowers are also in use.
 - [x] **Lighting and mist.** Warmer light near the Village gradually gives way to cooler, darker ground and trees. Drifting mist thickens toward the Ruins.
 - [x] **Existing clue and pickup art.** Placed the outpost record, Lantern Tonic page, Bramble Brew page, Speed Tonic page, Lightkeeper seal, and signed order. Herbs and Light Shards are available along the route and after fights.
-- [x] **Encounter progression.** A fight precedes the outpost record, each of the three recipes, the seal, the signed order, and the Ruins entry. The sequence starts with one Thornbound and builds to a group of four with a Golem, a Moth, and two Thornbound.
+- [x] **Encounter progression.** Seven single-wave fights gate the outpost record, the three recipes, the seal, the signed order, and the Ruins entry. The sequence starts with two Thornbound and ends with two Moths and three Golems.
 
 #### Still to make or review
 
