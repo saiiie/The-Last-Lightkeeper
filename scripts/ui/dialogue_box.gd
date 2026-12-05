@@ -6,7 +6,7 @@ signal manually_advanced
 const FRAME_TOP := -201.0
 const FRAME_BOTTOM := -31.0
 const FRAME := preload("res://scenes/ui/slate_frame.tres")
-const VOICE_PORTRAIT := preload("res://assets/ui/dialogue/Voice-Portrait.tres")
+const VAELA_PORTRAIT := preload("res://assets/ui/dialogue/Vaela-Portrait.png")
 const LINES := preload("res://scripts/ui/dialogue_lines.gd")
 const EVA_VOICE := preload("res://assets/audio/voices/Voice-Eva.wav")
 const VOICES := {
@@ -42,8 +42,8 @@ const PORTRAITS := {
 	"Mira": preload("res://assets/story/Mira-Portrait.png"),
 	"Herbalist": preload("res://assets/story/Herbalist-Portrait.png"),
 	"Aren": preload("res://assets/ui/dialogue/Aren-Portrait.png"),
-	"Voice": VOICE_PORTRAIT,
-	"Vaela": preload("res://assets/ui/dialogue/Vaela-Portrait.png"),
+	"Voice": VAELA_PORTRAIT,
+	"Vaela": VAELA_PORTRAIT,
 	"Eva": preload("res://assets/ui/dialogue/Eva-Portrait.png"),
 	"Young Mira": preload("res://assets/ui/dialogue/Young-Mira-Portrait.png"),
 }
@@ -256,7 +256,7 @@ func _show_line() -> void:
 	_page_hint.text = GameSettings.key_name("dialogue_continue") + "   Continue"
 	_page_hint.visible = blocking or GameSettings.dialogue_multiplier() == 0.0
 	_portrait.texture = PORTRAITS.get(who)
-	_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if who in ["Aren", "Mira", "Herbalist", "Vaela"] else CanvasItem.TEXTURE_FILTER_PARENT_NODE
+	_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if who in ["Aren", "Mira", "Herbalist", "Vaela", "Voice", "Eva", "Young Mira"] else CanvasItem.TEXTURE_FILTER_PARENT_NODE
 	_portrait.visible = _portrait.texture != null
 	var portrait_size := 164.0 if blocking else 104.0
 	var side := 0.0 if who == "Aren" or who == "Eva" else 1.0
@@ -264,15 +264,12 @@ func _show_line() -> void:
 	_portrait.anchor_right = side
 	_portrait.offset_left = 26.0 if side == 0.0 else -portrait_size - 26.0
 	_portrait.offset_right = _portrait.offset_left + portrait_size
-	var portrait_height := portrait_size
-	if _portrait.texture == VOICE_PORTRAIT:
-		portrait_height *= float(VOICE_PORTRAIT.get_height()) / VOICE_PORTRAIT.get_width()
-	_portrait.offset_top = 7.0 - portrait_height
+	_portrait.offset_top = 7.0 - portrait_size
 	_portrait.offset_bottom = 7.0
 	_time_left = clampf(1.1 + _body.text.length() * 0.035, 2.2, 6.0) * GameSettings.dialogue_multiplier()
 	if _bounce != null:
 		_bounce.kill()
-	_portrait.pivot_offset = Vector2(portrait_size * 0.5, portrait_height - 7.0)
+	_portrait.pivot_offset = Vector2(portrait_size * 0.5, portrait_size - 7.0)
 	_portrait.scale = Vector2(0.96, 1.04)
 	_bounce = create_tween()
 	_bounce.tween_property(_portrait, "scale", Vector2.ONE, 0.32).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)

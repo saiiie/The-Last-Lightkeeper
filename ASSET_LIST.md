@@ -76,17 +76,25 @@ Use the [Ruins map sketch](design/map-sketches/lightkeepers-ruins.png) as the st
 - [x] **Clue props and first placement.** The inscription, Eva Fen’s ledger, and Aren’s note by a spent lantern are placed with interactions in the [Ruins clue preview](scripts/story/ruins.gd).
 - [x] **Vaela art and attacks.** The towering sprite, broken stone halo, hover, defeat animation, and attack effects are available in **Test Vaela**.
 - [x] **Shared gameplay assets.** Reuse Aren, potion icons and effects, Light Shards, and attack warnings.
+- [x] **Flagstone and floor edge sprites.** Intact, cracked, and worn flagstone tiles, a damaged edge, and floor trim in [the Ruins asset folder](assets/environment/ruins).
+- [x] **Stone wall sprites.** Straight walls on both axes, inside and outside corners in four orientations, four broken ends, and two exposed foundation pieces in [the Ruins asset folder](assets/environment/ruins).
+- [x] **Architecture sprites.** Passage and chamber arches and thresholds, an intact pillar, and tall and low snapped columns.
+- [x] **Rubble and entrance vegetation sprites.** Two variants each of loose stones, fallen blocks, sparse moss, and roots, plus small and large rubble piles.
+- [x] **Clue settings.** The inscription has a wall mount, Eva Fen’s ledger rests on a lectern, and Aren’s note and spent lantern sit in a stone alcove.
+- [x] **Ruins Preview.** The main menu opens the dressed chapter directly for visual review of the route, clue settings, and chamber.
+- [x] **Checkpoint and chamber sprites.** A checkpoint marker near Aren’s note with available and activated art, a carved chamber arch, and a dark octagonal arena floor.
+- [x] **Arena edge dressing.** Standing and collapsed columns, fallen blocks, and rubble along the perimeter, with clear floor in the center.
+- [x] **Fog and localized lighting.** A soft fringe follows the wall bends with rounded corner pieces. Entrance mist and localized light pools are placed around the clues, checkpoint, and chamber.
+- [x] **Beacon sprites.** Stone housing with aligned dormant, active, and released core overlays. The dormant beacon is placed in Ruins Preview. The memory-release sheet contains ten 128 × 128 frames in a five-column, two-row grid, read left to right.
 
 #### Still to make or review
 
-- [ ] **Stone floors.** Intact flagstones, cracked and worn variants, damaged edges, floor trim, and a distinct floor pattern for the final chamber.
-- [ ] **Walls and architecture.** Stone walls with inside and outside corners, broken wall ends, arches, pillars and snapped columns, thresholds, and exposed foundations.
-- [ ] **Rubble and overgrowth.** Loose stones, larger masonry piles, fallen blocks, and sparse moss or roots near the Forest entrance. Keep the main clue path and combat floor easy to read.
-- [ ] **Quiet entrance and clue spaces.** An entrance threshold that matches the Forest approach, a wall surface for the inscription, a lectern or shelf for Eva’s ledger, and a sheltered spot for Aren’s note.
-- [ ] **Preparation and retry point.** An identifiable checkpoint near Aren’s note, with art for its available and activated states if the final checkpoint design uses them. Leave space to read and prepare potions.
+- [ ] **Review the dressed floors and walls.** Check the floor transitions, wall joins, and chamber floor contrast in Ruins Preview.
+- [ ] **Review the architecture, rubble, and vegetation.** Check prop placement near the entrance and chamber edges and keep the clue route and combat floor clear.
+- [ ] **Preparation and retry point.** Connect the checkpoint marker to activation and retry behavior. Leave space to read and prepare potions.
 - [ ] **Vaela’s chamber.** A wide stone arena with a recognizable entry, room to dodge, and rubble and pillars concentrated toward the edges. Check that the floor keeps Vaela’s warnings and projectiles readable.
-- [ ] **Ruins fog and lighting.** A new fog border with bends, corners, and soft fringe for the irregular footprint. Add restrained entrance mist and light around clues, the checkpoint, and the final chamber.
-- [ ] **Beacon and ending art.** Confirm the ending before designing the beacon, its physical housing, and its final visual states. If the memory-release ending is selected, add art for the active beacon, the release effect, and the resulting state.
+- [ ] **Review the Ruins atmosphere in play.** Check the fog joins, entrance mist, localized lighting, and warning and projectile contrast once Vaela is integrated.
+- [ ] **Beacon and ending integration.** Confirm the ending, then connect the beacon interaction and the corresponding visual states and effect.
 - [ ] **Chapter integration and review.** Place the final clue spaces and checkpoint, bring the Vaela encounter into the chapter, connect the ending interaction, and verify the route from the Forest through the finale.
 
 ## Reuse from the current project

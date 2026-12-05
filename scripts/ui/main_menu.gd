@@ -8,6 +8,7 @@ signal start_requested
 signal vaela_preview_requested
 signal village_preview_requested
 signal forest_preview_requested
+signal ruins_preview_requested
 signal quit_requested
 
 @onready var _card: PanelContainer = $Backdrop/Center/Card
@@ -24,6 +25,7 @@ func _ready() -> void:
 	$Backdrop/Center/Card/Menu/TestVaela.pressed.connect(_begin_vaela_preview)
 	$Backdrop/Center/Card/Menu/VillagePreview.pressed.connect(_begin_village_preview)
 	$Backdrop/Center/Card/Menu/ForestPreview.pressed.connect(_begin_forest_preview)
+	$Backdrop/Center/Card/Menu/RuinsPreview.pressed.connect(_begin_ruins_preview)
 	$Backdrop/Center/Card/Menu/Story.pressed.connect(_show_reading_page.bind(_story))
 	$Backdrop/Center/Card/Menu/HowToPlay.pressed.connect(_show_reading_page.bind(_how_to_play))
 	$Backdrop/Center/Card/Menu/Settings.pressed.connect(_show_settings)
@@ -151,6 +153,11 @@ func _begin_village_preview() -> void:
 func _begin_forest_preview() -> void:
 	hide()
 	forest_preview_requested.emit()
+
+
+func _begin_ruins_preview() -> void:
+	hide()
+	ruins_preview_requested.emit()
 
 
 func _show_settings() -> void:

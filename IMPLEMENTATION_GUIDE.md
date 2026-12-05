@@ -35,11 +35,11 @@ The Village is approved. Start from the existing west-to-east Forest in **Forest
 
 ## 4. Chapter 3 — Lightkeeper’s Ruins
 
-The Forest currently leads into the Ruins clue preview. Vaela’s combat is available in **Test Vaela** and still needs to be connected to the chapter. Use the [Ruins map sketch](design/map-sketches/lightkeepers-ruins.png), the [Story Guide](STORY_GUIDE.md#chapter-3--lightkeepers-ruins), and the [Ruins asset checklist](ASSET_LIST.md#lightkeepers-ruins-production-list).
+The Forest leads into the playable Ruins blockout. Vaela’s combat is available in **Test Vaela** and still needs to be connected to the chapter. Use the [Ruins map sketch](design/map-sketches/lightkeepers-ruins.png), the [Story Guide](STORY_GUIDE.md#chapter-3--lightkeepers-ruins), and the [Ruins asset checklist](ASSET_LIST.md#lightkeepers-ruins-production-list).
 
 - [x] **Clue preview.** The inscription, Eva Fen’s ledger, and Aren’s note are placed and readable.
 - [x] **Boss assets and combat preview.** Vaela’s sprites, attacks, warning effects, and defeat animation are available in **Test Vaela**.
-- [ ] **Build the playable layout.** Block out the Forest threshold, quiet clue route, pre-fight preparation space, and wide final chamber. Match collision to the visible stonework and leave room to dodge.
+- [x] **Build the playable layout.** A west-to-east corridor leads from the Forest threshold past the clues, widens into a preparation space near Aren’s note, and opens into Vaela’s chamber. The visible wall outline also defines collision.
 - [ ] **Dress the route and chamber.** Place flagstones, walls, arches, pillars, and rubble. Mount the inscription, give the ledger a lectern or shelf, and place Aren’s note in a sheltered spot. Add Ruins fog and lighting that keep the route, interactables, and boss warnings legible.
 - [ ] **Implement the retry checkpoint near Aren’s note.** Decide what health, resources, clue state, and boss state the checkpoint restores. Verify that a retry returns Aren to the preparation space and resets Vaela and her attacks.
 - [ ] **Connect Vaela’s reveal and fight.** Put the reveal dialogue before combat, start the encounter in the final chamber, and connect defeat to the chapter’s ending sequence. Keep boss attacks and movement readable with the final arena art in place.

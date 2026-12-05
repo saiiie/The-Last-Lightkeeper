@@ -34,6 +34,7 @@ func _ready() -> void:
 	menu.vaela_preview_requested.connect(_start_vaela_preview)
 	menu.village_preview_requested.connect(_start_village_preview)
 	menu.forest_preview_requested.connect(_start_forest_preview)
+	menu.ruins_preview_requested.connect(_start_ruins_preview)
 	menu.quit_requested.connect(func(): get_tree().quit())
 	defeat.restart_requested.connect(_reset_run.bind(true), CONNECT_DEFERRED)
 	defeat.menu_requested.connect(_reset_run.bind(false), CONNECT_DEFERRED)
@@ -80,8 +81,18 @@ func _start_forest_preview() -> void:
 	_start_run()
 
 
+func _start_ruins_preview() -> void:
+	_chapter_inventory = {}
+	_replace_world(RUINS)
+	_start_run()
+
+
 func _advance_story(chapter: String) -> void:
 	if not _run_active:
+		return
+	if chapter == "complete":
+		_stop_run()
+		victory.show_victory("Memories released", "Vaela has fallen and the last beacon has released its memories.")
 		return
 	_chapter_inventory = {
 		"alchemy": player.alchemy.carry_state(), "health": player.current_health, "shards": player.shards,

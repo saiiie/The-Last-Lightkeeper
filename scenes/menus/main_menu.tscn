@@ -48,11 +48,11 @@ theme = ExtResource("2")
 
 [node name="Menu" type="VBoxContainer" parent="Backdrop/Center/Card"]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 5
 
 [node name="Title" type="TextureRect" parent="Backdrop/Center/Card/Menu"]
 material = SubResource("TitleGrade")
-custom_minimum_size = Vector2(0, 124)
+custom_minimum_size = Vector2(0, 110)
 layout_mode = 2
 mouse_filter = 2
 accessibility_name = "The Last Lightkeeper"
@@ -63,7 +63,7 @@ stretch_mode = 5
 [node name="Play" type="Button" parent="Backdrop/Center/Card/Menu"]
 theme = ExtResource("7")
 script = ExtResource("PlaqueButton")
-custom_minimum_size = Vector2(360, 50)
+custom_minimum_size = Vector2(360, 46)
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "Play"
@@ -71,7 +71,7 @@ text = "Play"
 [node name="TestVaela" type="Button" parent="Backdrop/Center/Card/Menu"]
 theme = ExtResource("7")
 script = ExtResource("PlaqueButton")
-custom_minimum_size = Vector2(360, 50)
+custom_minimum_size = Vector2(360, 46)
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "Test Vaela"
@@ -79,7 +79,7 @@ text = "Test Vaela"
 [node name="VillagePreview" type="Button" parent="Backdrop/Center/Card/Menu"]
 theme = ExtResource("7")
 script = ExtResource("PlaqueButton")
-custom_minimum_size = Vector2(360, 50)
+custom_minimum_size = Vector2(360, 46)
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "Village Preview"
@@ -87,15 +87,23 @@ text = "Village Preview"
 [node name="ForestPreview" type="Button" parent="Backdrop/Center/Card/Menu"]
 theme = ExtResource("7")
 script = ExtResource("PlaqueButton")
-custom_minimum_size = Vector2(360, 50)
+custom_minimum_size = Vector2(360, 46)
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "Forest Preview"
 
+[node name="RuinsPreview" type="Button" parent="Backdrop/Center/Card/Menu"]
+theme = ExtResource("7")
+script = ExtResource("PlaqueButton")
+custom_minimum_size = Vector2(360, 46)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Ruins Preview"
+
 [node name="Story" type="Button" parent="Backdrop/Center/Card/Menu"]
 theme = ExtResource("7")
 script = ExtResource("PlaqueButton")
-custom_minimum_size = Vector2(360, 50)
+custom_minimum_size = Vector2(360, 46)
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "Story"
@@ -103,7 +111,7 @@ text = "Story"
 [node name="HowToPlay" type="Button" parent="Backdrop/Center/Card/Menu"]
 theme = ExtResource("7")
 script = ExtResource("PlaqueButton")
-custom_minimum_size = Vector2(360, 50)
+custom_minimum_size = Vector2(360, 46)
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "How to Play"
@@ -111,7 +119,7 @@ text = "How to Play"
 [node name="Settings" type="Button" parent="Backdrop/Center/Card/Menu"]
 theme = ExtResource("7")
 script = ExtResource("PlaqueButton")
-custom_minimum_size = Vector2(360, 50)
+custom_minimum_size = Vector2(360, 46)
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "Settings"
@@ -119,7 +127,7 @@ text = "Settings"
 [node name="Quit" type="Button" parent="Backdrop/Center/Card/Menu"]
 theme = ExtResource("7")
 script = ExtResource("PlaqueButton")
-custom_minimum_size = Vector2(360, 50)
+custom_minimum_size = Vector2(360, 46)
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "Quit"
