@@ -191,15 +191,15 @@ func _ruins_approach() -> void:
 	var door: Vector2 = ROUTE.REWARD_SPOTS[6]
 	for paving: Array in [[PAVING_BROKEN, 8090.0, false], [PAVING_CRACKED, 8270.0, true],
 			[PAVING_CRACKED, 8450.0, false], [PAVING_BROKEN, 8590.0, true]]:
-		var tile: Sprite2D = _prop(paving[0], _off_trail(paving[1], 64.0), SIZE, paving[2])
+		var tile: Sprite2D = _prop(paving[0], _off_trail(ROUTE.extend_x(paving[1]), 64.0), SIZE, paving[2])
 		tile.z_index = -8
 		tile.add_to_group("stone_floor")  # Footsteps turn to stone here.
-	_prop(MARKER, _off_trail(8180.0, -112.0), SIZE, false, 0.0, Vector2(40, 14))
-	_prop(MARKER_BROKEN, _off_trail(8200.0, 118.0), SIZE, true, 0.0, Vector2(40, 14))
-	_prop(MARKER, _off_trail(8360.0, 124.0), SIZE, true, 0.0, Vector2(40, 14))
-	_prop(MARKER_BROKEN, _off_trail(8370.0, -108.0), SIZE, false, -0.08, Vector2(40, 14))
-	_prop(MOSSY_ROCKS, _off_trail(8300.0, -150.0), 2.0, true, 0.0, Vector2(100, 14))
-	_prop(ROCKS, _off_trail(8640.0, 112.0), 1.8, false, 0.0, Vector2(70, 14))
+	_prop(MARKER, _off_trail(ROUTE.extend_x(8180.0), -112.0), SIZE, false, 0.0, Vector2(40, 14))
+	_prop(MARKER_BROKEN, _off_trail(ROUTE.extend_x(8200.0), 118.0), SIZE, true, 0.0, Vector2(40, 14))
+	_prop(MARKER, _off_trail(ROUTE.extend_x(8360.0), 124.0), SIZE, true, 0.0, Vector2(40, 14))
+	_prop(MARKER_BROKEN, _off_trail(ROUTE.extend_x(8370.0), -108.0), SIZE, false, -0.08, Vector2(40, 14))
+	_prop(MOSSY_ROCKS, _off_trail(ROUTE.extend_x(8300.0), -150.0), 2.0, true, 0.0, Vector2(100, 14))
+	_prop(ROCKS, _off_trail(ROUTE.BOUNDS.end.x, 112.0), 1.8, false, 0.0, Vector2(70, 14))
 	_build_door(door + Vector2(0, -34))
 	_solid(door + Vector2(0, -64), Vector2(THRESHOLD.get_width() * SIZE * 0.92, 44))
 

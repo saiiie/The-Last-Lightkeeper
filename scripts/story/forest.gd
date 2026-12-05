@@ -46,22 +46,28 @@ const MOTH := preload("res://scenes/enemies/moth.tscn")
 const GOLEM := preload("res://scenes/enemies/golem.tscn")
 const ENEMY_BASE := preload("res://scripts/enemies/enemy_base.gd")
 
-const GROUPS := [
-	[THORNBOUND],
-	[THORNBOUND, THORNBOUND],
-	[THORNBOUND, MOTH],
-	[THORNBOUND, MOTH, THORNBOUND],
-	[GOLEM, THORNBOUND, THORNBOUND],
-	[GOLEM, MOTH, THORNBOUND],
-	[GOLEM, MOTH, THORNBOUND, THORNBOUND],
+const ENCOUNTERS := [
+	[[THORNBOUND, THORNBOUND]],
+	[[THORNBOUND, THORNBOUND, THORNBOUND]],
+	[[THORNBOUND, MOTH, MOTH, MOTH]],
+	[[GOLEM, MOTH, MOTH, MOTH]],
+	[[GOLEM, THORNBOUND, THORNBOUND, THORNBOUND]],
+	[[GOLEM, THORNBOUND, MOTH, THORNBOUND, GOLEM]],
+	[
+		[GOLEM, GOLEM, MOTH, GOLEM, MOTH],
+		[THORNBOUND, THORNBOUND, THORNBOUND, THORNBOUND, THORNBOUND],
+		[GOLEM, MOTH, MOTH, GOLEM, MOTH, MOTH, MOTH],
+	],
 ]
 const SPAWN_OFFSETS: Array[Vector2] = [
 	Vector2(110, 0), Vector2(22, -112), Vector2(2, 115), Vector2(175, 107),
+	Vector2(-115, 15), Vector2(174, -111), Vector2(-110, -117),
 ]
 
 enum StageState { APPROACH, FIGHTING, REWARD }
 
 var _stage := 0
+var _wave := 0
 var _state := StageState.APPROACH
 var _living := 0
 var _rewards: Array[Dictionary] = []
@@ -94,7 +100,7 @@ func _ready() -> void:
 func begin(hud, music) -> void:
 	super.begin(hud, music)
 	add_pickup(HERB, Vector2(-34, 66))
-	add_pickup(SHARD, Vector2(1030, 27))
+	add_pickup(SHARD, Vector2(ROUTE.extend_x(1030.0), 27.0))
 
 
 func prepare_preview() -> void:
@@ -103,7 +109,7 @@ func prepare_preview() -> void:
 
 
 func default_prompt() -> String:
-	if _stage >= GROUPS.size():
+	if _stage >= ENCOUNTERS.size():
 		return ""
 	match _state:
 		StageState.FIGHTING:
@@ -117,7 +123,7 @@ func default_prompt() -> String:
 func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
 	_lantern.position = player.lantern_point()
-	if _music == null or dialogue.is_showing() or _stage >= GROUPS.size():
+	if _music == null or dialogue.is_showing() or _stage >= ENCOUNTERS.size():
 		return
 	if _state == StageState.APPROACH and player.position.x >= ROUTE.CLEARINGS[_stage].position.x:
 		_start_fight()
@@ -152,10 +158,15 @@ func _move_gate(x: float) -> void:
 
 func _start_fight() -> void:
 	_state = StageState.FIGHTING
-	var clearing := ROUTE.CLEARINGS[_stage]
-	var group: Array = GROUPS[_stage]
-	_living = group.size()
+	_wave = 0
 	_music.set_combat(true)
+	_spawn_wave()
+
+
+func _spawn_wave() -> void:
+	var clearing := ROUTE.CLEARINGS[_stage]
+	var group: Array = ENCOUNTERS[_stage][_wave]
+	_living = group.size()
 	for i in group.size():
 		var enemy := group[i].instantiate() as ENEMY_BASE
 		enemy.position = clearing.get_center() + SPAWN_OFFSETS[i]
@@ -169,6 +180,10 @@ func _start_fight() -> void:
 func _on_enemy_died(at: Vector2) -> void:
 	_living -= 1
 	if _living > 0:
+		return
+	if _wave + 1 < ENCOUNTERS[_stage].size():
+		_wave += 1
+		_spawn_wave.call_deferred()
 		return
 	_state = StageState.REWARD
 	_music.set_combat(false)
@@ -189,7 +204,7 @@ func _reveal(stage: int, action: Callable) -> void:
 	spot.object.hide()
 	_stage += 1
 	_state = StageState.APPROACH
-	if _stage < GROUPS.size():
+	if _stage < ENCOUNTERS.size():
 		_move_gate.call_deferred(ROUTE.CLEARINGS[_stage].end.x + 32.0)
 	action.call()
 

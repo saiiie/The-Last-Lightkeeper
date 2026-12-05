@@ -1,6 +1,7 @@
 extends Node
 
 signal changed
+signal practice_bottle_landed(targets: Array[Node2D])
 
 const RECIPES := preload("res://scripts/alchemy/potion_recipes.gd")
 const THROWN_POTION := preload("res://scripts/alchemy/thrown_potion.gd")
@@ -21,11 +22,13 @@ var herbs := 0
 var stock := [0, 0, 0, 0]
 var equipped := RECIPES.Kind.MEND
 var aiming := false
+var practice_bottle_ready := false
 var book_unlocked := true
 var _unlocked := [true, true, true, true]
 var _windup := 0.0
 var _destination := Vector2.ZERO
 var _thrown_kind := -1
+var _throwing_practice_bottle := false
 var _speed_time := 0.0
 var _guard_time := 0.0
 var _lantern_boost := false
@@ -153,15 +156,15 @@ func handle_controls(cursor: Vector2) -> bool:
 	if _windup > 0.0:
 		return true
 	if Input.is_action_just_pressed("throw_potion"):
-		aiming = not aiming and stock[equipped] > 0
+		aiming = not aiming and (practice_bottle_ready or stock[equipped] > 0)
 		if aiming:
-			_player.show_potion_pose("Throw", cursor, equipped, true)
+			_player.show_potion_pose("Throw", cursor, _aimed_bottle_kind(), true)
 		else:
 			_player.reset_potion_pose()
 		changed.emit()
 		return true
 	if aiming:
-		_player.show_potion_pose("Throw", cursor, equipped, true)
+		_player.show_potion_pose("Throw", cursor, _aimed_bottle_kind(), true)
 		if Input.is_action_just_pressed("melee_attack"):
 			_begin_throw(cursor)
 		elif Input.is_action_just_pressed("ranged_attack"):
@@ -199,15 +202,23 @@ func drink(cursor: Vector2) -> bool:
 	return true
 
 
+func _aimed_bottle_kind() -> int:
+	return RECIPES.Kind.SPEED if practice_bottle_ready else equipped
+
+
 func _begin_throw(cursor: Vector2) -> void:
 	aiming = false
-	if stock[equipped] <= 0:
+	if not practice_bottle_ready and stock[equipped] <= 0:
 		_player.reset_potion_pose()
 		changed.emit()
 		return
 	_destination = cursor
-	_thrown_kind = equipped
-	stock[equipped] -= 1
+	_thrown_kind = _aimed_bottle_kind()
+	_throwing_practice_bottle = practice_bottle_ready
+	if _throwing_practice_bottle:
+		practice_bottle_ready = false
+	else:
+		stock[equipped] -= 1
 	_windup = 0.20
 	_player.show_potion_pose("Throw", cursor, _thrown_kind)
 	changed.emit()
@@ -223,9 +234,16 @@ func _release() -> void:
 			landing = hit.position - from.direction_to(hit.position) * 2.0
 	var bottle := THROWN_POTION.new()
 	_player.get_parent().add_child(bottle)
+	if _throwing_practice_bottle:
+		bottle.enemies_splashed.connect(_on_practice_bottle_landed, CONNECT_ONE_SHOT)
 	bottle.launch(_thrown_kind, from, landing, _player)
+	_throwing_practice_bottle = false
 	SOUND_EFFECT.play(_player, THROW_SOUND, from, -6.0)
 	_thrown_kind = -1
+
+
+func _on_practice_bottle_landed(targets: Array[Node2D]) -> void:
+	practice_bottle_landed.emit(targets)
 
 
 func speed_multiplier() -> float:

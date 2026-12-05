@@ -1,5 +1,7 @@
 extends Node2D
 
+signal enemies_splashed(targets: Array[Node2D])
+
 const RECIPES := preload("res://scripts/alchemy/potion_recipes.gd")
 const IMPACT_RADIUS := 92.0
 const MIST_TIME := 4.0
@@ -66,7 +68,7 @@ func _land() -> void:
 			_ground_time = ROOT_TIME
 		_:
 			_ground_time = 0.38
-			_affect_enemies()
+			enemies_splashed.emit(_affect_enemies())
 
 
 func _update_ground(delta: float) -> void:
@@ -83,7 +85,8 @@ func _update_ground(delta: float) -> void:
 		queue_free()
 
 
-func _affect_enemies() -> void:
+func _affect_enemies() -> Array[Node2D]:
+	var targets: Array[Node2D] = []
 	var circle := CircleShape2D.new()
 	circle.radius = IMPACT_RADIUS
 	var query := PhysicsShapeQueryParameters2D.new()
@@ -94,3 +97,5 @@ func _affect_enemies() -> void:
 		var enemy = hit.collider
 		if enemy.has_method("apply_potion_impact"):
 			enemy.apply_potion_impact(kind)
+			targets.append(enemy)
+	return targets

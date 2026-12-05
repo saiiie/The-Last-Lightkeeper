@@ -65,18 +65,18 @@ func _add_ground(surroundings: Rect2) -> void:
 	outside.z_index = -11
 	add_child(outside)
 
-	var west_origin := BOUNDS.position - Vector2(TRAIL_EXTENSION, 0.0)
+	var west_origin := BOUNDS.position - Vector2(TRAIL_EXTENSION * ROUTE.LENGTH_SCALE, 0.0)
 	for tile: Texture2D in [WEST_GROUND, EAST_GROUND]:
 		var floor_art := Sprite2D.new()
 		floor_art.name = "WestTrail" if tile == WEST_GROUND else "EastTrail"
 		floor_art.texture = tile
 		floor_art.centered = false
 		floor_art.position = west_origin
-		floor_art.scale = Vector2(2.0, 2.0)
+		floor_art.scale = Vector2(2.0 * ROUTE.LENGTH_SCALE, 2.0)
 		floor_art.material = grade
 		floor_art.z_index = -9
 		add_child(floor_art)
-		west_origin.x += tile.get_width() * 2.0
+		west_origin.x += tile.get_width() * floor_art.scale.x
 
 
 func _add_vegetation(surroundings: Rect2) -> void:

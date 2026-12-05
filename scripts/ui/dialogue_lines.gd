@@ -43,6 +43,7 @@ const SCENES := {
 	],
 	"route_scarf": [
 		["Mira", "My scarf. Eva used to tie it right here by the door."],
+		["Eva", "There’s home. See the marks on the doorframe? You’ll have to measure me again this year."],
 		["Eva", "Wrap it twice, little bird. Once won't keep the wind out."],
 		["Young Mira", "What if I only wrap it once?"],
 		["Eva", "Then you come home cold, and I'll warm you up."],

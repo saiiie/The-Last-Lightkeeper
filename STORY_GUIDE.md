@@ -5,10 +5,11 @@
 - Aren wakes up in a spare room in the Village. Mira found him near the forest border. He remembers his name and how to fight, but he can’t remember why he came back.
 - Learn **WASD** by walking out into the courtyard. Use a **practice target** to learn the sword, Light Shot, and Lantern Pulse while the Village is safe.
 - Learn **E** by talking to Mira. She shows Aren where she found him and mentions that his lantern spoke while he was unconscious.
-- Talk to the **village herbalist**, the second NPC. They recognize Aren’s lantern and point him to an old Lightkeeper workshop. The herbalist shows the player what healing herbs look like.
-- Inspect the workshop and find **Aren’s Field Journal**. It unlocks the Potion Book and starts with the **Mend** recipe. Pick herbs nearby and mix a first potion. Find a Light Shard in a broken workshop lantern so the player recognizes it later.
-- At Mira’s old house, inspect **Eva’s red scarf**. A short memory shows Eva wrapping it around young Mira. Behind the scarf is a note saying Eva went to the old Forest outpost to ask why villagers were forgetting things.
-- Follow the note to the border. **Thornbound and a Moth** emerge from the Forest, giving Aren his first real fight and a reason to try a potion. After the fight, the Forest exit opens. Travel is one-way.
+- Talk to the **village herbalist**, who recognizes Aren’s lantern, gives him three herbs, and sends him to the villagers who might remember him.
+- After the herbalist, follow the required **E** conversations with **Oren**, **Ada**, then **Nessa**. Inspect the damaged cottage to recover Aren’s memory of his Field Journal and unlock the workshop investigation.
+- Inspect the workshop and find **Aren’s Field Journal**. It unlocks the Potion Book and starts with the **Mend** recipe. Aren also finds a practice bottle for the border encounter. Pick herbs nearby and mix a first potion. Find a Light Shard in a broken workshop lantern so the player recognizes it later.
+- At Eva and Mira’s old house, press **E** to inspect the doorframe or **E** at **Eva’s red scarf** to continue the story. A short memory shows Eva returning home and wrapping the scarf around young Mira. Behind the scarf is a note saying Eva went to the old Forest outpost to ask why villagers were forgetting things.
+- Follow the note to the border. **Thornbound and a Moth** emerge from the Forest, prompting Aren to ready the practice bottle with **T**, aim at a monster, and left-click to throw. When the bottle hits, Eva tells him to strike while the monster is staggered. Defeat both monsters to open the Forest exit. Travel is one-way.
 
 ## Chapter 2 — Forest
 

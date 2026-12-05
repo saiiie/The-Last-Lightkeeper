@@ -8,11 +8,15 @@ const FRAME_BOTTOM := -31.0
 const FRAME := preload("res://scenes/ui/slate_frame.tres")
 const VOICE_PORTRAIT := preload("res://assets/ui/dialogue/Voice-Portrait.tres")
 const LINES := preload("res://scripts/ui/dialogue_lines.gd")
+const EVA_VOICE := preload("res://assets/audio/voices/Voice-Eva.wav")
 const VOICES := {
 	"Aren": preload("res://assets/audio/voices/Voice-Aren.wav"),
 	"Mira": preload("res://assets/audio/voices/Voice-Mira.wav"),
 	"Young Mira": preload("res://assets/audio/voices/Voice-Young-Mira.wav"),
-	"Eva": preload("res://assets/audio/voices/Voice-Eva.wav"),
+	"Eva": EVA_VOICE,
+	"Oren": EVA_VOICE,
+	"Ada": EVA_VOICE,
+	"Nessa": EVA_VOICE,
 	"Herbalist": preload("res://assets/audio/voices/Voice-Herbalist.wav"),
 }
 ## The Voice whispers from inside the lantern: breathy syllables over a flickering flame,
