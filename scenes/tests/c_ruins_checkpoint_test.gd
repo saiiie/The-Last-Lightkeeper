@@ -84,11 +84,81 @@ func _verify() -> void:
 		_check(ruins._note_read and ruins._next_walk_line == saved_walk_line, "retry restores saved clue progress")
 		_check(ruins._checkpoint_marker.texture.resource_path.ends_with("Checkpoint-Activated.png"), "checkpoint stays active")
 
+	if _failures == 0:
+		await _verify_encounter(main, ruins, interact)
 	main.queue_free()
 	await process_frame
 	if _failures == 0:
-		print("Ruins checkpoint checks passed")
+		print("Ruins checkpoint and Vaela encounter checks passed")
 	quit(0 if _failures == 0 else 1)
+
+
+func _verify_encounter(main, ruins, interact: InputEventAction) -> void:
+	var approach := Vector2(ruins.ENCOUNTER_START_X - 1.0, 0)
+	main.player.position = ruins._route_point(approach)
+	ruins._physics_process(0.0)
+	_finish_dialogue(ruins)
+	_check(ruins._vaela == null, "Vaela stays out of combat before Aren reaches the reveal")
+	main.player.position = ruins._route_point(approach + Vector2(1, 0))
+	ruins._physics_process(0.0)
+	var vaela = ruins._vaela
+	_check(ruins._encounter == ruins.Encounter.INTRO and ruins.dialogue.is_showing()
+		and ruins._combat_gate == null and not main.player._controls_enabled
+		and not main._audio._in_combat, "the reveal starts without the gate, combat music, or player control")
+	if not is_instance_valid(vaela):
+		_check(false, "Vaela appears for the reveal")
+		return
+	var reveal_position: Vector2 = vaela.position
+	await physics_frame
+	await physics_frame
+	_check(not vaela.can_process() and vaela.position == reveal_position
+		and vaela._attack == vaela.Attack.NONE, "Vaela stays idle through the reveal")
+	_finish_dialogue(ruins)
+	await physics_frame
+	await physics_frame
+	_check(ruins._encounter == ruins.Encounter.FIGHT and vaela.can_process()
+		and main.player._controls_enabled and main._audio._in_combat, "finishing the reveal starts the fight")
+
+	var gate_inside: Vector2 = ruins._route_point(Vector2(ruins.CHAMBER_ENTRY_X, 0)) + Vector2(46, 0)
+	var retreat := Vector2(-100, 0)
+	_check(main.player.test_move(Transform2D(0.0, gate_inside), retreat), "the arena gate blocks retreat during the fight")
+	var center: Vector2 = ruins._route_point(Vector2(1315, 0))
+	for motion: Vector2 in [Vector2(0, 390), Vector2(0, -390), Vector2(380, 0), Vector2(-380, 0)]:
+		_check(not main.player.test_move(Transform2D(0.0, center), motion)
+			and not vaela.test_move(Transform2D(0.0, center), motion), "arena dressing leaves space to move %s" % motion)
+	_check(main.player.test_move(Transform2D(0.0, center), Vector2(0, 600)), "the arena floor still has a collision boundary")
+
+	main.player.position = ruins._route_point(Vector2(1580, 0))
+	vaela._wait = 0.0
+	for frame in 8:
+		await physics_frame
+	_check(vaela.position.x > reveal_position.x, "Vaela can pursue Aren across the dressed arena")
+	vaela.position = ruins._route_point(Vector2(1720, 0))
+	main.player.position = ruins._route_point(Vector2(1790, 0))
+	for frame in 3:
+		await physics_frame
+	_check(vaela._attack == vaela.Attack.VOLLEY and vaela._volley_lanes.size() == vaela.SPREAD.size(),
+		"Vaela telegraphs every bolt in the opening volley")
+	for lane: Vector2 in vaela._volley_lanes:
+		_check(lane.length() > 38.0 and lane.length() < vaela.VOLLEY_RANGE,
+			"the volley telegraph stops at the nearby arena wall")
+
+	var beacon_spot: Vector2 = ruins._route_point(ruins.BEACON_POSITION) + Vector2(0, 25)
+	main.player.position = beacon_spot
+	ruins._physics_process(0.0)
+	ruins._unhandled_input(interact)
+	_check(ruins._encounter == ruins.Encounter.FIGHT and ruins._focused.is_empty(), "the beacon stays locked during the fight")
+	vaela.take_damage(vaela.max_health)
+	await physics_frame
+	await physics_frame
+	_check(ruins._encounter == ruins.Encounter.AFTERMATH and not main._audio._in_combat,
+		"defeating Vaela ends combat")
+	_check(not main.player.test_move(Transform2D(0.0, gate_inside), retreat), "the gate opens after Vaela falls")
+	ruins._physics_process(0.0)
+	_check(ruins._interaction_hint.visible and not ruins._focused.is_empty()
+		and ruins._focused.object.position == beacon_spot, "defeat exposes the beacon interaction")
+	ruins._unhandled_input(interact)
+	_check(ruins._encounter == ruins.Encounter.COMPLETE and ruins.dialogue.is_showing(), "interacting with the beacon starts the aftermath")
 
 
 func _finish_dialogue(ruins) -> void:

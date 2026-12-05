@@ -13,6 +13,7 @@ const SLAM := preload("res://assets/audio/Warden-Slam.wav")
 const HIT_SOUND := preload("res://assets/audio/Vaela-Hit.wav")
 const SPREAD := [-19.0, 0.0, 19.0]
 const FOLLOWUP := [-9.5, 9.5]
+const VOLLEY_RANGE := 472.5
 const ATTACK_RANGE := 295.0
 const KEYSTONE_RADIUS := 104.0
 const KEYSTONE_LOCK := 0.55
@@ -33,6 +34,7 @@ var _aim := Vector2.RIGHT
 var _slam_center := Vector2.ZERO
 var _attack_count := 0
 var _second_volley := false
+var _volley_lanes := PackedVector2Array()
 var _finale_started := false
 var _finale_centers := PackedVector2Array()
 var _finale_index := 0
@@ -58,6 +60,8 @@ func _physics_process(delta: float) -> void:
 	_ground_warning.queue_redraw()
 	_halo_charge.queue_redraw()
 	super._physics_process(delta)
+	if _attack == Attack.VOLLEY:
+		_update_volley_lanes()
 
 
 func _update_behavior(delta: float, target: Node2D) -> void:
@@ -130,7 +134,8 @@ func apply_lantern_pulse(stun_seconds: float, knockback: Vector2) -> void:
 	if stun_seconds > 0.0 and _attack != Attack.NONE:
 		_end_attack(0.9)
 		_art.reset_pose()
-		queue_redraw()
+		_ground_warning.queue_redraw()
+		_halo_charge.queue_redraw()
 
 
 func apply_potion_impact(kind: int) -> void:
@@ -185,8 +190,22 @@ func _fire_volley(spread: Array) -> void:
 	for angle: float in spread:
 		var bolt := BOLT.instantiate()
 		bolt.top_level = true
+		bolt.lifetime = VOLLEY_RANGE / bolt.speed
 		add_child(bolt)
 		bolt.launch(global_position, _aim.rotated(deg_to_rad(angle)), get_rid())
+
+
+func _update_volley_lanes() -> void:
+	_volley_lanes.clear()
+	var space := get_world_2d().direct_space_state
+	var spread := FOLLOWUP if _second_volley else SPREAD
+	for angle: float in spread:
+		var direction := _aim.rotated(deg_to_rad(angle))
+		var query := PhysicsRayQueryParameters2D.create(global_position,
+			global_position + direction * VOLLEY_RANGE, collision_mask)
+		var hit := space.intersect_ray(query)
+		var length := VOLLEY_RANGE if hit.is_empty() else global_position.distance_to(hit.position)
+		_volley_lanes.append(direction * length)
 
 
 func _strike_ground(at: Vector2, radius: float, damage: int) -> bool:
@@ -231,9 +250,9 @@ func _draw_ground_warning() -> void:
 
 	match _attack:
 		Attack.VOLLEY:
-			var spread := FOLLOWUP if _second_volley else SPREAD
-			for angle: float in spread:
-				ATTACK_WARNING.lane(_ground_warning, _aim.rotated(deg_to_rad(angle)), 445.0)
+			for lane in _volley_lanes:
+				if lane.length() > 38.0:
+					ATTACK_WARNING.lane(_ground_warning, lane.normalized(), lane.length())
 		Attack.KEYSTONE:
 			_draw_impact_warning(_slam_center, KEYSTONE_RADIUS, _windup <= KEYSTONE_LOCK)
 		Attack.SWEEP:
