@@ -103,7 +103,7 @@ func begin(hud, music) -> void:
 	add_pickup(SHARD, Vector2(ROUTE.extend_x(1030.0), 27.0))
 
 
-func prepare_preview() -> void:
+func prepare_demo_entry() -> void:
 	player.alchemy.start_story()
 	player.alchemy.learn_recipe(RECIPES.Kind.MEND)
 
@@ -285,23 +285,3 @@ func _light_pulse(origin: Vector2, radius: float, duration: float) -> void:
 	fade.tween_property(flash, "texture_scale", reach, 0.09)
 	fade.tween_property(flash, "energy", 0.0, duration - 0.09)
 	fade.tween_callback(flash.queue_free)
-
-
-func _light(color: Color, reach: float, energy: float) -> PointLight2D:
-	var glow := GradientTexture2D.new()
-	glow.width = 256
-	glow.height = 256
-	glow.fill = GradientTexture2D.FILL_RADIAL
-	glow.fill_from = Vector2(0.5, 0.5)
-	glow.fill_to = Vector2(1.0, 0.5)
-	var falloff := Gradient.new()
-	falloff.set_color(0, Color.WHITE)
-	falloff.set_color(1, Color(1, 1, 1, 0))
-	falloff.add_point(0.45, Color(1, 1, 1, 0.55))
-	glow.gradient = falloff
-	var light := PointLight2D.new()
-	light.texture = glow
-	light.texture_scale = reach
-	light.energy = energy
-	light.color = color
-	return light

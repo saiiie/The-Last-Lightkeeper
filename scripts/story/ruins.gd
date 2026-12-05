@@ -7,9 +7,14 @@ const ART := "res://assets/environment/ruins/"
 const FLOOR_INTACT := preload(ART + "Floor-Flagstones-Intact.png")
 const FLOOR_CRACKED := preload(ART + "Floor-Flagstones-Cracked.png")
 const FLOOR_ARENA := preload(ART + "Floor-Arena-Octagons.png")
-const WALL := preload(ART + "Wall-Straight-EW.png")
+const WALL := preload(ART + "Wall-Ashlar-Strip.png")
+const OUTER_GROUND := preload(ART + "Ground-Outer-Ruins.png")
 const VAELA := preload("res://scenes/enemies/vaela.tscn")
-const INTERACT_KEY := preload("res://assets/ui/UI-Interact-Key.png")
+const CANDLE_SINGLE_IDLE := preload(ART + "Candle-Flame-Single-Idle.png")
+const CANDLE_TRIPLE_IDLE := preload(ART + "Candle-Flame-Triple-Idle.png")
+const BEACON_IDLE_SHEET := preload(ART + "Beacon-Constellation-Idle.png")
+const BEACON_RELEASE_SHEET := preload(ART + "Beacon-Memory-Release-Sheet.png")
+const BEACON_RELEASED := preload(ART + "Beacon-Core-Released.png")
 
 const CHAMBER_ENTRY_X := 660.0
 const CHAMBER_SCALE := 1.095
@@ -17,6 +22,11 @@ const ENCOUNTER_START_X := 875.0
 const CHECKPOINT_POSITION := Vector2(478, -81)
 const CHECKPOINT_RESPAWN := Vector2(478, -27)
 const BEACON_POSITION := Vector2(1355, -125)
+const BEACON_CRYSTAL_OFFSET := Vector2(0, -151)
+enum Clue { INSCRIPTION, LEDGER, NOTE, COUNT }
+const CLUE_PROMPTS := ["Read the inscription", "Read Eva’s ledger entry", "Read Aren’s note"]
+# Each pair is the route x and the half-width of the hallway at that point.
+const CLUE_GATE_LINES := [Vector2(-150, 172), Vector2(148, 130), Vector2(454, 216)]
 const FLOOR_OUTLINE := [
 	Vector2(-620, -130), Vector2(-360, -130), Vector2(-316, -172),
 	Vector2(-110, -172), Vector2(-66, -130), Vector2(206, -130),
@@ -28,17 +38,19 @@ const FLOOR_OUTLINE := [
 	Vector2(524, 216), Vector2(250, 216), Vector2(206, 130), Vector2(-620, 130),
 ]
 
-var _note_read := false
+var _clues_read := 0
+var _clue_gates: Array[StaticBody2D] = []
 var _next_walk_line := 0
-enum Encounter { APPROACH, INTRO, FIGHT, AFTERMATH, COMPLETE }
+enum Encounter { APPROACH, INTRO, FIGHT, AFTERMATH, RELEASING, COMPLETE }
 var _encounter := Encounter.APPROACH
 var _vaela
 var _beacon_core: Sprite2D
+var _beacon_idle: AnimatedSprite2D
+var _lantern: PointLight2D
 var _combat_gate: StaticBody2D
 var _checkpoint := {}
 var _checkpoint_spot: Dictionary
 var _checkpoint_marker: Sprite2D
-var _interaction_hint := Sprite2D.new()
 
 const WALK_LINES := [
 	[-418.0, "The forest went quiet at the door. Even my footsteps sound wrong."],
@@ -52,19 +64,15 @@ func _ready() -> void:
 	_build_layout()
 	_dress_route()
 	_light_route()
-	_add_clue(Vector2(-234, -90), "Read the inscription", _read_inscription,
+	_add_clue(Vector2(-234, -90), CLUE_PROMPTS[Clue.INSCRIPTION], _read_inscription,
 		INSCRIPTION, "Clue-Inscription-Mount", -54.0, 1.5, 25.0)
-	_add_clue(Vector2(62, -60), "Read Eva’s ledger entry", _read_ledger,
-		LEDGER, "Clue-Ledger-Lectern", -40.0, 1.35, 12.0)
-	_add_clue(Vector2(388, -104), "Read Aren’s note", _read_note,
-		NOTE, "Clue-Note-Alcove", -56.0, 1.55, 10.0)
+	_add_clue(Vector2(62, -60), CLUE_PROMPTS[Clue.LEDGER], _read_ledger,
+		LEDGER, "Clue-Ledger-Lectern", -6.0, 1.35, 12.0)
+	_add_clue(Vector2(388, -104), CLUE_PROMPTS[Clue.NOTE], _read_note,
+		NOTE, "Clue-Note-Alcove", -68.0, 1.55, 10.0)
 	_checkpoint_spot = add_spot(_route_point(CHECKPOINT_POSITION), "Activate retry checkpoint", _activate_checkpoint)
-	_interaction_hint.texture = INTERACT_KEY
-	_interaction_hint.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_interaction_hint.scale = Vector2.ONE * (28.0 / INTERACT_KEY.get_width())
-	_interaction_hint.z_index = 3
-	_interaction_hint.hide()
-	add_child(_interaction_hint)
+	_spots.erase(_checkpoint_spot)
+	_add_clue_gates()
 
 
 func begin(hud, music) -> void:
@@ -79,7 +87,8 @@ func retry_checkpoint() -> Dictionary:
 
 func restore_checkpoint(checkpoint: Dictionary) -> void:
 	_checkpoint = checkpoint
-	_note_read = checkpoint.note_read
+	for clue in int(checkpoint.clues_read):
+		_finish_clue(clue)
 	_next_walk_line = checkpoint.next_walk_line
 	player.position = _route_point(CHECKPOINT_RESPAWN)
 	player.reset_physics_interpolation()
@@ -88,13 +97,13 @@ func restore_checkpoint(checkpoint: Dictionary) -> void:
 
 
 func _activate_checkpoint() -> void:
-	if _encounter != Encounter.APPROACH or not _checkpoint.is_empty():
+	if _encounter != Encounter.APPROACH or _clues_read < Clue.COUNT or not _checkpoint.is_empty():
 		return
 	_checkpoint = {
 		"health": player.current_health,
 		"shards": player.shards,
 		"alchemy": player.alchemy.carry_state(),
-		"note_read": _note_read,
+		"clues_read": _clues_read,
 		"next_walk_line": _next_walk_line,
 	}
 	_mark_checkpoint_active()
@@ -110,29 +119,22 @@ func _mark_checkpoint_active() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_lantern.position = player.lantern_point()
+	if _encounter == Encounter.RELEASING:
+		return
 	super._physics_process(delta)
-	_interaction_hint.hide()
 	if _hud == null or dialogue.is_showing():
 		return
-	if _encounter == Encounter.APPROACH and player.position.x >= _route_x(ENCOUNTER_START_X):
+	if (_encounter == Encounter.APPROACH and _clues_read == Clue.COUNT
+			and player.position.x >= _route_x(ENCOUNTER_START_X)):
 		_intro_vaela()
 		return
-	if not _focused.is_empty():
-		# Offset from the artwork so the key never covers the clue itself.
-		_interaction_hint.position = _focused.object.position + Vector2(0, 27)
-		_interaction_hint.show()
 	if _next_walk_line >= WALK_LINES.size() or player.position.x >= _route_x(CHAMBER_ENTRY_X):
 		return
 	var beat: Array = WALK_LINES[_next_walk_line]
 	if player.position.x >= _route_x(beat[0]):
 		_next_walk_line += 1
-		_interaction_hint.hide()
 		dialogue.show_lines([["Aren", beat[1]]])
-
-
-func show_lines(lines: Array, after := Callable()) -> void:
-	_interaction_hint.hide()
-	super.show_lines(lines, after)
 
 
 func _route_x(x: float) -> float:
@@ -149,12 +151,12 @@ func _route_point(point: Vector2) -> Vector2:
 
 
 func _build_layout() -> void:
-	var backdrop := Polygon2D.new()
-	backdrop.polygon = PackedVector2Array([Vector2(-3400, -2400), Vector2(5800, -2400),
+	var backdrop := PackedVector2Array([Vector2(-3400, -2400), Vector2(5800, -2400),
 		Vector2(5800, 2400), Vector2(-3400, 2400)])
-	backdrop.color = Color("#141927")
-	backdrop.z_index = -13
-	add_child(backdrop)
+	var backdrop_uv := PackedVector2Array()
+	for point in backdrop:
+		backdrop_uv.append(point / 2.0)
+	_surface(backdrop, backdrop_uv, OUTER_GROUND, -13, Color(0.70, 0.72, 0.83))
 
 	var outline := PackedVector2Array()
 	for point in FLOOR_OUTLINE:
@@ -176,8 +178,8 @@ func _build_layout() -> void:
 				uv.append((point - origin) / 2.0)
 			_surface(piece, uv, section[1], -12, section[2])
 
-	var wall_texture := ImageTexture.create_from_image(WALL.get_image().get_region(Rect2i(0, 20, 64, 34)))
 	var wall_height := 58.0
+	var wall_uv_height := float(WALL.get_height() - 1)
 	var brick_phase := 0.0
 	# The wall art is outside the traversable outline. Extend neighboring strips
 	# to their shared miter so the diagonal bends have no transparent seams.
@@ -197,9 +199,10 @@ func _build_layout() -> void:
 		var wall := PackedVector2Array([outer_start, outer_finish, finish, start])
 		var next_phase := brick_phase + start.distance_to(finish) / 2.0
 		var uv := PackedVector2Array([Vector2(brick_phase, 0), Vector2(next_phase, 0),
-			Vector2(next_phase, 33), Vector2(brick_phase, 33)])
-		_surface(wall, uv, wall_texture, -11)
+			Vector2(next_phase, wall_uv_height), Vector2(brick_phase, wall_uv_height)])
+		_surface(wall, uv, WALL, -11)
 		brick_phase = next_phase
+		_dress_exterior(start, finish, normal, index)
 		_add_border_fog(start, finish, normal)
 
 	var walls := StaticBody2D.new()
@@ -210,6 +213,19 @@ func _build_layout() -> void:
 	wall_collision.build_mode = CollisionPolygon2D.BUILD_SEGMENTS
 	wall_collision.polygon = outline
 	walls.add_child(wall_collision)
+
+
+func _dress_exterior(start: Vector2, finish: Vector2, outward: Vector2, edge: int) -> void:
+	var length := start.distance_to(finish)
+	var count := floori(length / 185.0)
+	var fragments := ["Block-Fallen-A", "Rubble-Pile-Small", "Stones-Loose-B", "Block-Fallen-B"]
+	for index in count:
+		var kind := (edge + index) % fragments.size()
+		var along := (float(index) + (0.68 if edge % 2 == 0 else 0.37)) / float(count)
+		var inset := 116.0 + 29.0 * float((edge + index * 3) % 4)
+		var at := start.lerp(finish, along) + outward * inset
+		var fragment := _prop(fragments[kind], at, 1.35 + 0.13 * kind, -12)
+		fragment.modulate = Color(0.40, 0.43, 0.54)
 
 
 func _surface(points: PackedVector2Array, uv: PackedVector2Array, texture: Texture2D,
@@ -251,24 +267,68 @@ func _add_border_fog(start: Vector2, finish: Vector2, outward: Vector2) -> void:
 
 
 func _light_route() -> void:
+	var darkness := CanvasModulate.new()
+	darkness.name = "Darkness"
+	darkness.color = Color(0.34, 0.37, 0.46)
+	add_child(darkness)
+	_lantern = _light(Color(0.86, 0.91, 1.0), 1.25, 1.4)
+	_lantern.name = "LanternLight"
+	_lantern.position = player.lantern_point()
+	player.add_child(_lantern)
+
 	var mist := _prop("Fog-Entrance-Mist", _route_point(Vector2(-550, 14)), 1.8, -7)
 	mist.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	mist.modulate.a = 0.65
-	var atmosphere := CanvasItemMaterial.new()
-	atmosphere.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-	for pool in [
-		[Vector2(-234, -85), Vector2(2.6, 2.4), Color(0.90, 0.60, 0.33, 0.38)],
-		[Vector2(62, -55), Vector2(2.5, 2.25), Color(0.90, 0.60, 0.33, 0.38)],
-		[Vector2(388, -95), Vector2(2.4, 2.2), Color(0.90, 0.60, 0.33, 0.38)],
-		[Vector2(478, -72), Vector2(1.8, 1.65), Color(0.96, 0.65, 0.34, 0.33)],
-		[Vector2(660, 0), Vector2(3.2, 2.55), Color(0.45, 0.59, 0.86, 0.26)],
-		[Vector2(1635, -230), Vector2(5.2, 4.0), Color(0.48, 0.58, 0.80, 0.13)],
-	]:
-		var glow := _prop("Light-Soft-Pool", _route_point(pool[0]), 1.0, -8)
-		glow.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-		glow.scale = pool[1]
-		glow.modulate = pool[2]
-		glow.material = atmosphere
+	var candles := Node2D.new()
+	candles.name = "WallCandles"
+	add_child(candles)
+	var single_idle := _sheet_frames(CANDLE_SINGLE_IDLE, Vector2i(25, 39), 8.0)
+	var triple_idle := _sheet_frames(CANDLE_TRIPLE_IDLE, Vector2i(35, 43), 8.0)
+	for at: Vector2 in [Vector2(-501, -130), Vector2(-421, -130), Vector2(-280, -172),
+		Vector2(-20, -130), Vector2(111, -130), Vector2(291, -216),
+		Vector2(515, -216), Vector2(588, -130), Vector2(645, -130)]:
+		_wall_candle(candles, at, false, single_idle)
+	# Three perimeter sconces leave the center of Vaela's chamber in shadow.
+	for at: Vector2 in [Vector2(1050, -470), Vector2(1630, -470), Vector2(1485, 450)]:
+		_wall_candle(candles, at, true, triple_idle)
+
+
+func _wall_candle(parent: Node2D, at: Vector2, triple: bool, frames: SpriteFrames) -> void:
+	var inward := Vector2.DOWN if at.y < 0.0 else Vector2.UP
+	var mount := _route_point(at) - inward * 9.0
+	var art := _prop("Candle-Wall-Triple" if triple else "Candle-Wall-Single", mount, 1.0, -3)
+	art.reparent(parent)
+	var flame := _sprite_effect(art, "Flame", frames)
+	flame.play()
+	flame.set_frame_and_progress(art.get_index() % frames.get_frame_count(&"default"), 0.0)
+	var light := _light(Color(0.45, 0.66, 1.0), 2.3 if triple else 0.98, 0.84 if triple else 0.76)
+	light.position = inward * 13.0
+	art.add_child(light)
+
+
+func _sheet_frames(sheet: Texture2D, cell: Vector2i, fps: float, loop := true) -> SpriteFrames:
+	var frames := SpriteFrames.new()
+	frames.set_animation_loop(&"default", loop)
+	frames.set_animation_speed(&"default", fps)
+	for row in floori(float(sheet.get_height()) / cell.y):
+		for column in floori(float(sheet.get_width()) / cell.x):
+			var frame := AtlasTexture.new()
+			frame.atlas = sheet
+			frame.region = Rect2(Vector2(column * cell.x, row * cell.y), Vector2(cell))
+			frames.add_frame(&"default", frame)
+	return frames
+
+
+func _sprite_effect(parent: Node2D, effect_name: String, frames: SpriteFrames) -> AnimatedSprite2D:
+	var effect := AnimatedSprite2D.new()
+	effect.name = effect_name
+	effect.sprite_frames = frames
+	effect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	var emissive := CanvasItemMaterial.new()
+	emissive.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	effect.material = emissive
+	parent.add_child(effect)
+	return effect
 
 
 func _add_clue(at: Vector2, prompt: String, action: Callable, clue: Texture2D,
@@ -280,14 +340,56 @@ func _add_clue(at: Vector2, prompt: String, action: Callable, clue: Texture2D,
 	spot.object.move_child(support, 0)
 
 
+func _add_clue_gates() -> void:
+	for line: Vector2 in CLUE_GATE_LINES:
+		var gate := StaticBody2D.new()
+		gate.position.x = _route_x(line.x)
+		gate.collision_mask = 0
+		var barrier := SegmentShape2D.new()
+		barrier.a = Vector2(0, -line.y)
+		barrier.b = Vector2(0, line.y)
+		var collider := CollisionShape2D.new()
+		collider.shape = barrier
+		gate.add_child(collider)
+
+		var seam := Line2D.new()
+		seam.points = PackedVector2Array([barrier.a, barrier.b])
+		seam.width = 3.0
+		var fade := Gradient.new()
+		fade.set_color(0, Color(0.42, 0.68, 0.96, 0.55))
+		fade.set_color(1, Color(0.42, 0.68, 0.96, 0.55))
+		fade.add_point(0.5, Color(0.42, 0.68, 0.96, 0.13))
+		seam.gradient = fade
+		var emissive := CanvasItemMaterial.new()
+		emissive.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+		seam.material = emissive
+		seam.z_index = -4
+		gate.add_child(seam)
+		add_child(gate)
+		_clue_gates.append(gate)
+
+
+func _show_clue(clue: Clue, lines: Array) -> void:
+	if clue <= _clues_read:
+		show_lines(lines, _finish_clue.bind(clue))
+
+
+func _finish_clue(clue: int) -> void:
+	if clue != _clues_read:
+		return
+	_clues_read += 1
+	_clue_gates[clue].queue_free()
+	if _clues_read == Clue.COUNT:
+		_spots.append(_checkpoint_spot)
+
+
 func _dress_route() -> void:
 	for placement in [
 		["Floor-Edge-Damaged", Vector2(-480, 92), 1.8, -9],
 		["Floor-Trim", Vector2(386, 170), 2.0, -9],
-		["Threshold-Passage", Vector2(-446, 0), 2.4, -8],
-		["Arch-Passage", Vector2(-446, -54), 2.8, -2],
-		["Threshold-Chamber", Vector2(CHAMBER_ENTRY_X, 0), 2.35, -8],
-		["Arch-Chamber", Vector2(CHAMBER_ENTRY_X, -67), 2.35, -2],
+		["Floor-Trim", Vector2(153, 112), 1.45, -9],
+		["Threshold-Passage", Vector2(-446, 25), 2.35, -8],
+		["Arch-Passage", Vector2(-446, -70), 2.35, -2],
 		["Moss-Sparse-A", Vector2(-538, -72), 2.0, -8],
 		["Moss-Sparse-B", Vector2(-485, 81), 2.0, -8],
 		["Roots-Sparse-A", Vector2(-554, 97), 2.0, -8],
@@ -296,25 +398,30 @@ func _dress_route() -> void:
 		["Stones-Loose-B", Vector2(513, 177), 2.0, -8],
 		["Wall-Foundation-Exposed", Vector2(1095, 438), 2.0, -9],
 		["Wall-Foundation-Broken", Vector2(1487, 438), 2.0, -9],
-		["Arena-Pillar-Rubble", Vector2(995, -349), 2.0, -2],
-		["Pillar-Stone", Vector2(1658, -348), 2.0, -2],
-		["Column-Snapped-Tall", Vector2(1742, 204), 2.0, -2],
-		["Column-Snapped-Low", Vector2(909, 371), 2.0, -2],
-		["Block-Fallen-A", Vector2(1124, -401), 2.0, -2],
-		["Block-Fallen-B", Vector2(1678, 359), 2.0, -2],
-		["Rubble-Pile-Small", Vector2(805, 273), 2.0, -2],
-		["Arena-Collapsed-Column", Vector2(1560, -388), 2.0, -2],
+		["Arena-Pillar-Rubble", Vector2(995, -349), 1.75, -2],
+		["Pillar-Stone", Vector2(1658, -348), 1.8, -2],
+		["Column-Snapped-Tall", Vector2(1742, 204), 1.75, -2],
+		["Column-Snapped-Low", Vector2(909, 371), 1.75, -2],
+		["Block-Fallen-A", Vector2(1124, -401), 1.6, -2],
+		["Block-Fallen-B", Vector2(1678, 359), 1.6, -2],
+		["Rubble-Pile-Small", Vector2(805, 273), 1.75, -2],
+		["Arena-Collapsed-Column", Vector2(1560, -388), 1.7, -2],
+		["Arena-Ritual-Medallion", Vector2(1157, 380), 1.6, -2],
 	]:
 		_prop(placement[0], _route_point(placement[1]), placement[2], placement[3])
 
-	_checkpoint_marker = _prop("Checkpoint-Available", _route_point(CHECKPOINT_POSITION))
-	var beacon_position := _route_point(BEACON_POSITION)
-	var housing := _prop("Beacon-Stone-Housing", beacon_position, 2.65)
-	var anchor := Vector2(0, -housing.texture.get_height() * 0.5 + 2)
-	housing.offset = anchor
-	_beacon_core = _prop("Beacon-Core-Dormant", beacon_position, 2.65)
-	_beacon_core.offset = anchor
-	_beacon_core.reparent(housing)
+	_checkpoint_marker = _prop("Checkpoint-Available", _route_point(CHECKPOINT_POSITION), 1.0)
+	# The feet stay at the interaction anchor while the ring rises behind the fight.
+	_beacon_core = _prop("Beacon-Core-Dormant", _route_point(BEACON_POSITION), 1.0, -1)
+	_beacon_core.offset = Vector2(0, 8 - _beacon_core.texture.get_height() * 0.5)
+	var beacon_light := _light(Color(0.44, 0.64, 1.0), 1.35, 0.54)
+	beacon_light.position = BEACON_CRYSTAL_OFFSET
+	_beacon_core.add_child(beacon_light)
+	_beacon_idle = _sprite_effect(_beacon_core, "ConstellationIdle",
+		_sheet_frames(BEACON_IDLE_SHEET, Vector2i(220, 132), 10.0))
+	_beacon_idle.position = BEACON_CRYSTAL_OFFSET
+	_beacon_idle.self_modulate.a = 0.55
+	_beacon_idle.play()
 
 
 func _intro_vaela() -> void:
@@ -359,10 +466,34 @@ func _on_vaela_defeated(_at: Vector2) -> void:
 func _release_beacon() -> void:
 	if _encounter != Encounter.AFTERMATH:
 		return
+	_encounter = Encounter.RELEASING
+	_spots.erase(_focused)
+	_focused.object.queue_free()
+	_focused = {}
+	_hud.set_prompt("")
+	player.set_controls_enabled(false)
+
+	_beacon_idle.pause()
+	_beacon_idle.hide()
+	var release := _sprite_effect(_beacon_core, "MemoryRelease",
+		_sheet_frames(BEACON_RELEASE_SHEET, Vector2i(128, 128), 12.0, false))
+	# Center the effect on the suspended crystal in the crown.
+	release.position = BEACON_CRYSTAL_OFFSET
+	release.scale = Vector2.ONE * 1.65
+	release.z_index = 2
+	release.play()
+	await release.animation_finished
+	release.queue_free()
+	_beacon_core.texture = BEACON_RELEASED
+	_beacon_idle.self_modulate.a = 0.82
+	_beacon_idle.show()
+	_beacon_idle.play()
+	show_lines(DIALOGUE.LINES.SCENES["route_aftermath"], _complete_ending)
+
+
+func _complete_ending() -> void:
 	_encounter = Encounter.COMPLETE
-	_spots.pop_back()
-	_beacon_core.texture = load(ART + "Beacon-Core-Released.png")
-	show_lines(DIALOGUE.LINES.SCENES["route_aftermath"], func(): advanced.emit("complete"))
+	advanced.emit("complete")
 
 
 func default_prompt() -> String:
@@ -372,20 +503,20 @@ func default_prompt() -> String:
 		return "Approach the beacon to release the memories."
 	if player.position.x >= _route_x(CHAMBER_ENTRY_X):
 		return "Vaela’s chamber"
-	if _note_read:
-		return "Continue east to the final chamber."
-	return "Read the clues on the way to the final chamber."
+	if _clues_read < Clue.COUNT:
+		return CLUE_PROMPTS[_clues_read] + " to continue."
+	return "Continue east to the final chamber."
 
 
 func _read_inscription() -> void:
-	show_lines([
+	_show_clue(Clue.INSCRIPTION, [
 		["Aren", "‘Bring your sorrow to the light.’ At first, people came here to ask for relief."],
 		["Voice", "They wanted to forget. We gave them a way."],
 	])
 
 
 func _read_ledger() -> void:
-	show_lines([
+	_show_clue(Clue.LEDGER, [
 		["Aren", "Eva Fen. They took memories of her from the people who knew her."],
 		["Eva", "Wrap it twice, little bird."],
 		["Young Mira", "Say it again, Mama. I’ll get it right this time."],
@@ -393,8 +524,7 @@ func _read_ledger() -> void:
 
 
 func _read_note() -> void:
-	_note_read = true
-	show_lines([
+	_show_clue(Clue.NOTE, [
 		["Aren", "My handwriting again. ‘I came back to destroy the last beacon. If I forget again, follow the trail and—’"],
 		["Voice", "Leave it. The beacon is close."],
 		["Aren", "I got this far once already. I’m taking it with me."],

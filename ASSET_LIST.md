@@ -18,6 +18,8 @@ At the same camera zoom, aim for Thornbound and Golem to read at roughly twice A
 
 ## 2. Story and tutorial pieces
 
+- [x] **Sanctuary UI.** A pixel-art forest approach backs the title screen, with swaying leaves, staggered blue candle flicker, and a floating beacon crystal. Carved slate plaques have aged brass hardware and cyan focus states. Story and How to Play share a bound parchment folio. The chapter map uses three round medallions showing the Village roof, Forest oak leaf, and Ruins arch. Speaker portraits remain above the dialogue frame on their existing sides.
+
 - [x] **Practice target.** Straw bullseye dummy with distinct reactions to sword, Light Shot, and Lantern Pulse.
 - [x] **Village NPCs.** Mira has directional idle, walk, and trembling poses. The herbalist has a basket and idle loop. Both have matching pixel portraits.
 - [x] **Selected clue props.** Closed Field Journal, scarf on keepsake box, mossy outpost ledger, three sealed recipe pages, brass seal, torn order, Eva’s open ledger, and Aren’s note by a spent lantern. Placed with **E** prompts in the chapter blockouts.
@@ -47,7 +49,7 @@ Use eight structures across the widened footprint, including a second placement 
 
 ### Forest production list
 
-The Forest runs west to east from the Village entrance to the Lightkeeper’s Ruins. Open **Forest Preview** from the main menu to review the chapter directly. Forest-specific art is in [the Forest asset folder](assets/environment/forest), with reusable trees and plants in [shared vegetation](assets/environment/vegetation).
+The Forest runs west to east from the Village entrance to the Lightkeeper’s Ruins. Choose **Forest** on the chapter map to start there. Forest-specific art is in [the Forest asset folder](assets/environment/forest), with reusable trees and plants in [shared vegetation](assets/environment/vegetation).
 
 #### Implemented
 
@@ -71,30 +73,38 @@ The Forest runs west to east from the Village entrance to the Lightkeeper’s Ru
 
 Use the [Ruins map sketch](design/map-sketches/lightkeepers-ruins.png) as the starting footprint. The Forest entrance leads into a quiet clue route and a preparation space before opening into Vaela’s chamber. Use midnight slate-blue stone and cool shadows, with restrained warm light around the clues and checkpoint.
 
+#### Art direction from the Forest comparison
+
+- The Forest boulders have uneven silhouettes, distinct top and side planes, moss gathered on ledges, and small stones tucked against the base. Their texture describes the shape of each rock.
+- The Forest lantern post has a braced silhouette, visible fasteners, worn timber, and a lamp made of distinguishable metal and glass. Around the outpost ledger, beams, stones, and planks overlap and cast contact shadows. The warm light leaves enough neutral color to read the materials.
+- In the Ruins, the ledger and Aren’s note already have irregular outlines, overlapping parts, and readable materials. The broad, flat stone backing and dark horizontal bands around them read more simply. The wall candle hardware is small and mostly outlined, and blue light can make stone, metal, paper, and wax look too similar.
+- Match the Forest’s pixel scale, directional highlights, grouped wear, contact shadows, and material separation. Keep the hallway dark around Aren’s moving light, with blue candlelight falling off locally. Give the arena props a few recognizable architectural fragments and keep candle groups sparse around the perimeter.
+
 #### Implemented
 
 - [x] **Clue props and first placement.** The inscription, Eva Fen’s ledger, and Aren’s note by a spent lantern are placed with interactions in the [Ruins clue preview](scripts/story/ruins.gd).
 - [x] **Vaela art and attacks.** The towering sprite, broken stone halo, hover, defeat animation, and attack effects are available in **Test Vaela**.
 - [x] **Shared gameplay assets.** Reuse Aren, potion icons and effects, Light Shards, and attack warnings.
-- [x] **Flagstone and floor edge sprites.** Intact, cracked, and worn flagstone tiles, a damaged edge, and floor trim in [the Ruins asset folder](assets/environment/ruins).
-- [x] **Stone wall sprites.** Straight walls on both axes, inside and outside corners in four orientations, four broken ends, and two exposed foundation pieces in [the Ruins asset folder](assets/environment/ruins).
-- [x] **Architecture sprites.** Passage and chamber arches and thresholds, an intact pillar, and tall and low snapped columns.
-- [x] **Rubble and entrance vegetation sprites.** Two variants each of loose stones, fallen blocks, sparse moss, and roots, plus small and large rubble piles.
-- [x] **Clue settings.** The inscription has a wall mount, Eva Fen’s ledger rests on a lectern, and Aren’s note and spent lantern sit in a stone alcove.
-- [x] **Ruins Preview.** The main menu opens the dressed chapter directly for visual review of the route, clue settings, and chamber.
-- [x] **Checkpoint and chamber sprites.** A checkpoint marker near Aren’s note with available and activated art, a carved chamber arch, and a dark octagonal arena floor.
-- [x] **Arena edge dressing.** Standing and collapsed columns, fallen blocks, and rubble along the perimeter, with clear floor in the center.
-- [x] **Fog and localized lighting.** A soft fringe follows the wall bends with rounded corner pieces. Entrance mist and localized light pools are placed around the clues, checkpoint, and chamber.
-- [x] **Beacon sprites.** Stone housing with aligned dormant, active, and released core overlays. The dormant beacon is placed in Ruins Preview. The memory-release sheet contains ten 128 × 128 frames in a five-column, two-row grid, read left to right.
+- [x] **Flagstones and exterior ground.** Staggered, chipped Weathered Ashlar flagstones dress the corridor. The arena uses low-contrast octagons and recessed diamond keys. Charcoal rubble ground and scattered masonry fill the shadowed space outside the walls.
+- [x] **Stone walls.** The playable route uses a continuous Weathered Ashlar strip with chipped capstones, staggered courses, and lichen along the toe course. The strip follows the existing wall outline and mitered bends.
+- [x] **Architecture sprites.** The entrance uses a weathered arch with a star keystone, carved posts, and a low brass-inlaid sill. The chamber uses an intact pillar and tall and low snapped columns.
+- [x] **Rubble and entrance vegetation sprites.** Fractured slate pavers, small chips of carved stone, layered moss, and branching roots frame the entrance. Fallen blocks and rubble piles dress the arena perimeter.
+- [x] **Clue settings.** The inscription has a carved chevron mount, Eva Fen’s ledger rests on a stone lectern with a tarnished brass rim, and Aren’s note and spent lantern sit on the shelf of a carved alcove.
+- [x] **Ruins chapter entry.** Choose **Lightkeeper’s Ruins** on the chapter map to start there.
+- [x] **Checkpoint and chamber sprites.** A chipped waystone near Aren’s note with dim and blue-lit rune states, and a dark octagonal arena floor.
+- [x] **Arena edge dressing.** Weathered fluted columns, exposed stone fractures, layered rubble, and a half-buried star medallion carry the Sanctuary carvings around the perimeter. The combat floor stays clear.
+- [x] **Fog and localized lighting.** Border fog and entrance mist frame the dark route. Aren’s lantern gives the materials a mostly neutral light. Patinated bronze sconces cast small blue pools down the hallway and light three points along the chamber perimeter.
+- [x] **Beacon sprites.** The larger Constellation Crown suspends a flat-faceted blue crystal between engraved bronze arcs with sapphire pivots. Its dormant and released sprites share the base anchor. The memory-release sheet contains ten 128 × 128 frames in a five-column, two-row grid, read left to right.
+- [x] **Idle effects.** Single and triple candle sconces use separate eight-frame blue flame sheets in four columns and two rows, staggered by placement. The Constellation Crown uses a forty-frame orbital mote sheet in eight columns and five rows. Its idle loop pauses for the release sequence.
 
 #### Still to make or review
 
-- [ ] **Review the dressed floors and walls.** Check the floor transitions, wall joins, and chamber floor contrast in Ruins Preview.
+- [ ] **Review the dressed floors and walls.** Check the floor transitions, wall joins, and chamber floor contrast in the Ruins.
 - [ ] **Review the architecture, rubble, and vegetation.** Check prop placement near the entrance and chamber edges and keep the clue route and combat floor clear.
-- [ ] **Preparation and retry point.** Connect the checkpoint marker to activation and retry behavior. Leave space to read and prepare potions.
+- [x] **Preparation and retry point.** Activating the waystone lights its rune and saves this run’s checkpoint.
 - [ ] **Vaela’s chamber.** A wide stone arena with a recognizable entry, room to dodge, and rubble and pillars concentrated toward the edges. Check that the floor keeps Vaela’s warnings and projectiles readable.
 - [ ] **Review the Ruins atmosphere in play.** Check the fog joins, entrance mist, localized lighting, and warning and projectile contrast once Vaela is integrated.
-- [ ] **Beacon and ending integration.** Confirm the ending, then connect the beacon interaction and the corresponding visual states and effect.
+- [x] **Beacon and ending integration.** The post-fight interaction plays the memory-release sheet, swaps to the released core, and starts the aftermath dialogue.
 - [ ] **Chapter integration and review.** Place the final clue spaces and checkpoint, bring the Vaela encounter into the chapter, connect the ending interaction, and verify the route from the Forest through the finale.
 
 ## Reuse from the current project

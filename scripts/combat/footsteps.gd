@@ -24,8 +24,17 @@ const STONE: Array[AudioStream] = [
 	preload("res://assets/audio/footsteps/Stone-Step-5.wav"),
 	preload("res://assets/audio/footsteps/Stone-Step-6.wav"),
 ]
+## The Ruins recordings use the same stone steps with short room reflections.
+const RUINS: Array[AudioStream] = [
+	preload("res://assets/audio/footsteps/Ruins-Step-1.wav"),
+	preload("res://assets/audio/footsteps/Ruins-Step-2.wav"),
+	preload("res://assets/audio/footsteps/Ruins-Step-3.wav"),
+	preload("res://assets/audio/footsteps/Ruins-Step-4.wav"),
+	preload("res://assets/audio/footsteps/Ruins-Step-5.wav"),
+	preload("res://assets/audio/footsteps/Ruins-Step-6.wav"),
+]
 ## Each chapter's ground, by its script.
-const WORLD_SURFACES := {"village.gd": SAND, "ruins.gd": STONE}
+const WORLD_SURFACES := {"village.gd": SAND, "ruins.gd": RUINS}
 ## Sprites in this group are stone underfoot wherever they cover the ground, such as the
 ## paving on the forest's approach to the Ruins.
 const STONE_GROUP := "stone_floor"
@@ -45,6 +54,8 @@ func step(walker: Node2D, volume_db: float, pitch := 1.0) -> void:
 	if _last >= 0 and pick >= _last:
 		pick += 1
 	_last = pick
+	if set == RUINS:
+		volume_db += 5.0
 	SOUND_EFFECT.play(walker, set[pick], walker.global_position, volume_db, pitch * randf_range(0.95, 1.05))
 
 

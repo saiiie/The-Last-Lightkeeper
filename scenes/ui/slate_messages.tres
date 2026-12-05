@@ -1,45 +1,143 @@
-[gd_resource type="Theme" load_steps=7 format=3]
+[gd_resource type="Theme" load_steps=21 format=3]
 
-[ext_resource type="StyleBoxTexture" path="res://scenes/ui/slate_frame.tres" id="1"]
-[ext_resource type="Texture2D" path="res://assets/ui/weathered-arch/Weathered-Arch-Button.png" id="2"]
+[ext_resource type="StyleBoxTexture" path="res://scenes/ui/slate_frame.tres" id="Frame"]
 
-[sub_resource type="StyleBoxTexture" id="Button"]
-texture = ExtResource("2")
-region_rect = Rect2(130, 220, 1913, 284)
+[ext_resource type="Texture2D" path="res://assets/ui/sanctuary/Button-Slate.png" id="Normal"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/sanctuary/Button-Lit.png" id="Focus"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/sanctuary/Button-Pressed.png" id="Pressed"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/sanctuary/Lightkeeper-Sigil.png" id="Sigil"]
+
+[ext_resource type="FontFile" path="res://assets/fonts/spectral/Spectral-Regular.ttf" id="Regular"]
+
+[ext_resource type="FontFile" path="res://assets/fonts/spectral/Spectral-SemiBold.ttf" id="Semibold"]
+
+[ext_resource type="FontFile" path="res://assets/fonts/spectral/Spectral-Italic.ttf" id="Italic"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/sanctuary/Carved-Plaque-Idle.png" id="CarvedIdle"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/sanctuary/Carved-Plaque-Lit.png" id="CarvedLit"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/sanctuary/Carved-Plaque-Pressed.png" id="CarvedPressed"]
+
+[sub_resource type="StyleBoxTexture" id="CarvedIdleBox"]
+texture = ExtResource("CarvedIdle")
+texture_margin_left = 32.0
+texture_margin_top = 12.0
+texture_margin_right = 20.0
+texture_margin_bottom = 12.0
+content_margin_left = 38.0
+content_margin_top = 5.0
+content_margin_right = 22.0
+content_margin_bottom = 7.0
+
+[sub_resource type="StyleBoxTexture" id="CarvedLitBox"]
+texture = ExtResource("CarvedLit")
+texture_margin_left = 32.0
+texture_margin_top = 12.0
+texture_margin_right = 20.0
+texture_margin_bottom = 12.0
+content_margin_left = 38.0
+content_margin_top = 5.0
+content_margin_right = 22.0
+content_margin_bottom = 7.0
+
+[sub_resource type="StyleBoxTexture" id="CarvedPressedBox"]
+texture = ExtResource("CarvedPressed")
+texture_margin_left = 32.0
+texture_margin_top = 12.0
+texture_margin_right = 20.0
+texture_margin_bottom = 12.0
+content_margin_left = 38.0
+content_margin_top = 5.0
+content_margin_right = 22.0
+content_margin_bottom = 7.0
+
+[sub_resource type="StyleBoxTexture" id="NormalBox"]
+texture = ExtResource("Normal")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
 content_margin_left = 12.0
 content_margin_top = 5.0
 content_margin_right = 12.0
 content_margin_bottom = 5.0
 
-[sub_resource type="StyleBoxTexture" id="Hover"]
-texture = ExtResource("2")
-region_rect = Rect2(130, 220, 1913, 284)
-modulate_color = Color(1.12, 1.12, 1.10, 1)
+[sub_resource type="StyleBoxTexture" id="FocusBox"]
+texture = ExtResource("Focus")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
 content_margin_left = 12.0
 content_margin_top = 5.0
 content_margin_right = 12.0
 content_margin_bottom = 5.0
 
-[sub_resource type="StyleBoxTexture" id="Pressed"]
-texture = ExtResource("2")
-region_rect = Rect2(130, 220, 1913, 284)
-modulate_color = Color(0.76, 0.78, 0.82, 1)
+[sub_resource type="StyleBoxTexture" id="PressedBox"]
+texture = ExtResource("Pressed")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
 content_margin_left = 12.0
 content_margin_top = 5.0
 content_margin_right = 12.0
 content_margin_bottom = 5.0
 
-[sub_resource type="StyleBoxEmpty" id="Focus"]
+[sub_resource type="StyleBoxFlat" id="Track"]
+bg_color = Color(0.26, 0.32, 0.39, 1)
+content_margin_top = 2.0
+content_margin_bottom = 2.0
+
+[sub_resource type="StyleBoxFlat" id="Fill"]
+bg_color = Color(0.43, 0.69, 0.8, 1)
+content_margin_top = 2.0
+content_margin_bottom = 2.0
+
+[sub_resource type="StyleBoxEmpty" id="Empty"]
+
 
 [resource]
-default_font_size = 18
-Button/colors/font_color = Color(0.89, 0.84, 0.73, 1)
-Button/colors/font_focus_color = Color(0.94, 0.88, 0.76, 1)
-Button/colors/font_hover_color = Color(0.94, 0.88, 0.76, 1)
-Button/colors/font_pressed_color = Color(0.94, 0.88, 0.76, 1)
-Button/styles/normal = SubResource("Button")
-Button/styles/hover = SubResource("Hover")
-Button/styles/pressed = SubResource("Pressed")
-Button/styles/focus = SubResource("Focus")
-Label/colors/font_color = Color(0.89, 0.86, 0.8, 1)
-PanelContainer/styles/panel = ExtResource("1")
+default_font = ExtResource("Regular")
+default_font_size = 22
+Button/fonts/font = ExtResource("Semibold")
+Button/colors/font_color = Color(0.92, 0.87, 0.78, 1)
+Button/colors/font_focus_color = Color(0.73, 0.93, 0.98, 1)
+Button/colors/font_hover_color = Color(0.83, 0.94, 0.97, 1)
+Button/colors/font_pressed_color = Color(0.83, 0.94, 0.97, 1)
+Button/styles/normal = SubResource("NormalBox")
+Button/styles/hover = SubResource("FocusBox")
+Button/styles/pressed = SubResource("PressedBox")
+Button/styles/focus = SubResource("FocusBox")
+CarvedPlaque/base_type = &"Button"
+CarvedPlaque/styles/normal = SubResource("CarvedIdleBox")
+CarvedPlaque/styles/hover = SubResource("CarvedLitBox")
+CarvedPlaque/styles/pressed = SubResource("CarvedPressedBox")
+CarvedPlaque/styles/focus = SubResource("CarvedLitBox")
+Label/colors/font_color = Color(0.92, 0.87, 0.78, 1)
+RichTextLabel/fonts/normal_font = ExtResource("Regular")
+RichTextLabel/fonts/bold_font = ExtResource("Semibold")
+RichTextLabel/fonts/italics_font = ExtResource("Italic")
+RichTextLabel/styles/focus = SubResource("Empty")
+PanelContainer/styles/panel = ExtResource("Frame")
+TabContainer/fonts/font = ExtResource("Semibold")
+TabContainer/styles/tab_selected = SubResource("FocusBox")
+TabContainer/styles/tab_unselected = SubResource("NormalBox")
+TabContainer/styles/tab_hovered = SubResource("PressedBox")
+TabContainer/styles/tab_focus = SubResource("FocusBox")
+TabContainer/styles/panel = SubResource("Empty")
+TabContainer/colors/font_selected_color = Color(0.73, 0.93, 0.98, 1)
+TabContainer/colors/font_unselected_color = Color(0.92, 0.87, 0.78, 1)
+HSlider/icons/grabber = ExtResource("Sigil")
+HSlider/icons/grabber_highlight = ExtResource("Sigil")
+HSlider/styles/slider = SubResource("Track")
+HSlider/styles/grabber_area = SubResource("Fill")
+HSlider/styles/grabber_area_highlight = SubResource("Fill")
+VScrollBar/styles/scroll = SubResource("Track")
+VScrollBar/styles/grabber = SubResource("Fill")
+VScrollBar/styles/grabber_highlight = SubResource("Fill")
+VScrollBar/styles/grabber_pressed = SubResource("Fill")

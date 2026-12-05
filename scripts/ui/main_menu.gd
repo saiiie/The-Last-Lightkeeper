@@ -1,174 +1,149 @@
 extends CanvasLayer
 
-const GATE := preload("res://assets/ui/weathered-arch/Weathered-Arch-Frame.png")
-const JOURNAL_PANEL := preload("res://assets/ui/mossbound-journal/Mossbound-Journal-Panel.png")
-const JOURNAL_TAG := preload("res://assets/ui/mossbound-journal/Mossbound-Journal-Close-Tag.png")
-
-signal start_requested
-signal vaela_preview_requested
-signal village_preview_requested
-signal forest_preview_requested
-signal ruins_preview_requested
+signal chapter_requested(chapter: String)
 signal quit_requested
 
+const FOLIO_ART := preload("res://assets/ui/sanctuary/Reading-Folio.png")
+const INK := Color("#3a3033")
+
+@onready var _menu: Control = $Backdrop/Menu
+@onready var _backdrop_motion: ShaderMaterial = $Backdrop.material
 @onready var _card: PanelContainer = $Backdrop/Center/Card
-@onready var _menu: VBoxContainer = $Backdrop/Center/Card/Menu
-@onready var _intro: VBoxContainer = $Backdrop/Center/Card/Intro
+@onready var _chapter_map = $ChapterMap
 @onready var _story: VBoxContainer = $Backdrop/Center/Card/Story
 @onready var _how_to_play: VBoxContainer = $Backdrop/Center/Card/HowToPlay
 @onready var _settings: VBoxContainer = $Backdrop/Center/Card/Settings
 var _settings_rows: SettingsRows
+var _folio := StyleBoxTexture.new()
+var _backdrop_light_strength := -1.0
 
 
 func _ready() -> void:
-	$Backdrop/Center/Card/Menu/Play.pressed.connect(_show_intro)
-	$Backdrop/Center/Card/Menu/TestVaela.pressed.connect(_begin_vaela_preview)
-	$Backdrop/Center/Card/Menu/VillagePreview.pressed.connect(_begin_village_preview)
-	$Backdrop/Center/Card/Menu/ForestPreview.pressed.connect(_begin_forest_preview)
-	$Backdrop/Center/Card/Menu/RuinsPreview.pressed.connect(_begin_ruins_preview)
-	$Backdrop/Center/Card/Menu/Story.pressed.connect(_show_reading_page.bind(_story))
-	$Backdrop/Center/Card/Menu/HowToPlay.pressed.connect(_show_reading_page.bind(_how_to_play))
-	$Backdrop/Center/Card/Menu/Settings.pressed.connect(_show_settings)
-	$Backdrop/Center/Card/Menu/Quit.pressed.connect(quit_requested.emit)
-	$Backdrop/Center/Card/Intro/Actions/Begin.pressed.connect(_begin)
-	$Backdrop/Center/Card/Intro/Actions/Back.pressed.connect(show_menu)
+	_folio.texture = FOLIO_ART
+	_folio.content_margin_left = 142.0
+	_folio.content_margin_right = 98.0
+	_folio.content_margin_top = 54.0
+	_folio.content_margin_bottom = 54.0
+	$Backdrop/Menu/Play.pressed.connect(_show_chapter_map)
+	_chapter_map.back_requested.connect(show_menu)
+	_chapter_map.chapter_requested.connect(_begin_chapter)
+	$Backdrop/Menu/Story.pressed.connect(_show_reading_page.bind(_story))
+	$Backdrop/Menu/HowToPlay.pressed.connect(_show_reading_page.bind(_how_to_play))
+	$Backdrop/Menu/Settings.pressed.connect(_show_settings)
+	$Backdrop/Menu/Exit.pressed.connect(quit_requested.emit)
 	_configure_reading_page(_story)
 	_configure_reading_page(_how_to_play)
 	_configure_settings_page()
 	show_menu()
 
 
+func _process(_delta: float) -> void:
+	var strength := GameSettings.flash_strength()
+	if strength != _backdrop_light_strength:
+		_backdrop_light_strength = strength
+		_backdrop_motion.set_shader_parameter(&"light_strength", strength)
+
+
 func show_menu() -> void:
 	show()
-	_intro.hide()
+	_chapter_map.hide()
+	$Backdrop.show()
 	_story.hide()
 	_how_to_play.hide()
 	_settings.hide()
 	_menu.show()
-	var gate := StyleBoxTexture.new()
-	gate.texture = GATE
-	gate.content_margin_left = 135
-	gate.content_margin_right = 135
-	gate.content_margin_top = 65
-	gate.content_margin_bottom = 67
-	_card.add_theme_stylebox_override("panel", gate)
-	$Backdrop/Center/Card/Menu/Play.grab_focus()
+	$Backdrop/Shade.hide()
+	$Backdrop/Center.hide()
+	$Backdrop/Menu/Play.grab_focus()
 
 
-func _show_intro() -> void:
-	_menu.hide()
-	_card.add_theme_stylebox_override("panel", preload("res://scenes/ui/slate_frame.tres"))
-	_intro.show()
-	$Backdrop/Center/Card/Intro/Actions/Begin.grab_focus()
+func _show_chapter_map() -> void:
+	$Backdrop.hide()
+	_chapter_map.open()
 
 
 func _show_reading_page(page: VBoxContainer) -> void:
-	_show_journal(page)
+	_show_modal(page)
 	var body: RichTextLabel = page.get_node("Body")
 	body.scroll_to_line(0)
 	body.grab_focus()
 
 
-func _show_journal(page: VBoxContainer) -> void:
+func _show_modal(page: VBoxContainer) -> void:
 	_menu.hide()
+	if page == _story or page == _how_to_play:
+		_card.add_theme_stylebox_override("panel", _folio)
+	else:
+		_card.remove_theme_stylebox_override("panel")
+	$Backdrop/Shade.show()
+	$Backdrop/Center.show()
 	page.show()
-	var paper := StyleBoxTexture.new()
-	paper.texture = JOURNAL_PANEL
-	paper.content_margin_left = 144
-	paper.content_margin_right = 72
-	paper.content_margin_top = 51
-	paper.content_margin_bottom = 64
-	_card.add_theme_stylebox_override("panel", paper)
 
 
 func _configure_reading_page(page: VBoxContainer) -> void:
 	_style_page_header(page)
+	page.get_node("Title").add_theme_color_override("font_color", INK)
+	var close: Button = page.get_node("Title/CloseTag")
+	var bookmark := StyleBoxEmpty.new()
+	for state in ["normal", "hover", "pressed"]:
+		close.add_theme_stylebox_override(state, bookmark)
+	close.add_theme_color_override("font_hover_color", Color("#94ddf3"))
 	var body: RichTextLabel = page.get_node("Body")
-	_style_body(body)
+	body.add_theme_color_override("default_color", INK)
+	body.add_theme_font_size_override("normal_font_size", 25)
+	body.add_theme_font_size_override("italics_font_size", 25)
+	body.add_theme_font_size_override("bold_font_size", 25)
+	body.add_theme_constant_override("line_separation", 6)
+	var scroll := body.get_v_scroll_bar()
+	var track := StyleBoxFlat.new()
+	track.bg_color = Color("#bca082")
+	track.content_margin_left = 3.0
+	track.content_margin_right = 3.0
+	var thumb := track.duplicate() as StyleBoxFlat
+	thumb.bg_color = Color("#6e5051")
+	scroll.add_theme_stylebox_override("scroll", track)
+	scroll.add_theme_stylebox_override("grabber", thumb)
+	scroll.add_theme_stylebox_override("grabber_highlight", thumb)
+	var close_hint := Label.new()
+	close_hint.text = "Esc   Close"
+	close_hint.add_theme_font_size_override("font_size", 17)
+	close_hint.add_theme_color_override("font_color", Color("#654a4a"))
+	page.add_child(close_hint)
 
 
 func _style_page_header(page: VBoxContainer) -> void:
 	var close: Button = page.get_node("Title/CloseTag")
 	close.pressed.connect(show_menu)
-	close.add_theme_color_override("font_color", Color("#ddd0b4"))
-	close.add_theme_color_override("font_focus_color", Color("#f0e1c2"))
-	page.get_node("Title").add_theme_color_override("font_color", Color("#cbb18a"))
-	var normal := StyleBoxTexture.new()
-	normal.texture = JOURNAL_TAG
-	normal.region_rect = Rect2(323, 109, 376, 1328)
-	close.add_theme_stylebox_override("normal", normal)
-	var hover := normal.duplicate() as StyleBoxTexture
-	hover.modulate_color = Color(1.12, 1.12, 1.10)
-	close.add_theme_stylebox_override("hover", hover)
-	var pressed := normal.duplicate() as StyleBoxTexture
-	pressed.modulate_color = Color(0.74, 0.78, 0.82)
-	close.add_theme_stylebox_override("pressed", pressed)
-
-
-func _style_body(body: RichTextLabel) -> void:
-	body.add_theme_color_override("default_color", Color("#e4ddce"))
-	var text_inset := StyleBoxEmpty.new()
-	text_inset.content_margin_left = 26
-	text_inset.content_margin_top = 8
-	text_inset.content_margin_right = 24
-	body.add_theme_stylebox_override("normal", text_inset)
-	var scroll := body.get_v_scroll_bar()
-	var track := StyleBoxFlat.new()
-	track.bg_color = Color("#262f39")
-	track.content_margin_left = 3
-	track.content_margin_right = 3
-	track.set_corner_radius_all(3)
-	var thumb := track.duplicate() as StyleBoxFlat
-	thumb.bg_color = Color("#92846a")
-	scroll.add_theme_stylebox_override("scroll", track)
-	scroll.add_theme_stylebox_override("scroll_focus", track)
-	scroll.add_theme_stylebox_override("grabber", thumb)
-	scroll.add_theme_stylebox_override("grabber_highlight", thumb)
-	scroll.add_theme_stylebox_override("grabber_pressed", thumb)
+	page.get_node("Title").add_theme_color_override("font_color", Color("#ebdfc6"))
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if _settings_rows.is_capturing():
 		return
-	if visible and (_story.visible or _how_to_play.visible or _settings.visible) and event.is_action_pressed("ui_cancel"):
+	if visible and (_chapter_map.visible or _story.visible or _how_to_play.visible or _settings.visible) and event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
 		show_menu()
 
 
-func _begin() -> void:
-	hide()
-	start_requested.emit()
-
-
-func _begin_vaela_preview() -> void:
-	hide()
-	vaela_preview_requested.emit()
-
-
-func _begin_village_preview() -> void:
-	hide()
-	village_preview_requested.emit()
-
-
-func _begin_forest_preview() -> void:
-	hide()
-	forest_preview_requested.emit()
-
-
-func _begin_ruins_preview() -> void:
-	hide()
-	ruins_preview_requested.emit()
+func _begin_chapter(chapter: String) -> void:
+	chapter_requested.emit(chapter)
 
 
 func _show_settings() -> void:
-	_show_journal(_settings)
-	_settings_rows.first_control.grab_focus()
+	_show_modal(_settings)
+	_settings_rows.focus_audio()
 
 
 func _configure_settings_page() -> void:
 	_style_page_header(_settings)
-	_settings_rows = SettingsRows.new(SettingsRows.wrap_in_scroll(_settings.get_node("Rows")))
+	_settings_rows = SettingsRows.new(_settings)
 	add_child(_settings_rows)
+	var back := Button.new()
+	back.text = "Back"
+	back.custom_minimum_size.x = 140.0
+	back.size_flags_horizontal = Control.SIZE_SHRINK_END
+	back.pressed.connect(show_menu)
+	_settings.add_child(back)
 	_settings_rows.bindings_changed.connect(_update_how_to_play)
 	_update_how_to_play()
 

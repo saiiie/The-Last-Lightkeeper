@@ -1,37 +1,40 @@
 class_name SettingsRows
 extends Node
-## Builds the Settings rows into a 3-column GridContainer and captures keys for rebinding.
+## Builds the four settings tabs and captures keys for rebinding.
 ## Shared by the main menu and the pause overlay.
 
 signal bindings_changed
 
 const TEXT := Color("#e4ddce")
-const HEADING := Color("#cbb18a")
 
-var first_control: Control
+var _first_control: Control
+var _parent: Control
+var _tabs := TabContainer.new()
 var _rows: GridContainer
 var _waiting_action := ""
 var _waiting_button: Button
 var _key_buttons := {}
 
 
-func _init(rows: GridContainer) -> void:
-	_rows = rows
+func _init(parent: Control) -> void:
+	_parent = parent
 	process_mode = Node.PROCESS_MODE_ALWAYS
 
 
 func _ready() -> void:
 	GameSettings.ensure()
-	_heading("Audio")
-	first_control = _add_audio_row("Music", AudioSettings.MUSIC)
+	_tabs.custom_minimum_size = Vector2(680, 390)
+	_parent.add_child(_tabs)
+	_open_tab("Audio", 4)
+	_first_control = _add_audio_row("Music", AudioSettings.MUSIC)
 	_add_audio_row("Sound Effects", AudioSettings.SFX)
 	_add_audio_row("Voices", AudioSettings.VOICE)
 
-	_heading("Display")
+	_open_tab("Display")
 	_toggle_row("Fullscreen", GameSettings.fullscreen, GameSettings.set_fullscreen)
 	_toggle_row("VSync", GameSettings.vsync, GameSettings.set_vsync)
 
-	_heading("Gameplay")
+	_open_tab("Gameplay")
 	var speed := OptionButton.new()
 	for name: String in GameSettings.DIALOGUE_SPEEDS:
 		speed.add_item(name)
@@ -42,7 +45,7 @@ func _ready() -> void:
 	_row("Dialogue Speed", speed)
 	_toggle_row("Reduce Flashing", GameSettings.reduce_flashing, GameSettings.set_reduce_flashing)
 
-	_heading("Controls")
+	_open_tab("Controls")
 	for action: String in GameSettings.REBINDABLE:
 		var button := Button.new()
 		button.custom_minimum_size.x = 170
@@ -103,12 +106,28 @@ func _refresh_keys() -> void:
 	bindings_changed.emit()
 
 
-func _heading(text: String) -> void:
-	var label := _label(text)
-	label.add_theme_color_override("font_color", HEADING)
-	_rows.add_child(label)
-	_rows.add_child(Control.new())
-	_rows.add_child(Control.new())
+func focus_audio() -> void:
+	_tabs.current_tab = 0
+	_first_control.grab_focus()
+
+
+func _open_tab(label: String, columns := 2) -> void:
+	var scroll := ScrollContainer.new()
+	scroll.name = label
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	_tabs.add_child(scroll)
+	var padding := MarginContainer.new()
+	padding.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	padding.add_theme_constant_override("margin_left", 10)
+	padding.add_theme_constant_override("margin_right", 10)
+	padding.add_theme_constant_override("margin_top", 22)
+	scroll.add_child(padding)
+	_rows = GridContainer.new()
+	_rows.columns = columns
+	_rows.add_theme_constant_override("h_separation", 20)
+	_rows.add_theme_constant_override("v_separation", 18)
+	padding.add_child(_rows)
 
 
 func _label(text: String) -> Label:
@@ -123,7 +142,6 @@ func _label(text: String) -> Label:
 func _row(text: String, control: Control) -> void:
 	_rows.add_child(_label(text))
 	_rows.add_child(control)
-	_rows.add_child(Control.new())
 
 
 func _toggle_row(text: String, on: bool, setter: Callable) -> void:
@@ -144,30 +162,22 @@ func _add_audio_row(label_text: String, bus: String) -> CheckButton:
 	slider.max_value = 1.0
 	slider.step = 0.05
 	slider.value = AudioSettings.volume(bus)
-	slider.custom_minimum_size = Vector2(170, 24)
+	slider.custom_minimum_size = Vector2(240, 24)
 	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	slider.editable = toggle.button_pressed
 	slider.accessibility_name = label_text + " volume"
 	toggle.toggled.connect(func(on: bool) -> void:
 		AudioSettings.set_on(bus, on)
 		slider.editable = on)
-	slider.value_changed.connect(func(v: float) -> void: AudioSettings.set_volume(bus, v))
+	var amount := Label.new()
+	amount.text = "%d%%" % roundi(slider.value * 100.0)
+	amount.custom_minimum_size.x = 46.0
+	amount.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	slider.value_changed.connect(func(v: float) -> void:
+		AudioSettings.set_volume(bus, v)
+		amount.text = "%d%%" % roundi(v * 100.0))
 	_rows.add_child(label)
 	_rows.add_child(toggle)
 	_rows.add_child(slider)
+	_rows.add_child(amount)
 	return toggle
-
-
-## Moves a scene's Rows grid into a scroll area of the grid's minimum height; returns the grid.
-static func wrap_in_scroll(rows: GridContainer) -> GridContainer:
-	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(rows.custom_minimum_size.x, maxf(rows.custom_minimum_size.y, 200.0))
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.follow_focus = true
-	var parent := rows.get_parent()
-	parent.add_child(scroll)
-	parent.move_child(scroll, rows.get_index())
-	rows.reparent(scroll, false)
-	rows.custom_minimum_size = Vector2.ZERO
-	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	return rows

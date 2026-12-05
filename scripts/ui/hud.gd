@@ -81,10 +81,12 @@ func set_prompt(message: String, show_interact_key := false, bottom_offset := -2
 				break
 	var key_visible := show_interact_key and not _key_label.text.is_empty()
 	_interact_key.visible = key_visible
+	if key_visible:
+		_interact_key.custom_minimum_size.x = maxf(38.0, _key_label.get_minimum_size().x + 18.0)
 	_prompt.text = message
-	var width := _prompt.get_minimum_size().x + (36.0 if key_visible else 0.0) + 36.0
+	var width := _prompt.get_minimum_size().x + (_interact_key.custom_minimum_size.x + 8.0 if key_visible else 0.0) + 36.0
 	var panel: PanelContainer = $Prompt
-	panel.offset_top = bottom_offset - 38.0
+	panel.offset_top = bottom_offset - 48.0
 	panel.offset_bottom = bottom_offset
 	panel.offset_left = -width * 0.5
 	panel.offset_right = width * 0.5

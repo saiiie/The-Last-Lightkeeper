@@ -3,9 +3,10 @@ extends CanvasLayer
 signal finished
 signal manually_advanced
 
-const FRAME_TOP := -201.0
+const FRAME_TOP := -213.0
 const FRAME_BOTTOM := -31.0
 const FRAME := preload("res://scenes/ui/slate_frame.tres")
+const MESSAGE_THEME := preload("res://scenes/ui/slate_messages.tres")
 const VAELA_PORTRAIT := preload("res://assets/ui/dialogue/Vaela-Portrait.png")
 const LINES := preload("res://scripts/ui/dialogue_lines.gd")
 const EVA_VOICE := preload("res://assets/audio/voices/Voice-Eva.wav")
@@ -94,17 +95,19 @@ func _ready() -> void:
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(_frame)
 	_frame.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	_frame.offset_left = -396
-	_frame.offset_right = 396
+	_frame.offset_left = -430
+	_frame.offset_right = 430
 	_frame.offset_top = FRAME_TOP
 	_frame.offset_bottom = FRAME_BOTTOM
 	_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_frame.theme = MESSAGE_THEME
 	_frame.add_child(_portrait)
 	_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_frame.add_child(_panel)
 	_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_panel.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	var padded_frame := FRAME.duplicate() as StyleBoxTexture
 	padded_frame.content_margin_left = 28.0
 	padded_frame.content_margin_right = 28.0
@@ -115,23 +118,22 @@ func _ready() -> void:
 
 	var column := VBoxContainer.new()
 	_panel.add_child(column)
-	var header := HBoxContainer.new()
-	header.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	header.alignment = BoxContainer.ALIGNMENT_END
-	column.add_child(header)
-	header.add_child(_speaker)
-	_speaker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	header.add_child(_page_hint)
+	column.add_child(_speaker)
 	column.add_child(_body)
+	column.add_child(_page_hint)
 	_page_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_speaker.add_theme_color_override("font_color", Color("#cbb18a"))
-	_speaker.add_theme_font_size_override("font_size", 20)
-	_body.add_theme_font_size_override("font_size", 19)
-	_body.add_theme_color_override("font_color", Color("#e5decf"))
+	_speaker.add_theme_font_override("font", preload("res://assets/fonts/spectral/Spectral-SemiBold.ttf"))
+	_speaker.add_theme_color_override("font_color", Color("#d3aa78"))
+	_speaker.add_theme_font_size_override("font_size", 22)
+	_body.add_theme_font_size_override("font_size", 21)
+	_body.add_theme_color_override("font_color", Color("#ebdfc6"))
 	_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_page_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_page_hint.add_theme_font_size_override("font_size", 14)
+	_page_hint.size_flags_horizontal = Control.SIZE_SHRINK_END
+	_page_hint.add_theme_stylebox_override("normal", MESSAGE_THEME.get_stylebox("normal", "Button"))
+	_page_hint.add_theme_font_size_override("font_size", 16)
+	_page_hint.add_theme_color_override("font_color", Color("#bcc7d6"))
 	_page_hint.text = "Space   Continue"
 	_page_hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	clear()

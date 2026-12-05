@@ -1,10 +1,12 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/defeat_overlay.gd" id="1"]
 
 [ext_resource type="Theme" path="res://scenes/ui/slate_messages.tres" id="2"]
 
 [ext_resource type="Script" path="res://scripts/ui/menu_plaque_button.gd" id="PlaqueButton"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/sanctuary/Lightkeeper-Sigil.png" id="Sigil"]
 
 [node name="Defeat" type="CanvasLayer"]
 layer = 10
@@ -22,21 +24,33 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 
 [node name="Card" type="PanelContainer" parent="Shade/Center"]
-custom_minimum_size = Vector2(420, 0)
+texture_filter = 1
+custom_minimum_size = Vector2(626, 0)
 layout_mode = 2
 theme = ExtResource("2")
 
 [node name="Content" type="VBoxContainer" parent="Shade/Center/Card"]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 13
+
+[node name="Sigil" type="TextureRect" parent="Shade/Center/Card/Content"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 26)
+texture_filter = 1
+self_modulate = Color(1, 0.76, 0.76, 1)
+texture = ExtResource("Sigil")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Title" type="Label" parent="Shade/Center/Card/Content"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 32
+theme_override_font_sizes/font_size = 38
 text = "Defeat"
+horizontal_alignment = 1
 
 [node name="Reason" type="Label" parent="Shade/Center/Card/Content"]
 layout_mode = 2
+autowrap_mode = 2
 
 [node name="Actions" type="HBoxContainer" parent="Shade/Center/Card/Content"]
 layout_mode = 2
@@ -45,12 +59,12 @@ alignment = 1
 
 [node name="Restart" type="Button" parent="Shade/Center/Card/Content/Actions"]
 script = ExtResource("PlaqueButton")
-custom_minimum_size = Vector2(118, 38)
+custom_minimum_size = Vector2(160, 42)
 layout_mode = 2
 text = "Restart"
 
 [node name="Menu" type="Button" parent="Shade/Center/Card/Content/Actions"]
 script = ExtResource("PlaqueButton")
-custom_minimum_size = Vector2(118, 38)
+custom_minimum_size = Vector2(160, 42)
 layout_mode = 2
 text = "Menu"

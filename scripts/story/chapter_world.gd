@@ -128,3 +128,22 @@ func add_floor(bounds: Rect2, color: Color) -> void:
 		var collider := CollisionShape2D.new()
 		collider.shape = boundary
 		edge.add_child(collider)
+
+func _light(color: Color, reach: float, energy: float) -> PointLight2D:
+	var glow := GradientTexture2D.new()
+	glow.width = 256
+	glow.height = 256
+	glow.fill = GradientTexture2D.FILL_RADIAL
+	glow.fill_from = Vector2(0.5, 0.5)
+	glow.fill_to = Vector2(1.0, 0.5)
+	var falloff := Gradient.new()
+	falloff.set_color(0, Color.WHITE)
+	falloff.set_color(1, Color(1, 1, 1, 0))
+	falloff.add_point(0.45, Color(1, 1, 1, 0.55))
+	glow.gradient = falloff
+	var light := PointLight2D.new()
+	light.texture = glow
+	light.texture_scale = reach
+	light.energy = energy
+	light.color = color
+	return light

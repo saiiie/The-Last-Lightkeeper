@@ -1,8 +1,7 @@
 extends Node
 
-## Headless Forest progression checks: run with `-- --verify-c2`.
-## Plays the Forest through Main: seven fights, the gate, every reward,
-## retrying after a defeat, and carrying Aren's state into the Ruins.
+## Headless chapter progression checks: run with `-- --verify-c2`.
+## Starts from the map, clears the Village border and Forest, and enters the Ruins.
 
 const ROUTE := preload("res://scripts/story/forest_route.gd")
 const RECIPES := preload("res://scripts/alchemy/potion_recipes.gd")
@@ -21,14 +20,17 @@ func _ready() -> void:
 
 
 func _verify() -> void:
-	main._start_forest_preview()
+	await _enter_forest_from_village()
+	if _failures > 0:
+		get_tree().quit(1)
+		return
 	await _frames(3)
 	var forest = main.world
-	_check(forest.has_signal("advanced") and forest._stage == 0, "the Forest preview starts at the first clearing")
+	_check(forest._stage == 0, "the Forest starts at the first clearing")
 	_check_boundaries()
 	await _check_retry(forest)
 	forest = main.world
-	for stage in forest.GROUPS.size():
+	for stage in forest.ENCOUNTERS.size():
 		await _play_stage(forest, stage)
 		if _failures > 0:
 			break
@@ -37,6 +39,43 @@ func _verify() -> void:
 	if _failures == 0:
 		print("C2 Forest progression checks passed")
 	get_tree().quit(0 if _failures == 0 else 1)
+
+
+func _enter_forest_from_village() -> void:
+	main.menu.get_node("Backdrop/Menu/Play").pressed.emit()
+	main.menu._chapter_map._enter.pressed.emit()
+	for frame in 120:
+		if main._transition._waiting_for_quote:
+			main._transition._continue_button.pressed.emit()
+			break
+		await get_tree().process_frame
+	await _finish_transition()
+	var village = main.world
+	_check(village.scene_file_path.ends_with("village.tscn"), "the first map point starts the Village")
+	if _failures > 0:
+		return
+	_finish_dialogue(village)
+	main.player.alchemy.learn_recipe(RECIPES.Kind.MEND)
+	village._scarf_found = true
+	village._leave_village()
+	_finish_dialogue(village)
+	var targets: Array[Node2D] = [village._border_enemies[0]]
+	village._on_practice_bottle_landed(targets)
+	_finish_dialogue(village)
+	for enemy in village._border_enemies:
+		enemy.take_damage(enemy.max_health)
+	await _frames(3)
+	main.player.take_damage(8)
+	main.player.add_herbs(3)
+	main.player.add_shards(2)
+	var inventory: Dictionary = main._carry_inventory()
+	village._leave_village()
+	_finish_dialogue(village)
+	await _frames(3)
+	await _finish_transition()
+	_check(main.world.scene_file_path.ends_with("forest.tscn") and not main.menu.visible,
+		"the Village exit opens the Forest without returning to the chapter map")
+	_check(main._carry_inventory() == inventory, "health and inventory cross the Village border")
 
 
 ## Falling in the first fight restarts the Forest with what Aren carried in.
@@ -63,29 +102,30 @@ func _play_stage(forest, stage: int) -> void:
 	_check(_blocks(forest, gate.position.x), "stage %d: the gate holds Aren back before the fight" % stage)
 	_check(gate.position.x > clearing.position.x, "stage %d: the gate lets Aren into the clearing" % stage)
 	await _enter_clearing(forest, stage)
-	var enemies := _enemies(forest)
 	_check(forest._state == forest.StageState.FIGHTING, "stage %d: the fight starts" % stage)
-	_check(enemies.size() == forest.GROUPS[stage].size(), "stage %d: %d enemies spawn (found %d)" % [
-		stage, forest.GROUPS[stage].size(), enemies.size()])
 	_check(_blocks(forest, gate.position.x), "stage %d: the gate holds during the fight" % stage)
 	var herbs: int = main.player.alchemy.herbs
 	var shards: int = main.player.shards
 	var pickups_before := _pickups(forest)
-	for enemy in enemies:
-		enemy.take_damage(enemy.max_health)
-	await _frames(3)
+	for wave in forest.ENCOUNTERS[stage].size():
+		var enemies := _enemies(forest)
+		_check(enemies.size() == forest.ENCOUNTERS[stage][wave].size(),
+			"stage %d wave %d: the expected enemies spawn" % [stage, wave])
+		for enemy in enemies:
+			enemy.take_damage(enemy.max_health)
+		await _frames(3)
 	var spot: Dictionary = forest._rewards[stage]
 	_check(forest._state == forest.StageState.REWARD, "stage %d: clearing the woods reveals the reward" % stage)
 	_check(spot.object.visible and spot in forest._spots, "stage %d: the reward can be used" % stage)
 	_check(_pickups(forest) == pickups_before + 2, "stage %d: a herb and a shard drop" % stage)
 	_check(gate.position.x > spot.object.position.x, "stage %d: the gate lets Aren reach the reward" % stage)
-	if stage + 1 < forest.GROUPS.size():
+	if stage + 1 < forest.ENCOUNTERS.size():
 		_check(gate.position.x < ROUTE.CLEARINGS[stage + 1].position.x,
 			"stage %d: the gate keeps Aren out of the next clearing until the reward" % stage)
+	if stage + 1 >= forest.ENCOUNTERS.size():
+		return
 	# Rewards are only usable once; a second press does nothing.
 	spot.action.call()
-	if stage + 1 >= forest.GROUPS.size():
-		return
 	_finish_dialogue(forest)
 	spot.action.call()
 	_check(forest._stage == stage + 1, "stage %d: the reward advances the route once" % stage)
@@ -104,7 +144,13 @@ func _check_ruins(forest) -> void:
 	player.add_shards(2)
 	var expected := {"health": player.current_health, "shards": player.shards,
 		"alchemy": player.alchemy.carry_state()}
-	forest._rewards[forest.GROUPS.size() - 1].action.call()
+	var exit: Dictionary = forest._rewards[forest.ENCOUNTERS.size() - 1]
+	main.player.position = exit.object.position
+	forest._physics_process(0.0)
+	var interact := InputEventAction.new()
+	interact.action = &"interact"
+	interact.pressed = true
+	forest._unhandled_input(interact)
 	await _frames(2)
 	_check(not main.player._controls_enabled, "Aren stands still while the Ruins door opens")
 	_check(main.world == forest, "the Ruins wait for the door to open")
@@ -115,10 +161,14 @@ func _check_ruins(forest) -> void:
 		door_opened = forest._landmarks.is_ruins_door_open()
 		await get_tree().physics_frame
 	_check(door_opened, "the Ruins door slides open")
+	await _finish_transition()
 	_check(main.world.get_script() == RUINS_SCRIPT, "the last reward opens the Ruins")
+	_check(not main.menu.visible, "the Forest exit keeps the chapter map closed")
 	if main.world.get_script() != RUINS_SCRIPT:
 		return
-	_check(main._run_active and main.player._controls_enabled, "the Ruins start playable")
+	_check(main.world.dialogue.is_showing(), "the Ruins arrival dialogue plays")
+	_finish_dialogue(main.world)
+	_check(main._run_active and main.player._controls_enabled, "the Ruins are playable after the arrival dialogue")
 	_check(main.player.current_health == expected.health, "health carries into the Ruins")
 	_check(main.player.shards == expected.shards, "Light Shards carry into the Ruins")
 	_check(main.player.alchemy.carry_state() == expected.alchemy, "potions and recipes carry into the Ruins")
@@ -147,7 +197,7 @@ func _finish_dialogue(forest) -> void:
 
 func _enemies(forest) -> Array:
 	return forest.get_children().filter(func(child: Node) -> bool:
-		return child is ENEMY_BASE and not child.is_queued_for_deletion())
+		return child is ENEMY_BASE and child.current_health > 0)
 
 
 func _pickups(forest) -> int:
@@ -158,6 +208,14 @@ func _pickups(forest) -> int:
 func _frames(count: int) -> void:
 	for i in count:
 		await get_tree().physics_frame
+
+
+func _finish_transition() -> void:
+	for frame in 120:
+		if not main._transition.visible:
+			return
+		await get_tree().process_frame
+	_check(false, "the chapter transition finishes")
 
 
 func _check(passed: bool, description: String) -> void:

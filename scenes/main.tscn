@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/arena/game_world.tscn" id="2"]
@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_overlay.tscn" id="10"]
 
 [ext_resource type="Script" path="res://scripts/ui/game_audio.gd" id="11"]
+[ext_resource type="PackedScene" path="res://scenes/ui/chapter_transition.tscn" id="12"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1")
@@ -32,3 +33,5 @@ visible = false
 [node name="Victory" parent="Overlays" instance=ExtResource("9")]
 
 [node name="Pause" parent="Overlays" instance=ExtResource("10")]
+
+[node name="ChapterTransition" parent="Overlays" instance=ExtResource("12")]

@@ -38,13 +38,7 @@ func _build_settings() -> void:
 	title.add_theme_color_override("font_color", Color(0.8, 0.68, 0.49))
 	title.add_theme_font_size_override("font_size", 28)
 	_settings.add_child(title)
-	var rows := GridContainer.new()
-	rows.columns = 3
-	rows.add_theme_constant_override("h_separation", 18)
-	rows.add_theme_constant_override("v_separation", 14)
-	rows.custom_minimum_size = Vector2(560, 440)
-	_settings.add_child(rows)
-	_settings_rows = SettingsRows.new(SettingsRows.wrap_in_scroll(rows))
+	_settings_rows = SettingsRows.new(_settings)
 	add_child(_settings_rows)
 	var back := Button.new()
 	back.set_script(PLAQUE_BUTTON)
@@ -58,7 +52,7 @@ func _build_settings() -> void:
 func _show_settings() -> void:
 	_content.hide()
 	_settings.show()
-	_settings_rows.first_control.grab_focus()
+	_settings_rows.focus_audio()
 
 
 func _show_content() -> void:

@@ -1,0 +1,42 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/chapter_transition.gd" id="Transition"]
+[ext_resource type="Theme" path="res://scenes/ui/slate_messages.tres" id="Theme"]
+[ext_resource type="FontFile" path="res://assets/fonts/spectral/Spectral-Italic.ttf" id="Italic"]
+
+[node name="ChapterTransition" type="CanvasLayer"]
+process_mode = 3
+layer = 30
+visible = false
+script = ExtResource("Transition")
+
+[node name="Shade" type="ColorRect" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.012, 0.017, 0.031, 1)
+
+[node name="Center" type="CenterContainer" parent="Shade"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Quote" type="VBoxContainer" parent="Shade/Center"]
+visible = false
+layout_mode = 2
+theme = ExtResource("Theme")
+theme_override_constants/separation = 32
+
+[node name="Line" type="Label" parent="Shade/Center/Quote"]
+custom_minimum_size = Vector2(720, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("Italic")
+theme_override_font_sizes/font_size = 34
+theme_override_constants/line_spacing = 5
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="Continue" type="Button" parent="Shade/Center/Quote"]
+custom_minimum_size = Vector2(167, 43)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Continue"

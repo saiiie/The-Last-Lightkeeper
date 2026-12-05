@@ -7,9 +7,18 @@ const STONE := preload("res://assets/effects/vaela/Stone.png")
 const IMPACT := preload("res://assets/effects/vaela/Stone-Impact.png")
 const CLOAK := preload("res://assets/effects/vaela/Cloak-Swipe.png")
 const ATTACK_WARNING := preload("res://scripts/visuals/attack_warning.gd")
-const WARNING := preload("res://assets/audio/Warden-Slam-Warning.wav")
-const VOLLEY := preload("res://assets/audio/Warden-Volley.wav")
-const SLAM := preload("res://assets/audio/Warden-Slam.wav")
+const ATTACK_CHARGES := {
+	Attack.VOLLEY: preload("res://assets/audio/vaela/Vaela-Volley-Charge.wav"),
+	Attack.KEYSTONE: preload("res://assets/audio/vaela/Vaela-Keystone-Charge.wav"),
+	Attack.SWEEP: preload("res://assets/audio/vaela/Vaela-Sweep-Charge.wav"),
+	Attack.FINALE: preload("res://assets/audio/vaela/Vaela-Finale-Charge.wav"),
+}
+const VOLLEY := preload("res://assets/audio/vaela/Vaela-Volley.wav")
+const KEYSTONE_IMPACT := preload("res://assets/audio/vaela/Vaela-Keystone-Impact.wav")
+const SWEEP := preload("res://assets/audio/vaela/Vaela-Cloak-Sweep.wav")
+const FINALE_IMPACT := preload("res://assets/audio/vaela/Vaela-Finale-Impact.wav")
+const LOW_HEALTH_CRY := preload("res://assets/audio/vaela/Vaela-Low-Health-Cry.wav")
+const FINALE_HEALTH_PERCENT := 35
 const HIT_SOUND := preload("res://assets/audio/Vaela-Hit.wav")
 const SPREAD := [-19.0, 0.0, 19.0]
 const FOLLOWUP := [-9.5, 9.5]
@@ -36,6 +45,7 @@ var _attack_count := 0
 var _second_volley := false
 var _volley_lanes := PackedVector2Array()
 var _finale_started := false
+var _low_health_cried := false
 var _finale_centers := PackedVector2Array()
 var _finale_index := 0
 var _wave_center := Vector2.ZERO
@@ -49,6 +59,9 @@ var _halo_charge := Node2D.new()
 func _ready() -> void:
 	super._ready()
 	_ground_warning.z_index = 2
+	var warning_material := CanvasItemMaterial.new()
+	warning_material.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	_ground_warning.material = warning_material
 	add_child(_ground_warning)
 	_ground_warning.draw.connect(_draw_ground_warning)
 	add_child(_halo_charge)
@@ -62,6 +75,14 @@ func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
 	if _attack == Attack.VOLLEY:
 		_update_volley_lanes()
+
+
+func take_damage(amount: int) -> void:
+	super.take_damage(amount)
+	if (current_health > 0 and not _low_health_cried
+			and current_health * 100 <= max_health * FINALE_HEALTH_PERCENT):
+		_low_health_cried = true
+		SOUND_EFFECT.play(self, LOW_HEALTH_CRY, global_position, -7.0)
 
 
 func _update_behavior(delta: float, target: Node2D) -> void:
@@ -92,7 +113,7 @@ func _update_behavior(delta: float, target: Node2D) -> void:
 		return
 
 	_aim = offset.normalized() if not offset.is_zero_approx() else Vector2.RIGHT
-	if not _finale_started and current_health * 100 <= max_health * 35:
+	if not _finale_started and current_health * 100 <= max_health * FINALE_HEALTH_PERCENT:
 		_start_finale(target.global_position)
 	elif _attack_count >= 2 and _attack_count % 3 == 2 and offset.length() <= SWEEP_RADIUS:
 		_begin_attack(Attack.SWEEP, "Sweep", 0.55)
@@ -108,7 +129,7 @@ func _begin_attack(attack: Attack, clip: String, duration: float) -> void:
 	_attack = attack
 	_windup = duration
 	_art.pose_action(clip, _aim, 1)
-	SOUND_EFFECT.play(self, WARNING, global_position)
+	SOUND_EFFECT.play(self, ATTACK_CHARGES[attack], global_position, -9.0)
 
 
 func _has_committed_ground_attack() -> bool:
@@ -157,6 +178,7 @@ func _release_attack(target: Node2D) -> void:
 			_wave_center = _slam_center
 			_wave_gap_angle = (_wave_center.direction_to(global_position)).angle()
 			_wave_radius = KEYSTONE_RADIUS
+			SOUND_EFFECT.play(self, KEYSTONE_IMPACT, _slam_center, -4.0)
 			_wave_hit = _strike_ground(_slam_center, KEYSTONE_RADIUS, 24)
 			_end_attack(1.55)
 		Attack.SWEEP:
@@ -165,10 +187,12 @@ func _release_attack(target: Node2D) -> void:
 			if offset.length() <= SWEEP_RADIUS and absf(_aim.angle_to(offset)) <= SWEEP_ARC:
 				_strike(target, 18, HIT_SOUND)
 			_play_effect(CLOAK, global_position, _aim.angle(), 6.0, Vector2(12, 40))
-			SOUND_EFFECT.play(self, SLAM, global_position)
+			SOUND_EFFECT.play(self, SWEEP, global_position, -5.0)
 			_end_attack(0.95)
 		Attack.FINALE:
-			_strike_ground(_finale_centers[_finale_index], FINALE_RADIUS, 22)
+			var center := _finale_centers[_finale_index]
+			SOUND_EFFECT.play(self, FINALE_IMPACT, center, -4.0, 0.88 + _finale_index * 0.10)
+			_strike_ground(center, FINALE_RADIUS, 22)
 			_finale_index += 1
 			if _finale_index < _finale_centers.size():
 				_windup = 0.57
@@ -186,7 +210,7 @@ func _end_attack(recovery: float) -> void:
 
 func _fire_volley(spread: Array) -> void:
 	_art.play_action("Volley", _aim, 2)
-	SOUND_EFFECT.play(self, VOLLEY, global_position)
+	SOUND_EFFECT.play(self, VOLLEY, global_position, -5.0, 1.12 if _second_volley else 1.0)
 	for angle: float in spread:
 		var bolt := BOLT.instantiate()
 		bolt.top_level = true
@@ -209,7 +233,6 @@ func _update_volley_lanes() -> void:
 
 
 func _strike_ground(at: Vector2, radius: float, damage: int) -> bool:
-	SOUND_EFFECT.play(self, SLAM, at)
 	_show_ground_impact(at, radius)
 	_play_effect(IMPACT, at, 0.0, 8.0, Vector2(40, 40), 4)
 	if not _can_damage(_player) or _player.global_position.distance_squared_to(at) > radius * radius:

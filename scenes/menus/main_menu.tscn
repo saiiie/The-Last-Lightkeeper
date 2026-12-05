@@ -1,195 +1,151 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/main_menu.gd" id="1"]
-
-[ext_resource type="Theme" path="res://scenes/ui/storybook_theme.tres" id="2"]
-[ext_resource type="Texture2D" path="res://assets/ui/UI-Menu-Background.png" id="3"]
-
-[ext_resource type="Shader" path="res://scripts/ui/menu_forest_grade.gdshader" id="4"]
-[ext_resource type="Texture2D" path="res://assets/ui/weathered-arch/Weathered-Arch-Title.png" id="5"]
-[ext_resource type="Shader" path="res://scripts/ui/weathered_title_grade.gdshader" id="6"]
-
-[ext_resource type="Theme" path="res://scenes/ui/slate_messages.tres" id="7"]
-
+[ext_resource type="Theme" path="res://scenes/ui/slate_messages.tres" id="Theme"]
+[ext_resource type="Texture2D" path="res://assets/ui/sanctuary/Title-Forest.png" id="Backdrop"]
+[ext_resource type="Texture2D" path="res://assets/ui/sanctuary/Lightkeeper-Sigil.png" id="Sigil"]
 [ext_resource type="Script" path="res://scripts/ui/menu_plaque_button.gd" id="PlaqueButton"]
+[ext_resource type="FontFile" path="res://assets/fonts/spectral/Spectral-SemiBold.ttf" id="Semibold"]
 
-[sub_resource type="ShaderMaterial" id="ForestGrade"]
-shader = ExtResource("4")
+[ext_resource type="PackedScene" path="res://scenes/menus/chapter_map.tscn" id="ChapterMap"]
+[ext_resource type="Shader" path="res://scripts/ui/title_backdrop_motion.gdshader" id="Motion"]
 
-[sub_resource type="AtlasTexture" id="TitleCrop"]
-atlas = ExtResource("5")
-region = Rect2(72, 87, 1630, 713)
-
-[sub_resource type="ShaderMaterial" id="TitleGrade"]
-shader = ExtResource("6")
+[sub_resource type="ShaderMaterial" id="BackdropMotion"]
+resource_local_to_scene = true
+shader = ExtResource("Motion")
+shader_parameter/light_strength = 1.0
 
 [node name="MainMenu" type="CanvasLayer"]
 layer = 10
 script = ExtResource("1")
 
 [node name="Backdrop" type="TextureRect" parent="."]
-material = SubResource("ForestGrade")
+material = SubResource("BackdropMotion")
+texture_filter = 1
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-texture = ExtResource("3")
+texture = ExtResource("Backdrop")
 expand_mode = 1
 stretch_mode = 6
 
+[node name="Shade" type="ColorRect" parent="Backdrop"]
+visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.04, 0.05, 0.09, 0.67)
+
+[node name="Menu" type="Control" parent="Backdrop"]
+theme = ExtResource("Theme")
+anchor_left = 0.065
+anchor_top = 0.10
+anchor_right = 0.065
+anchor_bottom = 0.10
+offset_right = 392.0
+offset_bottom = 540.0
+mouse_filter = 2
+
+[node name="Sigil" type="TextureRect" parent="Backdrop/Menu"]
+custom_minimum_size = Vector2(24, 24)
+offset_left = 73.0
+offset_right = 97.0
+offset_bottom = 24.0
+texture = ExtResource("Sigil")
+mouse_filter = 2
+
+[node name="Kicker" type="Label" parent="Backdrop/Menu"]
+offset_top = 18.0
+offset_right = 390.0
+theme_override_fonts/font = ExtResource("Semibold")
+theme_override_font_sizes/font_size = 39
+text = "The Last"
+
+[node name="Title" type="Label" parent="Backdrop/Menu"]
+offset_left = -4.0
+offset_top = 52.0
+offset_right = 438.0
+theme_override_fonts/font = ExtResource("Semibold")
+theme_override_font_sizes/font_size = 76
+text = "Lightkeeper"
+
+[node name="Play" type="Button" parent="Backdrop/Menu"]
+offset_top = 188.0
+offset_right = 369.0
+offset_bottom = 238.0
+theme_override_font_sizes/font_size = 28
+script = ExtResource("PlaqueButton")
+text = "Play"
+
+[node name="Story" type="Button" parent="Backdrop/Menu"]
+offset_top = 249.0
+offset_right = 369.0
+offset_bottom = 299.0
+theme_override_font_sizes/font_size = 28
+script = ExtResource("PlaqueButton")
+text = "Story"
+
+[node name="Settings" type="Button" parent="Backdrop/Menu"]
+offset_top = 310.0
+offset_right = 369.0
+offset_bottom = 360.0
+theme_override_font_sizes/font_size = 28
+script = ExtResource("PlaqueButton")
+text = "Settings"
+
+[node name="HowToPlay" type="Button" parent="Backdrop/Menu"]
+offset_top = 371.0
+offset_right = 369.0
+offset_bottom = 421.0
+theme_override_font_sizes/font_size = 28
+script = ExtResource("PlaqueButton")
+text = "How to Play"
+
+[node name="Exit" type="Button" parent="Backdrop/Menu"]
+offset_top = 432.0
+offset_right = 369.0
+offset_bottom = 482.0
+theme_override_font_sizes/font_size = 28
+script = ExtResource("PlaqueButton")
+text = "Exit"
+
 [node name="Center" type="CenterContainer" parent="Backdrop"]
-layout_mode = 1
+visible = false
 anchor_right = 1.0
 anchor_bottom = 1.0
 
 [node name="Card" type="PanelContainer" parent="Backdrop/Center"]
-custom_minimum_size = Vector2(540, 0)
+texture_filter = 1
 layout_mode = 2
-theme = ExtResource("2")
-
-[node name="Menu" type="VBoxContainer" parent="Backdrop/Center/Card"]
-layout_mode = 2
-theme_override_constants/separation = 5
-
-[node name="Title" type="TextureRect" parent="Backdrop/Center/Card/Menu"]
-material = SubResource("TitleGrade")
-custom_minimum_size = Vector2(0, 110)
-layout_mode = 2
-mouse_filter = 2
-accessibility_name = "The Last Lightkeeper"
-texture = SubResource("TitleCrop")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Play" type="Button" parent="Backdrop/Center/Card/Menu"]
-theme = ExtResource("7")
-script = ExtResource("PlaqueButton")
-custom_minimum_size = Vector2(360, 46)
-layout_mode = 2
-theme_override_font_sizes/font_size = 22
-text = "Play"
-
-[node name="TestVaela" type="Button" parent="Backdrop/Center/Card/Menu"]
-theme = ExtResource("7")
-script = ExtResource("PlaqueButton")
-custom_minimum_size = Vector2(360, 46)
-layout_mode = 2
-theme_override_font_sizes/font_size = 22
-text = "Test Vaela"
-
-[node name="VillagePreview" type="Button" parent="Backdrop/Center/Card/Menu"]
-theme = ExtResource("7")
-script = ExtResource("PlaqueButton")
-custom_minimum_size = Vector2(360, 46)
-layout_mode = 2
-theme_override_font_sizes/font_size = 22
-text = "Village Preview"
-
-[node name="ForestPreview" type="Button" parent="Backdrop/Center/Card/Menu"]
-theme = ExtResource("7")
-script = ExtResource("PlaqueButton")
-custom_minimum_size = Vector2(360, 46)
-layout_mode = 2
-theme_override_font_sizes/font_size = 22
-text = "Forest Preview"
-
-[node name="RuinsPreview" type="Button" parent="Backdrop/Center/Card/Menu"]
-theme = ExtResource("7")
-script = ExtResource("PlaqueButton")
-custom_minimum_size = Vector2(360, 46)
-layout_mode = 2
-theme_override_font_sizes/font_size = 22
-text = "Ruins Preview"
-
-[node name="Story" type="Button" parent="Backdrop/Center/Card/Menu"]
-theme = ExtResource("7")
-script = ExtResource("PlaqueButton")
-custom_minimum_size = Vector2(360, 46)
-layout_mode = 2
-theme_override_font_sizes/font_size = 22
-text = "Story"
-
-[node name="HowToPlay" type="Button" parent="Backdrop/Center/Card/Menu"]
-theme = ExtResource("7")
-script = ExtResource("PlaqueButton")
-custom_minimum_size = Vector2(360, 46)
-layout_mode = 2
-theme_override_font_sizes/font_size = 22
-text = "How to Play"
-
-[node name="Settings" type="Button" parent="Backdrop/Center/Card/Menu"]
-theme = ExtResource("7")
-script = ExtResource("PlaqueButton")
-custom_minimum_size = Vector2(360, 46)
-layout_mode = 2
-theme_override_font_sizes/font_size = 22
-text = "Settings"
-
-[node name="Quit" type="Button" parent="Backdrop/Center/Card/Menu"]
-theme = ExtResource("7")
-script = ExtResource("PlaqueButton")
-custom_minimum_size = Vector2(360, 46)
-layout_mode = 2
-theme_override_font_sizes/font_size = 22
-text = "Quit"
-
-[node name="Intro" type="VBoxContainer" parent="Backdrop/Center/Card"]
-theme = ExtResource("7")
-visible = false
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="Opening" type="Label" parent="Backdrop/Center/Card/Intro"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 22
-autowrap_mode = 2
-horizontal_alignment = 1
-text = "I am Aren Vale, the last Lightkeeper. The Hush is approaching, and only one beacon remains. If its light fails, the forest will forget itself."
-
-[node name="Actions" type="HBoxContainer" parent="Backdrop/Center/Card/Intro"]
-layout_mode = 2
-theme_override_constants/separation = 10
-alignment = 1
-
-[node name="Begin" type="Button" parent="Backdrop/Center/Card/Intro/Actions"]
-script = ExtResource("PlaqueButton")
-custom_minimum_size = Vector2(118, 38)
-layout_mode = 2
-text = "Begin"
-
-[node name="Back" type="Button" parent="Backdrop/Center/Card/Intro/Actions"]
-script = ExtResource("PlaqueButton")
-custom_minimum_size = Vector2(118, 38)
-layout_mode = 2
-text = "Back"
+theme = ExtResource("Theme")
 
 [node name="Story" type="VBoxContainer" parent="Backdrop/Center/Card"]
 visible = false
-custom_minimum_size = Vector2(530, 0)
+custom_minimum_size = Vector2(737, 0)
 layout_mode = 2
 theme_override_constants/separation = 16
 
 [node name="Title" type="Label" parent="Backdrop/Center/Card/Story"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.9, 0.68, 1)
-theme_override_font_sizes/font_size = 32
-horizontal_alignment = 1
+theme_override_font_sizes/font_size = 42
 text = "Story"
 
 [node name="CloseTag" type="Button" parent="Backdrop/Center/Card/Story/Title"]
 layout_mode = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = 4.0
-offset_right = 46.0
-offset_top = -46.0
-offset_bottom = 22.0
+offset_left = 47.0
+offset_right = 90.0
+offset_top = -39.0
+offset_bottom = 4.0
 tooltip_text = "Close"
 theme_override_colors/font_color = Color(1, 0.87, 0.60, 1)
 theme_override_font_sizes/font_size = 23
 text = "×"
 
 [node name="Body" type="RichTextLabel" parent="Backdrop/Center/Card/Story"]
-custom_minimum_size = Vector2(0, 410)
+custom_minimum_size = Vector2(0, 335)
 layout_mode = 2
 focus_mode = 2
 bbcode_enabled = true
@@ -217,32 +173,31 @@ Follow Mira through the forest and uncover the truth buried beneath years of sil
 
 [node name="HowToPlay" type="VBoxContainer" parent="Backdrop/Center/Card"]
 visible = false
-custom_minimum_size = Vector2(530, 0)
+custom_minimum_size = Vector2(737, 0)
 layout_mode = 2
 theme_override_constants/separation = 16
 
 [node name="Title" type="Label" parent="Backdrop/Center/Card/HowToPlay"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.9, 0.68, 1)
-theme_override_font_sizes/font_size = 32
-horizontal_alignment = 1
+theme_override_font_sizes/font_size = 42
 text = "How to Play"
 
 [node name="CloseTag" type="Button" parent="Backdrop/Center/Card/HowToPlay/Title"]
 layout_mode = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = 4.0
-offset_right = 46.0
-offset_top = -46.0
-offset_bottom = 22.0
+offset_left = 47.0
+offset_right = 90.0
+offset_top = -39.0
+offset_bottom = 4.0
 tooltip_text = "Close"
 theme_override_colors/font_color = Color(1, 0.87, 0.60, 1)
 theme_override_font_sizes/font_size = 23
 text = "×"
 
 [node name="Body" type="RichTextLabel" parent="Backdrop/Center/Card/HowToPlay"]
-custom_minimum_size = Vector2(0, 410)
+custom_minimum_size = Vector2(0, 335)
 layout_mode = 2
 focus_mode = 2
 bbcode_enabled = true
@@ -255,33 +210,27 @@ Space   Continue dialogue      Esc   Pause"
 
 [node name="Settings" type="VBoxContainer" parent="Backdrop/Center/Card"]
 visible = false
-custom_minimum_size = Vector2(530, 0)
+custom_minimum_size = Vector2(760, 0)
 layout_mode = 2
 theme_override_constants/separation = 16
 
 [node name="Title" type="Label" parent="Backdrop/Center/Card/Settings"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.9, 0.68, 1)
-theme_override_font_sizes/font_size = 32
-horizontal_alignment = 1
+theme_override_font_sizes/font_size = 42
 text = "Settings"
 
 [node name="CloseTag" type="Button" parent="Backdrop/Center/Card/Settings/Title"]
 layout_mode = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = 4.0
-offset_right = 46.0
-offset_top = -46.0
-offset_bottom = 22.0
+offset_left = -48.0
+offset_right = 0.0
+offset_top = 4.0
+offset_bottom = 46.0
 tooltip_text = "Close"
 theme_override_colors/font_color = Color(1, 0.87, 0.60, 1)
 theme_override_font_sizes/font_size = 23
 text = "×"
 
-[node name="Rows" type="GridContainer" parent="Backdrop/Center/Card/Settings"]
-custom_minimum_size = Vector2(0, 410)
-layout_mode = 2
-columns = 3
-theme_override_constants/h_separation = 18
-theme_override_constants/v_separation = 22
+[node name="ChapterMap" parent="." instance=ExtResource("ChapterMap")]

@@ -1,6 +1,8 @@
 # Top-Down Implementation Guide
 
-The game has three chapters in order: **Village → Forest → Lightkeeper’s Ruins**. Each chapter is a separate map. Once Aren enters the next map, the previous one is closed. Build Aren and the enemies first, tune combat with the new sprites, then build the maps with simple shapes. Produce the final environment art last.
+The game has three chapters in order: **Village → Forest → Lightkeeper’s Ruins**. Each chapter is a separate map. **Play** opens a chapter map with all three starting points unlocked for the demo. Once a run starts, completing a chapter takes Aren straight into the next one with his health and inventory. Build Aren and the enemies first, tune combat with the new sprites, then build the maps with simple shapes. Produce the final environment art last.
+
+Chapter entries and handoffs fade through darkness. Starting the Village from the chapter map shows Aren’s opening quote on the dark screen and waits for **Continue** before revealing the chapter. Checkpoint and chapter retries skip the quote.
 
 ## 1. Aren and enemy sprites
 
@@ -22,7 +24,7 @@ The game has three chapters in order: **Village → Forest → Lightkeeper’s R
 
 ## 3. Chapter 2 — Forest
 
-The Village is approved. Start from the existing west-to-east Forest in **Forest Preview** or enter it through the Village border fight. Use the [Story Guide](STORY_GUIDE.md#chapter-2--forest) for the story beats and the [Asset List](ASSET_LIST.md#forest-production-list) for the art checklist.
+The Village is approved. Choose **Forest** on the chapter map or enter it through the Village border fight. Use the [Story Guide](STORY_GUIDE.md#chapter-2--forest) for the story beats and the [Asset List](ASSET_LIST.md#forest-production-list) for the art checklist.
 
 - [x] **Route and atmosphere.** The long, winding trail has seven encounter clearings, trees and undergrowth, and light that grows darker and mistier toward the Ruins. The entry and exit trails are visible past the collision boundaries.
 - [x] **Encounters and rewards.** Fights gate the outpost record, Lantern Tonic, Bramble Brew, Speed Tonic, Lightkeeper seal, signed order, and Ruins entry in that order. The existing enemies, recipes, and drops are wired up.
@@ -35,16 +37,18 @@ The Village is approved. Start from the existing west-to-east Forest in **Forest
 
 ## 4. Chapter 3 — Lightkeeper’s Ruins
 
-The Forest leads into the playable Ruins blockout. Vaela’s combat is available in **Test Vaela** and still needs to be connected to the chapter. Use the [Ruins map sketch](design/map-sketches/lightkeepers-ruins.png), the [Story Guide](STORY_GUIDE.md#chapter-3--lightkeepers-ruins), and the [Ruins asset checklist](ASSET_LIST.md#lightkeepers-ruins-production-list).
+The Forest leads into the dressed Ruins. Use the [Ruins map sketch](design/map-sketches/lightkeepers-ruins.png), the [Story Guide](STORY_GUIDE.md#chapter-3--lightkeepers-ruins), and the [Ruins asset checklist](ASSET_LIST.md#lightkeepers-ruins-production-list).
 
-- [x] **Clue preview.** The inscription, Eva Fen’s ledger, and Aren’s note are placed and readable.
+- [x] **Clue progression.** Reading the inscription, Eva Fen’s ledger, and Aren’s note in order opens the next stretch of the Ruins after each dialogue. The note unlocks the route to the checkpoint and chamber.
 - [x] **Boss assets and combat preview.** Vaela’s sprites, attacks, warning effects, and defeat animation are available in **Test Vaela**.
 - [x] **Build the playable layout.** A west-to-east corridor leads from the Forest threshold past the clues, widens into a preparation space near Aren’s note, and opens into Vaela’s chamber. The visible wall outline also defines collision.
 - [x] **Dress the route and chamber.** The chamber entrance has a lit threshold and arch, warm pools mark clues, and a nearby **E** prompt identifies the focused interaction. Fog sits outside the walking route, and Vaela’s warnings draw over arena props. Review readability in the game window during the full chapter check.
 - [x] **Implement the retry checkpoint near Aren’s note.** Press **E** at the marker to save Aren’s current health, inventory, and clue progress for this run. Retry after defeat returns Aren to the preparation space and rebuilds Vaela’s encounter, clearing her attacks. Before activation, retry returns Aren to the Ruins entrance.
 - [x] **Connect Vaela’s reveal and fight.** The reveal plays before combat, the chamber seals during the fight, and defeating Vaela opens the route and unlocks the beacon. Volley warnings end where the bolts hit a wall or expire. Review warning visibility in the game window during the full chapter check.
-- [ ] **Confirm and implement the ending.** Settle the beacon interaction and resulting story state before making the beacon art. If the memory-release ending is selected, wire the post-fight **E** interaction, the release effect, and the closing scene.
-- [ ] **Verify the complete chapter.** Run headless checks for the Forest handoff, clue order, checkpoint, boss defeat, retry, and ending trigger. Review the dialogue, HUD, audio, fog, and combat visibility in the game window.
+- [x] **Ruins audio.** Aren’s stone footsteps have a faint room tail. Vaela’s four attacks have separate wind-up and release cues, and she cries once per attempt when she survives a hit at or below 35% health.
+- [x] **Beacon ending.** After Vaela falls, press **E** at the beacon to play the existing memory-release animation. The core changes to its released state, and Mira and Aren’s dialogue closes the story in the chamber before the victory screen.
+- [x] **Headless chapter verification.** Verified the Forest handoff and carried inventory, clue order, checkpoint activation and retry, Vaela’s defeat, and chapter completion after the release and aftermath dialogue.
+- [ ] **In-game chapter review.** The user reviews dialogue, HUD, audio, fog, combat visibility, and the beacon finale in the Windows build.
 
 ## Testing rule
 
@@ -52,4 +56,4 @@ The Forest leads into the playable Ruins blockout. Vaela’s combat is available
 
 **Windows test executable**
 
-Use the existing `build/windows-top-down/The Last Lightkeeper.exe` as-is for future Windows test references. Do not export a new executable, overwrite this one, or create extra builds for testing unless the user explicitly changes this instruction. Use headless project checks for later source changes and tell the user when those changes are absent from the existing executable.
+After gameplay changes pass headless checks, back up the current executable with a non-`.exe` extension. Use the existing **Windows Desktop** export preset with embedded game data to replace `D:\The Last Lightkeeper\build\windows-top-down\The Last Lightkeeper.exe` in place. Verify that the updated executable launches headlessly at that exact path. Keep it as the only playable test executable and use the existing path without a shortcut.

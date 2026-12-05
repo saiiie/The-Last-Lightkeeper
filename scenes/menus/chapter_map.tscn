@@ -1,0 +1,120 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/chapter_map.gd" id="Map"]
+[ext_resource type="Theme" path="res://scenes/ui/slate_messages.tres" id="Theme"]
+[ext_resource type="Script" path="res://scripts/ui/menu_plaque_button.gd" id="Plaque"]
+[ext_resource type="Texture2D" path="res://assets/ui/sanctuary/Chapter-Map.png" id="Art"]
+[ext_resource type="Texture2D" path="res://assets/ui/sanctuary/Chapter-Medallion-Village.png" id="Village"]
+[ext_resource type="Texture2D" path="res://assets/ui/sanctuary/Chapter-Medallion-Village-Lit.png" id="Village-Lit"]
+[ext_resource type="Texture2D" path="res://assets/ui/sanctuary/Chapter-Medallion-Forest.png" id="Forest"]
+[ext_resource type="Texture2D" path="res://assets/ui/sanctuary/Chapter-Medallion-Forest-Lit.png" id="Forest-Lit"]
+[ext_resource type="Texture2D" path="res://assets/ui/sanctuary/Chapter-Medallion-Ruins.png" id="Ruins"]
+[ext_resource type="Texture2D" path="res://assets/ui/sanctuary/Chapter-Medallion-Ruins-Lit.png" id="Ruins-Lit"]
+[ext_resource type="Texture2D" path="res://assets/ui/sanctuary/Chapter-Medallion-Focus.png" id="Focus"]
+
+[node name="ChapterMap" type="TextureRect"]
+visible = false
+texture_filter = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme = ExtResource("Theme")
+texture = ExtResource("Art")
+expand_mode = 1
+stretch_mode = 0
+script = ExtResource("Map")
+
+[node name="Title" type="Label" parent="."]
+offset_left = 59.0
+offset_top = 27.0
+offset_right = 510.0
+theme_override_font_sizes/font_size = 50
+text = "Choose a chapter"
+
+[node name="Markers" type="Control" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Village" type="TextureButton" parent="Markers"]
+anchor_left = 0.193
+anchor_right = 0.193
+anchor_top = 0.646
+anchor_bottom = 0.646
+offset_left = -34.0
+offset_top = -34.0
+offset_right = 34.0
+offset_bottom = 34.0
+toggle_mode = true
+texture_normal = ExtResource("Village")
+texture_pressed = ExtResource("Village-Lit")
+texture_hover = ExtResource("Village-Lit")
+texture_focused = ExtResource("Focus")
+accessibility_name = "Village"
+
+[node name="Forest" type="TextureButton" parent="Markers"]
+anchor_left = 0.55
+anchor_right = 0.55
+anchor_top = 0.543
+anchor_bottom = 0.543
+offset_left = -34.0
+offset_top = -34.0
+offset_right = 34.0
+offset_bottom = 34.0
+toggle_mode = true
+texture_normal = ExtResource("Forest")
+texture_pressed = ExtResource("Forest-Lit")
+texture_hover = ExtResource("Forest-Lit")
+texture_focused = ExtResource("Focus")
+accessibility_name = "Forest"
+
+[node name="Ruins" type="TextureButton" parent="Markers"]
+anchor_left = 0.814
+anchor_right = 0.814
+anchor_top = 0.427
+anchor_bottom = 0.427
+offset_left = -34.0
+offset_top = -34.0
+offset_right = 34.0
+offset_bottom = 34.0
+toggle_mode = true
+texture_normal = ExtResource("Ruins")
+texture_pressed = ExtResource("Ruins-Lit")
+texture_hover = ExtResource("Ruins-Lit")
+texture_focused = ExtResource("Focus")
+accessibility_name = "Lightkeeper’s Ruins"
+
+[node name="Footer" type="HBoxContainer" parent="."]
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 59.0
+offset_right = -59.0
+offset_top = -104.0
+offset_bottom = -54.0
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="SelectedChapter" type="Label" parent="Footer"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_colors/font_shadow_color = Color(0.04, 0.05, 0.09, 0.95)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+theme_override_font_sizes/font_size = 30
+vertical_alignment = 1
+
+[node name="Back" type="Button" parent="Footer"]
+custom_minimum_size = Vector2(132, 50)
+layout_mode = 2
+size_flags_vertical = 4
+text = "Back"
+script = ExtResource("Plaque")
+
+[node name="Enter" type="Button" parent="Footer"]
+custom_minimum_size = Vector2(222, 50)
+layout_mode = 2
+size_flags_vertical = 4
+text = "Enter Chapter"
+script = ExtResource("Plaque")

@@ -25,4 +25,4 @@
 - Find the **ledger with Eva Fen’s name**. Mira realizes why she could remember her mother’s words but had forgotten the sound of her voice.
 - Find a **note in Aren’s handwriting** before the final chamber. He already came back once to destroy the beacon. Someone took the memory of that attempt. Put the checkpoint here.
 - **Vaela reveals herself as the voice in the lantern.** She admits taking Aren’s memory and defends keeping the beacon alive. Aren confronts her over the villagers’ stolen memories, then fights her.
-- **Proposed ending:** After Vaela falls, the player presses **E** at the beacon to release the stored memories. Mira hears Eva’s voice again. Aren decides to tell the Village what he helped do. That can play as a closing scene without reopening the earlier maps.
+- After Vaela falls, the player presses **E** at the beacon to release the stored memories. In the chamber, Mira recognizes Eva’s voice again, and Aren decides to tell the Village what he helped do. The victory screen follows their dialogue.
